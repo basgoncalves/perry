@@ -338,6 +338,8 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const [sx,sy]=evPt(e);if(e.ct
 function eraseAt(x,y){const r=eraseR();let hit=false;
   const ns=B.strokes.filter(s=>!hitPoly(x,y,s.pts,r+s.w/2));if(ns.length!==B.strokes.length){B.strokes=ns;hit=true}
   const ne=B.edges.filter(e=>{const P=edgePath(e);return!(P&&hitPoly(x,y,edgeSamples(P),r))});if(ne.length!==B.edges.length){B.edges=ne;hit=true}
+  const gone=B.nodes.filter(n=>Math.abs(x-n.x)<=n.w/2+r&&Math.abs(y-n.y)<=n.h/2+r);
+  if(gone.length){const ids=new Set(gone.map(n=>n.id));B.nodes=B.nodes.filter(n=>!ids.has(n.id));B.edges=B.edges.filter(e=>!ids.has(e.a)&&!ids.has(e.b));if(sel&&ids.has(sel.id))sel=null;hit=true}
   if(hit){erasedAny=true;draw()}}
 
 /* ---------- nodes ---------- */
@@ -468,7 +470,7 @@ let lastCtx=0;addEventListener('contextmenu',e=>{e.preventDefault();if(performan
 
 
 /* ---------- menus ---------- */
-const TN={sel:['Select','Tap an item · drag a box around several · drag to move · Ctrl+A all · Del deletes'],pen:['Pen','Hold the pen still for ½ s, or press the side button while touching, for the quick circle'],hl:['Highlighter','Draws under nodes'],erase:['Eraser','Drag over strokes or connectors · the pen eraser end works too'],node:['Node','Tap empty space to add · tap a node to edit · Tab adds a child'],link:['Connector','Drag node → node, or node → empty space for a new branch'],pan:['Pan','Drag to move · pinch or Ctrl+wheel to zoom']};
+const TN={sel:['Select','Tap an item · drag a box around several · drag to move · Ctrl+A all · Del deletes'],pen:['Pen','Hold the pen still for ½ s, or press the side button while touching, for the quick circle'],hl:['Highlighter','Draws under nodes'],erase:['Eraser','Drag over strokes, connectors or text boxes · the pen eraser end works too'],node:['Node','Tap empty space to add · tap a node to edit · Tab adds a child'],link:['Connector','Drag node → node, or node → empty space for a new branch'],pan:['Pan','Drag to move · pinch or Ctrl+wheel to zoom']};
 const _setTool=setTool;setTool=function(t){_setTool(t);$('tname').textContent=TN[t][0];$('hint').textContent=TN[t][1]};
 $('w').addEventListener('input',()=>$('wv').textContent=$('w').value);$('wv').textContent=width;
 const menu=$('menu');let menuOpen=false;
