@@ -385,7 +385,7 @@ class PerryHUD:
         win.attributes("-topmost", True)
         tk.Label(win, text="PERRY ONLINE", bg=BG, fg=CYAN,
                  font=("Segoe UI Semibold", 12, "bold")).pack(padx=18, pady=(14, 2))
-        tk.Label(win, text="finance + biz tools from the web app", bg=BG, fg=MUTED,
+        tk.Label(win, text="everything from the web app, in its own window", bg=BG, fg=MUTED,
                  font=("Segoe UI", 9)).pack(pady=(0, 10))
         grid = tk.Frame(win, bg=BG)
         grid.pack(padx=14, pady=(0, 14))

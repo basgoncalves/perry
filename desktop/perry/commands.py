@@ -175,7 +175,7 @@ HELP = [
     ("Perry, hand control",     "webcam hand tracking moves the mouse"),
     ("Perry, stop hand control", "turn it off (or Esc in its camera window)"),
     ("Perry, open Task Manager", "Task Manager on the Performance page"),
-    ("Perry, open portfolio / spending / market / goals / invest", "Perry Online sections in an app window"),
+    ("Perry, open whiteboard / games / market / spending / quantum", "Perry Online sections in an app window"),
     ("Perry, Perry Online",     "open the web app (chat, finance, biz)"),
     ("Perry, sound effects",    "SFX Lab: whooshes/clicks on a video's cuts"),
     ("Perry, what time is it",  "tell the time"),

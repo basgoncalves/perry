@@ -16,7 +16,8 @@ class WebTests(unittest.TestCase):
             for phrase, sec in [("Perry, open portfolio", "port"),
                                 ("Perry, open spending", "spend"),
                                 ("Perry, open market", "market"),
-                                ("Perry online", "perry")]:
+                                ("Perry online", "home"),
+                                ("Perry, open whiteboard", "board")]:
                 commands.respond(phrase)
                 self.assertEqual(op.call_args[0][0], sec, phrase)
 

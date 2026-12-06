@@ -17,18 +17,22 @@ import webbrowser
 
 BASE_URL = "https://basgoncalves.github.io/perry/"
 
-# (hash, label, glyph) — hash matches the web app's tab names
+# (hash, label, glyph) — same tabs, same order as the web app's bottom bar
 SECTIONS = [
-    ("perry",  "Perry chat", "◎"),
-    ("spend",  "Spending",   "€"),
-    ("port",   "Portfolio",  "▲"),
-    ("market", "Market",     "▦"),
-    ("goals",  "Goals",      "◆"),
-    ("invest", "Invest",     "%"),
-    ("biz",    "Biz",        "✚"),
-    ("set",    "Settings",   "⚙"),
+    ("home",    "Home",       "◉"),
+    ("perry",   "Perry chat", "◎"),
+    ("spend",   "Finance",    "€"),
+    ("market",  "Market",     "▦"),
+    ("biz",     "Biz",        "✚"),
+    ("office",  "Office",     "⌂"),
+    ("games",   "Games",      "♣"),
+    ("quantum", "Quantum",    "⚛"),
+    ("board",   "Whiteboard", "✎"),
+    ("set",     "Settings",   "⚙"),
 ]
-_LABEL = {k: l for k, l, _ in SECTIONS}
+# finance sub-pages: reachable by voice, grouped under Finance in the panel
+_EXTRA = {"port": "Portfolio", "goals": "Goals", "invest": "Invest"}
+_LABEL = {**{k: l for k, l, _ in SECTIONS}, **_EXTRA}
 _NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
 
@@ -55,7 +59,7 @@ def open_section(section: str = "perry") -> str:
     exe = _app_browser()
     try:
         if exe:
-            subprocess.Popen([exe, f"--app={url}", "--window-size=460,860"],
+            subprocess.Popen([exe, f"--app={url}", "--window-size=1280,860"],
                              creationflags=_NO_WINDOW,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         else:
@@ -71,11 +75,15 @@ def _opener(section):
 
 # Voice triggers (normalized text). Added to commands.COMMANDS.
 VOICE = [
-    (("perry online", "open online", "open the website", "open web perry"), _opener("perry")),
+    (("perry online", "open online", "open the website", "open web perry"), _opener("home")),
     (("open spending", "my spending", "open spend", "open budget", "show spending"), _opener("spend")),
     (("open portfolio", "my portfolio", "show portfolio", "open stocks"), _opener("port")),
     (("open market", "show the market", "market heatmap", "how is the market"), _opener("market")),
     (("open goals", "savings goals", "my goals"), _opener("goals")),
     (("open invest", "investment options", "open investments"), _opener("invest")),
     (("open biz", "open business", "open bookings"), _opener("biz")),
+    (("open whiteboard", "whiteboard", "open board", "mind map", "new mind map"), _opener("board")),
+    (("open games", "play a game", "games"), _opener("games")),
+    (("open quantum", "quantum computer"), _opener("quantum")),
+    (("open office online", "online office"), _opener("office")),
 ]
