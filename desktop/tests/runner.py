@@ -87,8 +87,33 @@ class _StreamingResult(unittest.TestResult):
 
 
 def build_suite() -> unittest.TestSuite:
-    return unittest.defaultTestLoader.discover(
-        start_dir=TESTS_DIR, pattern="test_*.py", top_level_dir=ROOT)
+    """Find the test modules.
+
+    From source they are .py files in tests/. In the installed app
+    (PyInstaller) they live inside the bundle with no folder on disk, so
+    discover() can't see them; then list the bundled tests package instead.
+    """
+    if os.path.isdir(TESTS_DIR) and any(
+            f.startswith("test_") and f.endswith(".py") for f in os.listdir(TESTS_DIR)):
+        return unittest.defaultTestLoader.discover(
+            start_dir=TESTS_DIR, pattern="test_*.py", top_level_dir=ROOT)
+    import importlib
+    import pkgutil
+    import tests as _pkg
+    names = sorted(m.name for m in pkgutil.iter_modules(_pkg.__path__, "tests.")
+                   if m.name.rsplit(".", 1)[-1].startswith("test_"))
+    if not names:   # PyInstaller's importer: fall back to its table of contents
+        try:
+            toc = set()
+            for imp in sys.meta_path:
+                toc |= set(getattr(imp, "toc", ()) or ())
+            names = sorted(n for n in toc if n.startswith("tests.test_"))
+        except Exception:
+            names = []
+    suite = unittest.TestSuite()
+    for n in names:
+        suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(importlib.import_module(n)))
+    return suite
 
 
 def run(emit: Callable[[str, dict], None] | None = None) -> dict:
