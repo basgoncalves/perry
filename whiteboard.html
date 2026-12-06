@@ -85,7 +85,7 @@ input[type=color]{width:30px;height:24px;padding:0;border:0;background:none}
     <a data-c="finger">Fingers draw too (toggle)</a></div></div>
   <div class="mi" data-m="obj">Object<div class="dd">
     <a data-c="ls:curve">Connectors: curved</a><a data-c="ls:line">Connectors: straight</a><a data-c="ls:elbow">Connectors: elbow</a><hr><a data-c="arrow">Arrowheads (toggle)</a></div></div>
-  <div class="mi" data-m="help">Help<div class="dd"><a data-c="keys">Keyboard &amp; stylus shortcuts</a></div></div>
+  <div class="mi" data-m="help">Help<div class="dd"><a data-c="keys">Keyboard &amp; stylus shortcuts</a><a data-c="pentest">Pen button test…</a></div></div>
   <span class="sp"></span>
   <input type="text" id="name" title="Board name">
   <button id="gh" title="GitHub sync settings">⇅ GitHub</button>
@@ -127,6 +127,11 @@ input[type=color]{width:30px;height:24px;padding:0;border:0;background:none}
 <p><b>View:</b> + / − zoom · 1 = 100% · 5 = fit · Ctrl+wheel or pinch to zoom</p>
 <p><b>Stylus:</b> pressure sets width · eraser end erases · quick circle: hold the pen still ½ s, press the side button while touching, or double-press it while hovering · fingers pan unless ☝ is on</p>
 <div class="row"><button class="close">Close</button></div></div></div>
+<div class="sheet" id="penSheet"><div class="card"><h3>Pen button test</h3>
+<p>Press your pen's side button a few times — hovering, then touching the screen inside the box. Each event your pen sends appears below.</p>
+<div id="penPad" style="height:140px;border:1px dashed var(--acc);border-radius:10px;touch-action:none;display:flex;align-items:center;justify-content:center;color:var(--mut)">press the button here</div>
+<pre id="penLog" style="font-size:12px;max-height:180px;overflow:auto;white-space:pre-wrap"></pre>
+<div class="row"><button id="penCopy">Copy log</button><button class="close">Close</button></div></div></div>
 <div class="sheet" id="pngSheet"><div class="card">
   <h3>Export PNG</h3>
   <p>Crops to everything on the board.</p>
@@ -449,8 +454,8 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&
 /* ---------- radial menu: double-press the stylus barrel button ---------- */
 const RT=[['pen','✎','Pen'],['hl','▮','Highlighter'],['erase','⌫','Eraser'],['node','▢','Node'],['link','⤳','Connect'],['sel','⬚','Select'],['pan','✋','Pan'],['w-','−','Thinner'],['w+','＋','Thicker'],['undo','↶','Undo']];
 const rad=$('radial');let barrelDown=false,lastBarrel=-1e9,radOpen=false;
-function onBarrel(sx,sy){const t=performance.now();if(radOpen){closeRadial();return}if(t-lastBarrel<500){lastBarrel=-1e9;openRadial(sx,sy)}else lastBarrel=t}
-function trackBarrel(e){if(e.pointerType!=='pen')return false;const b=(e.buttons&2)!==0;if(b&&!barrelDown){barrelDown=true;onBarrel(e.clientX,e.clientY);return true}if(!b)barrelDown=false;return b}
+let lastAny=-1e9;function onBarrel(sx,sy){const t=performance.now();if(t-lastAny<90)return;lastAny=t;if(radOpen){closeRadial();return}if(t-lastBarrel<500){lastBarrel=-1e9;openRadial(sx,sy)}else lastBarrel=t}
+function trackBarrel(e){if(e.pointerType==='touch')return false;const b=(e.buttons&(e.pointerType==='pen'?30:2))!==0;if(b&&!barrelDown){barrelDown=true;onBarrel(e.clientX,e.clientY);return true}if(!b)barrelDown=false;return b}
 function openRadial(x,y){const R1=78,R2=136,m=R2+30;x=Math.max(m,Math.min(innerWidth-m,x));y=Math.max(m,Math.min(innerHeight-m,y));
   rad.innerHTML='';rad.style.left=x+'px';rad.style.top=y+'px';
   const ring=document.createElement('div');ring.className='ring';ring.style.width=ring.style.height=(R2*2+44)+'px';rad.appendChild(ring);
@@ -466,7 +471,11 @@ function closeRadial(){radOpen=false;rad.classList.remove('show');setTimeout(()=
 addEventListener('pointerdown',e=>{if(radOpen&&!rad.contains(e.target)&&!(e.pointerType==='pen'&&e.buttons&2))closeRadial()},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&radOpen)closeRadial()});
 // some pens report the barrel press only as a right-click / context menu
-let lastCtx=0;addEventListener('contextmenu',e=>{e.preventDefault();if(performance.now()-lastCtx<60)return;lastCtx=performance.now();if(!barrelDown&&e.pointerType!=='mouse')onBarrel(e.clientX,e.clientY)});
+let lastCtx=0;addEventListener('contextmenu',e=>{e.preventDefault();if(performance.now()-lastCtx<60)return;lastCtx=performance.now();if(!barrelDown)onBarrel(e.clientX,e.clientY)});
+addEventListener('auxclick',e=>{if(e.button>=1)onBarrel(e.clientX,e.clientY)});
+addEventListener('pointerup',e=>{if(e.pointerType!=='touch'&&e.button>=1&&!barrelDown)onBarrel(e.clientX,e.clientY)},true);
+addEventListener('pointermove',e=>{if(!e.target.closest||e.target===cv)return;trackBarrel(e)},true);
+
 
 
 /* ---------- menus ---------- */
@@ -487,6 +496,7 @@ function runCmd(c){
   if(c==='z100'){zoomAt(W/2,H/2,1/view.s);return}
   if(c==='clear'){if(confirmClear()){B.nodes=[];B.edges=[];B.strokes=[];sel=null;commit()}return}
   if(c==='selall'){msel={nodes:B.nodes.slice(),strokes:B.strokes.slice()};setTool('sel');draw();return}
+  if(c==='pentest'){$('penLog').textContent='';$('penSheet').classList.add('show');return}
   if(c==='keys'){$('keysSheet').classList.add('show');return}
   const el=$(c);if(el)el.click()}
 let clearArm=0;function confirmClear(){const t=Date.now();if(t-clearArm<4000){clearArm=0;return true}clearArm=t;toast('Choose Clear board again within 4 s to erase everything (Undo still works)');return false}
@@ -494,6 +504,10 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==
   if(C&&k==='s'){e.preventDefault();runCmd('ghSaveNow')}else if(C&&k==='o'){e.preventDefault();runCmd('boards')}else if(C&&k==='e'){e.preventDefault();runCmd('png')}else if(C&&e.altKey&&k==='n'){e.preventDefault();runCmd('new')}
   else if(!C&&!e.altKey&&(k==='+'||k==='='))runCmd('zi');else if(!C&&!e.altKey&&k==='-')runCmd('zo');else if(!C&&k==='1')runCmd('z100');else if(!C&&k==='5')runCmd('fit');else if(k==='escape')closeMenus()});
 
+const plog=m=>{const L=$('penLog');L.textContent=(m+'\n'+L.textContent).slice(0,4000)};
+['pointerdown','pointerup','pointermove','contextmenu','auxclick','mousedown'].forEach(t=>$('penPad').addEventListener(t,e=>{if(t==='contextmenu')e.preventDefault();if(t==='pointermove'&&!e.buttons&&e.pointerType!=='pen')return;if(t==='pointermove'&&plog.lb===e.buttons)return;plog.lb=e.buttons;plog(`${t} type=${e.pointerType||'-'} button=${e.button} buttons=${e.buttons} pressure=${(e.pressure||0).toFixed(2)}`)}));
+addEventListener('keydown',e=>{if($('penSheet').classList.contains('show'))plog(`key ${e.key} code=${e.code}`)});
+$('penCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('penLog').textContent);toast('Log copied')};
 /* ---------- boot ---------- */
 setTool(tool);setColor(color);syncToggles();ghBtn();resize();
 const last=LS.get('last',null),lo=last&&LS.get('b:'+last,null);if(lo)load(lo);else{load(B);seed()}
