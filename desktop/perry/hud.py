@@ -45,6 +45,8 @@ class PerryHUD:
         ("hands",    "\u261d", "Hand mouse"),
         ("office",   "▦", "Virtual office"),
         ("web",      "◎", "Perry Online"),
+        ("shot",     "▣", "Screenshot"),
+        ("record",   "●", "Record screen"),
         ("sfx",      "♪", "SFX Lab"),
         ("commands", "?",      "Commands"),
         ("taskmgr",  "≡", "Task Manager"),

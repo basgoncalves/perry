@@ -250,7 +250,7 @@ class Perry:
     # ------------------------------------------------------------------- tests
     def on_action(self, action: str) -> None:
         """A click in the HUD's option ring or Commands button."""
-        from perry import commands
+        from perry import commands, capture
         if action == "commands":
             return self.hud.show_commands(commands.HELP)
         if action == "home":
@@ -259,7 +259,9 @@ class Perry:
             return self.open_office()
         fn = {"vscode": commands.open_vscode,
               "taskmgr": commands.open_task_manager,
-              "hands": commands.toggle_hands}.get(action)
+              "hands": commands.toggle_hands,
+              "shot": capture.screenshot,
+              "record": capture.toggle_recording}.get(action)
         if fn:
             def run():
                 reply = fn("")

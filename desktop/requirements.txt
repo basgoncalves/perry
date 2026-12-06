@@ -16,3 +16,5 @@ Pillow==10.4.0
 # (so restore relaunches your apps, not Windows system services), and to
 # initialize COM for text-to-speech on background threads.
 pywin32==306
+# Screen recording: bundles its own ffmpeg binary, nothing else to install.
+imageio-ffmpeg==0.5.1

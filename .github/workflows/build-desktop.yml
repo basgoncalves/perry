@@ -36,6 +36,7 @@ jobs:
           --collect-submodules perry
           --collect-submodules tests
           --collect-all speech_recognition
+          --collect-all imageio_ffmpeg
           --collect-submodules pyttsx3
           --hidden-import comtypes.stream
           --hidden-import win32timezone
