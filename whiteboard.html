@@ -127,7 +127,7 @@ input[type=color]{width:30px;height:24px;padding:0;border:0;background:none}
 <p><b>Mind map:</b> Tab add child · Enter edit / finish · Shift+Enter new line · Del delete</p>
 <p><b>File:</b> Ctrl+S save to GitHub · Ctrl+O open · Ctrl+E export PNG · Ctrl+Alt+N new</p>
 <p><b>View:</b> + / − zoom · 1 = 100% · 5 = fit · Ctrl+wheel or pinch to zoom</p>
-<p><b>Stylus:</b> pressure sets width · eraser end erases · quick circle: hold the pen still ½ s, press the side button while touching, or double-press it while hovering · fingers pan unless ☝ is on</p>
+<p><b>Stylus:</b> pressure sets width · eraser end erases · quick circle: hold the pen or a finger still ½ s, press the side button while touching, or double-press it while hovering · fingers pan unless ☝ is on</p>
 <div class="row"><button class="close">Close</button></div></div></div>
 <div class="sheet" id="penSheet"><div class="card"><h3>Pen button test</h3>
 <p>Press your pen's side button a few times — hovering, then touching the screen inside the box. Each event your pen sends appears below.</p>
@@ -278,13 +278,13 @@ cv.addEventListener('pointerdown',e=>{
   try{cv.setPointerCapture(e.pointerId)}catch(_){}const [sx,sy]=evPt(e);pointers.set(e.pointerId,{x:sx,y:sy,type:e.pointerType});
   // two fingers → pinch zoom / pan; cancel any stroke a palm or finger started
   if(e.pointerType==='touch'&&[...pointers.values()].filter(p=>p.type==='touch').length>=2){if(cur&&act==='draw'&&cur.touch){cur=null}act=null;startGesture();return}
+  if(e.pointerType==='pen'||e.pointerType==='touch'){clearTimeout(lpT);lp0=[sx,sy,e.pointerType==='touch'?12:6];lpT=setTimeout(()=>{if(gesture)return;if(act==='move'&&act0&&act0.n&&act0.moved)return;cur=null;act=null;linkDrag=null;marq=null;openRadialAt(e)},600)}
   const [x,y]=toW(sx,sy);
   const penEraser=e.pointerType==='pen'&&(e.buttons&32);
   let t=penEraser?'erase':tool;
   if(e.button===1||spaceDown||t==='pan'||(e.pointerType==='touch'&&!fingerDraws&&['pen','hl','erase'].includes(t))){act='pan';act0={sx,sy,vx:view.x,vy:view.y};return}
   if(e.pointerType==='touch'&&!fingerDraws&&t==='link'&&!nodeAt(x,y)){act='pan';act0={sx,sy,vx:view.x,vy:view.y};return}
   if(e.pointerType==='pen')penSeen=true;
-  if(e.pointerType==='pen'){clearTimeout(lpT);lp0=[sx,sy];lpT=setTimeout(()=>{if(act==='draw'||act==='move'||act==='marquee'||!act){cur=null;act=null;openRadialAt(e)}},600)}
   if(t==='pen'||t==='hl'){act='draw';cur={id:uid(),pts:[[x,y,e.pointerType==='pen'?(e.pressure||.5):null]],color,w:t==='hl'?width*4:width,hl:t==='hl',touch:e.pointerType==='touch'};if(t==='hl')cur.under=true;draw();return}
   if(t==='erase'){act='erase';erasedAny=false;eraseAt(x,y);return}
   if(t==='node'){const n=nodeAt(x,y);if(n){sel={kind:'node',id:n.id};act='move';act0={x,y,ox:n.x,oy:n.y,n,moved:false,tapEdit:true};draw();return}
@@ -302,7 +302,7 @@ cv.addEventListener('pointermove',e=>{
   if(trackBarrel(e)&&!act)return;
   const [sx,sy]=evPt(e);if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:sx,y:sy,type:e.pointerType});
   if(gesture){moveGesture();return}
-  if(lp0&&Math.hypot(sx-lp0[0],sy-lp0[1])>6){clearTimeout(lpT);lp0=null}
+  if(lp0&&Math.hypot(sx-lp0[0],sy-lp0[1])>lp0[2]){clearTimeout(lpT);lp0=null}
   const [x,y]=toW(sx,sy);
   if((tool==='erase'||(e.pointerType==='pen'&&e.buttons&32))&&e.pointerType!=='touch'){eraserPos=[x,y];draw()}else if(eraserPos){eraserPos=null;draw()}
   if(!act)return;
@@ -336,7 +336,7 @@ function endPtr(e){
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&eraserPos){eraserPos=null;draw()}});
 cv.addEventListener('dblclick',e=>{const [x,y]=toW(...evPt(e));const n=nodeAt(x,y);if(n){startEdit(n)}else if(tool==='sel'){const nn=addNode(x,y,'');sel={kind:'node',id:nn.id};startEdit(nn,true)}});
-function startGesture(){const p=[...pointers.values()].filter(q=>q.type==='touch').slice(0,2);const mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1;gesture={mx,my,d,vx:view.x,vy:view.y,s:view.s};draw()}
+function startGesture(){clearTimeout(lpT);lp0=null;const p=[...pointers.values()].filter(q=>q.type==='touch').slice(0,2);const mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1;gesture={mx,my,d,vx:view.x,vy:view.y,s:view.s};draw()}
 function moveGesture(){const p=[...pointers.values()].filter(q=>q.type==='touch').slice(0,2);if(p.length<2)return;const mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1;
   const ns=clampS(gesture.s*d/gesture.d),wx=(gesture.mx-gesture.vx)/gesture.s,wy=(gesture.my-gesture.vy)/gesture.s;view.s=ns;view.x=mx-wx*ns;view.y=my-wy*ns;draw()}
 const clampS=s=>Math.max(.1,Math.min(8,s));
@@ -481,7 +481,7 @@ addEventListener('pointermove',e=>{if(!e.target.closest||e.target===cv)return;tr
 
 
 /* ---------- menus ---------- */
-const TN={sel:['Select','Tap an item · drag a box around several · drag to move · Ctrl+A all · Del deletes'],pen:['Pen','Hold the pen still for ½ s, or press the side button while touching, for the quick circle'],hl:['Highlighter','Draws under nodes'],erase:['Eraser','Drag over strokes, connectors or text boxes · the pen eraser end works too'],node:['Node','Tap empty space to add · tap a node to edit · Tab adds a child'],link:['Connector','Drag node → node, or node → empty space for a new branch'],pan:['Pan','Drag to move · pinch or Ctrl+wheel to zoom']};
+const TN={sel:['Select','Tap an item · drag a box around several · drag to move · Ctrl+A all · Del deletes'],pen:['Pen','Hold the pen or a finger still for ½ s (or press the pen side button) for the quick circle'],hl:['Highlighter','Draws under nodes'],erase:['Eraser','Drag over strokes, connectors or text boxes · the pen eraser end works too'],node:['Node','Tap empty space to add · tap a node to edit · Tab adds a child'],link:['Connector','Drag node → node, or node → empty space for a new branch'],pan:['Pan','Drag to move · pinch or Ctrl+wheel to zoom']};
 const _setTool=setTool;setTool=function(t){_setTool(t);$('tname').textContent=TN[t][0];$('hint').textContent=TN[t][1]};
 $('w').addEventListener('input',()=>$('wv').textContent=$('w').value);$('wv').textContent=width;
 const menu=$('menu');let menuOpen=false;
