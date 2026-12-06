@@ -67,22 +67,26 @@ def open_task_manager(_text: str = "") -> str:
 _hands_proc = None
 
 
+def _hands_cmd() -> list[str]:
+    """Perry starts a second copy of himself that only does hand tracking."""
+    if getattr(sys, "frozen", False):
+        return [sys.executable, "--hands"]
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    exe = sys.executable
+    if sys.platform == "win32" and exe.lower().endswith("python.exe"):
+        w = exe[:-10] + "pythonw.exe"
+        if os.path.exists(w):
+            exe = w
+    return [exe, root, "--hands"]
+
+
 def start_hands(_text: str = "") -> str:
-    """Webcam hand tracking -> mouse. Lives in ../hands with its own venv."""
+    """Webcam hand tracking -> mouse (perry/handmouse.py, in its own process)."""
     global _hands_proc
     if _hands_proc is not None and _hands_proc.poll() is None:
         return "Hand control is already on."
-    hands = os.path.join(LAUNCHER_ROOT, "hands")
-    pyw = os.path.join(hands, ".venv", "Scripts", "pythonw.exe")
-    if os.path.exists(pyw):
-        _hands_proc = subprocess.Popen([pyw, hands], cwd=hands)
-        return "Hand control on. Point to move, pinch to click."
-    setup = os.path.join(LAUNCHER_ROOT, "hands.cmd")
-    if not os.path.exists(setup):
-        return "I can't find the hands folder."
-    subprocess.Popen(["cmd", "/c", setup], cwd=LAUNCHER_ROOT,
-                     creationflags=0x00000010)  # visible console for the one-time install
-    return "Setting up hand tracking. This takes a few minutes the first time."
+    _hands_proc = subprocess.Popen(_hands_cmd(), creationflags=0x08000000 if sys.platform == "win32" else 0)
+    return "Hand control on. Point to move, tap your index to click, pinch to hold."
 
 
 def stop_hands(_text: str = "") -> str:
@@ -173,7 +177,7 @@ HELP = [
     ("Perry, run script",       "asks for a script path; paste it and press Run"),
     ("Perry, open VS Code",     "open a new VS Code window"),
     ("Perry, open virtual office", "Claude tasks + Python jobs in VS Code"),
-    ("Perry, hand control",     "webcam hand tracking moves the mouse"),
+    ("Perry, hand control",     "webcam: point to move, index tap = click, two taps = double-click, pinch thumb+index = hold/drag, fist = pause"),
     ("Perry, stop hand control", "turn it off (or Esc in its camera window)"),
     ("Perry, open Task Manager", "Task Manager on the Performance page"),
     ("Perry, open whiteboard / games / market / spending / quantum", "Perry Online sections in an app window"),

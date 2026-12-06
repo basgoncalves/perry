@@ -148,6 +148,10 @@ def main() -> int:
         from tests.runner import run_in_terminal
         return run_in_terminal()
 
+    if "--hands" in args:
+        from perry.handmouse import main as hands_main
+        return hands_main([a for a in args if a != "--hands"])
+
     if "--console" in args:
         from perry.console import main as console_main
         return console_main([a for a in args if a != "--console"])

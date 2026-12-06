@@ -18,3 +18,5 @@ Pillow==10.4.0
 pywin32==306
 # Screen recording: bundles its own ffmpeg binary, nothing else to install.
 imageio-ffmpeg==0.5.1
+# Hand control (webcam -> mouse). MediaPipe brings its own OpenCV.
+mediapipe==0.10.14
