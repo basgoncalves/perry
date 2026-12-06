@@ -24,6 +24,14 @@ input[type=color]{width:30px;height:30px;padding:0;border:0;background:none}
 #ed{position:fixed;display:none;z-index:6;resize:none;border:2px solid var(--acc);border-radius:8px;background:#fff;color:#111;padding:6px 10px;outline:0;text-align:center;font-family:system-ui,Segoe UI,sans-serif;-webkit-user-select:text;user-select:text;overflow:hidden}
 #zoom{position:fixed;left:10px;bottom:10px;display:flex;gap:4px;z-index:5}
 #zoom span{display:inline-flex;align-items:center;padding:0 8px;background:var(--ui2);border:1px solid var(--line);border-radius:8px;min-width:56px;justify-content:center}
+#radial{position:fixed;width:0;height:0;z-index:8;display:none}
+#radial.show{display:block}
+#radial button{position:absolute;transform:translate(-50%,-50%) scale(.3);opacity:0;transition:transform .16s,opacity .16s;border-radius:50%;width:46px;height:46px;padding:0;font-size:18px;box-shadow:0 3px 12px #0008}
+#radial.show button{transform:translate(-50%,-50%) scale(1);opacity:1}
+#radial .rc{width:30px;height:30px;min-width:30px;border:2px solid #0006}
+#radial .rc.on{border-color:#fff;border-width:3px}
+#radial .mid{width:54px;height:54px;font-size:13px;background:var(--acc);color:#071a12;font-weight:700}
+#radial .ring{position:absolute;border:1px solid #fff2;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;background:#15182699}
 #toast{position:fixed;right:12px;bottom:12px;background:var(--ui2);border:1px solid var(--line);padding:8px 12px;border-radius:10px;z-index:9;opacity:0;transition:opacity .25s;max-width:70vw}
 #toast.show{opacity:1}
 .sheet{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:10}
@@ -77,6 +85,7 @@ input[type=color]{width:30px;height:30px;padding:0;border:0;background:none}
 <textarea id="ed" spellcheck="false"></textarea>
 <div id="zoom"><button id="zo">−</button><span id="zl">100%</span><button id="zi">+</button><button id="fit" title="Fit to content">⤢</button></div>
 <div id="toast"></div>
+<div id="radial"></div>
 
 <div class="sheet" id="pngSheet"><div class="card">
   <h3>Export PNG</h3>
@@ -213,6 +222,7 @@ const pointers=new Map();let gesture=null,cur=null,act=null,linkDrag=null,eraser
 const eraseR=()=>Math.max(8,width*2.5)/view.s;
 function setTool(t){tool=t;LS.set('tool',t);document.querySelectorAll('#tools button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));cv.style.cursor=t==='pan'?'grab':t==='sel'?'default':'crosshair';if(t!=='sel'&&t!=='node'&&t!=='link'){sel=null;draw()}}
 cv.addEventListener('pointerdown',e=>{
+  if(trackBarrel(e)||e.button===2)return;
   if(editing)finishEdit();
   try{cv.setPointerCapture(e.pointerId)}catch(_){}const [sx,sy]=evPt(e);pointers.set(e.pointerId,{x:sx,y:sy,type:e.pointerType});
   // two fingers → pinch zoom / pan; cancel any stroke a palm or finger started
@@ -235,6 +245,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 let act0=null,erasedAny=false;
 cv.addEventListener('pointermove',e=>{
+  if(trackBarrel(e)&&!act)return;
   const [sx,sy]=evPt(e);if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:sx,y:sy,type:e.pointerType});
   if(gesture){moveGesture();return}
   const [x,y]=toW(sx,sy);
@@ -263,7 +274,6 @@ function endPtr(e){
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&eraserPos){eraserPos=null;draw()}});
 cv.addEventListener('dblclick',e=>{const [x,y]=toW(...evPt(e));const n=nodeAt(x,y);if(n){startEdit(n)}else if(tool==='sel'){const nn=addNode(x,y,'');sel={kind:'node',id:nn.id};startEdit(nn,true)}});
-cv.addEventListener('contextmenu',e=>e.preventDefault());
 function startGesture(){const p=[...pointers.values()].filter(q=>q.type==='touch').slice(0,2);const mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1;gesture={mx,my,d,vx:view.x,vy:view.y,s:view.s};draw()}
 function moveGesture(){const p=[...pointers.values()].filter(q=>q.type==='touch').slice(0,2);if(p.length<2)return;const mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1;
   const ns=clampS(gesture.s*d/gesture.d),wx=(gesture.mx-gesture.vx)/gesture.s,wy=(gesture.my-gesture.vy)/gesture.s;view.s=ns;view.x=mx-wx*ns;view.y=my-wy*ns;draw()}
@@ -376,6 +386,27 @@ async function ghListBoards(){const L=$('ghList');if(!gh.tok){L.innerHTML='<p>Se
     a.forEach(f=>{const b=document.createElement('button');b.textContent=f.name.replace(/\.json$/,'').replace(/_/g,' ');b.onclick=async()=>{try{const rr=await api(encodeURI(f.path)+'?ref=main&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'}});const o=await rr.json();load(o);$('boardSheet').classList.remove('show');toast('Opened from GitHub')}catch(e){toast('Could not open: '+e.message)}};L.appendChild(b)})}
   catch(e){L.innerHTML='<p>Could not list: '+e.message+'</p>'}}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ghDirty&&gh.tok&&gh.auto){clearTimeout(ghTimer);ghSave(false)}});
+
+
+/* ---------- radial menu: double-press the stylus barrel button ---------- */
+const RT=[['pen','✎','Pen'],['hl','▮','Highlighter'],['erase','⌫','Eraser'],['node','▢','Node'],['link','⤳','Connect'],['sel','⬚','Select'],['pan','✋','Pan'],['w-','−','Thinner'],['w+','＋','Thicker'],['undo','↶','Undo']];
+const rad=$('radial');let barrelDown=false,lastBarrel=-1e9,radOpen=false;
+function onBarrel(sx,sy){const t=performance.now();if(radOpen){closeRadial();return}if(t-lastBarrel<500){lastBarrel=-1e9;openRadial(sx,sy)}else lastBarrel=t}
+function trackBarrel(e){if(e.pointerType!=='pen')return false;const b=(e.buttons&2)!==0;if(b&&!barrelDown){barrelDown=true;onBarrel(e.clientX,e.clientY);return true}if(!b)barrelDown=false;return b}
+function openRadial(x,y){const R1=78,R2=136,m=R2+30;x=Math.max(m,Math.min(innerWidth-m,x));y=Math.max(m,Math.min(innerHeight-m,y));
+  rad.innerHTML='';rad.style.left=x+'px';rad.style.top=y+'px';
+  const ring=document.createElement('div');ring.className='ring';ring.style.width=ring.style.height=(R2*2+44)+'px';rad.appendChild(ring);
+  const mid=document.createElement('button');mid.className='mid';mid.style.left='0px';mid.style.top='0px';mid.textContent=width+'px';mid.title='Close';mid.onclick=closeRadial;rad.appendChild(mid);
+  RT.forEach(([k,ic,tt],i)=>{const a=-Math.PI/2+i*2*Math.PI/RT.length,b=document.createElement('button');b.textContent=ic;b.title=tt;b.style.left=Math.cos(a)*R1+'px';b.style.top=Math.sin(a)*R1+'px';if(k===tool)b.classList.add('on');
+    b.onclick=()=>{if(k==='w-'||k==='w+'){width=Math.max(1,Math.min(30,width+(k==='w+'?(width>=8?2:1):-(width>8?2:1))));$('w').value=width;LS.set('w',width);mid.textContent=width+'px';return}if(k==='undo'){undo();return}setTool(k);closeRadial()};rad.appendChild(b)});
+  COLORS.forEach((c,i)=>{const a=-Math.PI/2+i*2*Math.PI/COLORS.length,b=document.createElement('button');b.className='rc'+(c===color?' on':'');b.style.background=c;b.style.left=Math.cos(a)*R2+'px';b.style.top=Math.sin(a)*R2+'px';b.title=c;
+    b.onclick=()=>{setColor(c);rad.querySelectorAll('.rc').forEach(q=>q.classList.toggle('on',q===b))};rad.appendChild(b)});
+  radOpen=true;requestAnimationFrame(()=>rad.classList.add('show'))}
+function closeRadial(){radOpen=false;rad.classList.remove('show');setTimeout(()=>{if(!radOpen)rad.innerHTML=''},180)}
+addEventListener('pointerdown',e=>{if(radOpen&&!rad.contains(e.target)&&!(e.pointerType==='pen'&&e.buttons&2))closeRadial()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&radOpen)closeRadial()});
+// some pens report the barrel press only as a right-click / context menu
+let lastCtx=0;addEventListener('contextmenu',e=>{e.preventDefault();if(performance.now()-lastCtx<60)return;lastCtx=performance.now();if(!barrelDown&&e.pointerType!=='mouse')onBarrel(e.clientX,e.clientY)});
 
 /* ---------- boot ---------- */
 setTool(tool);setColor(color);syncToggles();ghBtn();resize();
