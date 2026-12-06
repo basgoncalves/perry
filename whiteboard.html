@@ -8,19 +8,44 @@
 :root{--ui:#151826;--ui2:#1f2336;--line:#2e3350;--tx:#e8eaf6;--mut:#8a90b4;--acc:#38d39f}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--ui);color:var(--tx);font:14px system-ui,Segoe UI,sans-serif;-webkit-user-select:none;user-select:none}
-#bar{position:fixed;left:0;right:0;top:0;display:flex;gap:6px;align-items:center;padding:6px 8px;background:var(--ui);border-bottom:1px solid var(--line);overflow-x:auto;z-index:5;scrollbar-width:thin}
-#bar .grp{display:flex;gap:4px;align-items:center;padding-right:6px;border-right:1px solid var(--line);flex:none}
-#bar .grp:last-child{border:0}
-button,select,input{font:inherit;color:var(--tx);background:var(--ui2);border:1px solid var(--line);border-radius:8px}
-button{min-width:36px;height:36px;padding:0 9px;cursor:pointer;flex:none}
-button.on{background:var(--acc);color:#071a12;border-color:var(--acc);font-weight:600}
-button:disabled{opacity:.4}
-select,input[type=text],input[type=password]{height:36px;padding:0 8px}
-input[type=range]{width:80px;accent-color:var(--acc)}
-.sw{width:26px;height:26px;min-width:26px;border-radius:50%;padding:0;border:2px solid transparent}
-.sw.on{border-color:#fff;background-clip:padding-box}
-input[type=color]{width:30px;height:30px;padding:0;border:0;background:none}
-#cv{position:fixed;left:0;top:49px;width:100%;height:calc(100% - 49px);touch-action:none;display:block}
+#menu{position:fixed;left:0;right:0;top:0;height:30px;display:flex;align-items:center;background:#252838;border-bottom:1px solid #11131c;z-index:7;padding:0 4px;gap:2px}
+.mi{position:relative;padding:0 10px;height:26px;line-height:26px;border-radius:4px;cursor:default;font-size:13px}
+.mi:hover,.mi.open{background:#3a3f5a}
+.dd{display:none;position:absolute;left:0;top:27px;min-width:240px;background:#262a3c;border:1px solid #11131c;border-radius:6px;box-shadow:0 8px 24px #000a;padding:4px 0}
+.mi.open .dd{display:block}
+.dd a{display:flex;justify-content:space-between;padding:6px 14px;font-size:13px;color:var(--tx)}
+.dd a:hover{background:var(--acc);color:#071a12}
+.dd kbd{font:12px system-ui;color:var(--mut);margin-left:24px}.dd a:hover kbd{color:#071a12}
+.dd hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.sp{flex:1}
+#menu input{height:24px;width:180px;font-size:13px;border-radius:4px}
+#menu button{height:24px;font-size:12px;border-radius:4px}
+#ctrl{position:fixed;left:0;right:0;top:30px;height:40px;display:flex;align-items:center;gap:8px;padding:0 10px 0 52px;background:#1d2030;border-bottom:1px solid #11131c;z-index:5;overflow-x:auto;font-size:13px;white-space:nowrap}
+#ctrl label{display:flex;align-items:center;gap:5px;color:var(--mut);flex:none}
+#ctrl select{height:28px;border-radius:4px;font-size:13px;padding:0 4px}
+#ctrl b{color:var(--tx);min-width:18px}
+#tname{font-weight:600;min-width:84px;flex:none}
+.sep{width:1px;height:24px;background:var(--line);flex:none}
+button{font:inherit;color:var(--tx);background:var(--ui2);border:1px solid var(--line);border-radius:8px;cursor:pointer;flex:none}
+button:disabled{opacity:.35}
+select,input{font:inherit;color:var(--tx);background:var(--ui2);border:1px solid var(--line)}
+input[type=range]{width:90px;accent-color:var(--acc)}
+.ib{width:30px;height:30px;border-radius:4px;padding:0;background:transparent;border-color:transparent}
+.ib:hover{background:#2f3450;border-color:var(--line)}
+.ib.on,#tools button.on{background:#2d4a42;border-color:var(--acc);color:#7ff0c6}
+#tools{position:fixed;left:0;top:70px;bottom:52px;width:44px;background:#1d2030;border-right:1px solid #11131c;display:flex;flex-direction:column;align-items:center;padding-top:6px;gap:3px;z-index:5}
+#tools button{width:36px;height:36px;border-radius:5px;background:transparent;border:1px solid transparent;font-size:17px;padding:0}
+#tools button:hover{background:#2f3450;border-color:var(--line)}
+#tools hr{width:26px;border:0;border-top:1px solid var(--line);margin:4px 0}
+#palette{position:fixed;left:0;right:0;bottom:22px;height:30px;background:#1d2030;border-top:1px solid #11131c;display:flex;align-items:center;padding:0 6px;z-index:5;overflow-x:auto}
+#colors{display:flex;gap:2px;align-items:center}
+.sw{width:26px;height:22px;border-radius:2px;padding:0;border:1px solid #0008}
+.sw.on{outline:2px solid var(--acc);outline-offset:1px}
+input[type=color]{width:30px;height:24px;padding:0;border:0;background:none}
+#status{position:fixed;left:0;right:0;bottom:0;height:22px;background:#252838;border-top:1px solid #11131c;display:flex;align-items:center;gap:4px;padding:0 8px;font-size:12px;color:var(--mut);z-index:5}
+#status button{height:18px;min-width:22px;padding:0 5px;font-size:12px;border-radius:3px}
+#zl{min-width:44px;text-align:center}
+#cv{position:fixed;left:44px;top:70px;right:0;width:calc(100% - 44px);height:calc(100% - 122px);touch-action:none;display:block}
 #ed{position:fixed;display:none;z-index:6;resize:none;border:2px solid var(--acc);border-radius:8px;background:#fff;color:#111;padding:6px 10px;outline:0;text-align:center;font-family:system-ui,Segoe UI,sans-serif;-webkit-user-select:text;user-select:text;overflow:hidden}
 #zoom{position:fixed;left:10px;bottom:10px;display:flex;gap:4px;z-index:5}
 #zoom span{display:inline-flex;align-items:center;padding:0 8px;background:var(--ui2);border:1px solid var(--line);border-radius:8px;min-width:56px;justify-content:center}
@@ -46,47 +71,62 @@ input[type=color]{width:30px;height:30px;padding:0;border:0;background:none}
 </style>
 </head>
 <body>
-<div id="bar">
-  <div class="grp" id="tools">
-    <button data-t="pen" title="Pen (P)">✎</button>
-    <button data-t="hl" title="Highlighter (H)">▮</button>
-    <button data-t="erase" title="Eraser (E) — the pen's eraser end also works">⌫</button>
-    <button data-t="node" title="Mind-map node (N): tap to add, tap a node to edit">▢</button>
-    <button data-t="link" title="Connect (L): drag node → node, or node → empty space for a new branch">⤳</button>
-    <button data-t="sel" title="Select / move (V)">⬚</button>
-    <button data-t="pan" title="Pan (space)">✋</button>
-  </div>
-  <div class="grp" id="colors"></div>
-  <div class="grp">
-    <input type="range" id="w" min="1" max="30" value="3" title="Line width">
-    <select id="shape" title="Node shape"><option value="round">Rounded</option><option value="rect">Box</option><option value="pill">Pill</option><option value="ellipse">Oval</option><option value="none">Text only</option></select>
-    <select id="fs" title="Node text size"><option>14</option><option selected>18</option><option>24</option><option>32</option><option>44</option></select>
-    <select id="lstyle" title="Connector style"><option value="curve">Curved</option><option value="line">Straight</option><option value="elbow">Elbow</option></select>
-    <button id="arrow" title="Arrowheads on connectors">➝</button>
-  </div>
-  <div class="grp">
-    <select id="bg" title="Background"><option value="dark">Dark</option><option value="light">White</option><option value="grid">Grid</option><option value="dots">Dots</option></select>
-    <button id="finger" title="Finger draws too (off = stylus draws, fingers pan/zoom)">☝</button>
-  </div>
-  <div class="grp">
-    <button id="undo" title="Undo (Ctrl+Z)">↶</button>
-    <button id="redo" title="Redo (Ctrl+Y)">↷</button>
-    <button id="del" title="Delete selection (Del)">🗑</button>
-  </div>
-  <div class="grp">
-    <input type="text" id="name" style="width:140px" title="Board name">
-    <button id="boards" title="My boards">☰</button>
-    <button id="new" title="New board">＋</button>
-    <button id="png" title="Export PNG">PNG</button>
-    <button id="gh" title="GitHub sync settings">⇅ GitHub</button>
-  </div>
+<div id="menu">
+  <div class="mi" data-m="file">File<div class="dd">
+    <a data-c="new">New board<kbd>Ctrl+Alt+N</kbd></a><a data-c="boards">Open board…<kbd>Ctrl+O</kbd></a><a data-c="openFile">Open .json file…</a><hr>
+    <a data-c="ghSaveNow">Save to GitHub<kbd>Ctrl+S</kbd></a><a data-c="saveFile">Download .json</a><a data-c="png">Export PNG…<kbd>Ctrl+E</kbd></a><hr>
+    <a data-c="gh">GitHub sync settings…</a></div></div>
+  <div class="mi" data-m="edit">Edit<div class="dd">
+    <a data-c="undo">Undo<kbd>Ctrl+Z</kbd></a><a data-c="redo">Redo<kbd>Ctrl+Y</kbd></a><hr>
+    <a data-c="del">Delete<kbd>Del</kbd></a><a data-c="child">Add child node<kbd>Tab</kbd></a><a data-c="clear">Clear board…</a></div></div>
+  <div class="mi" data-m="view">View<div class="dd">
+    <a data-c="zi">Zoom in<kbd>+</kbd></a><a data-c="zo">Zoom out<kbd>−</kbd></a><a data-c="z100">Zoom 100%<kbd>1</kbd></a><a data-c="fit">Fit to content<kbd>5</kbd></a><hr>
+    <a data-c="bg:dark">Background: dark</a><a data-c="bg:light">Background: white</a><a data-c="bg:grid">Background: grid</a><a data-c="bg:dots">Background: dots</a><hr>
+    <a data-c="finger">Fingers draw too (toggle)</a></div></div>
+  <div class="mi" data-m="obj">Object<div class="dd">
+    <a data-c="ls:curve">Connectors: curved</a><a data-c="ls:line">Connectors: straight</a><a data-c="ls:elbow">Connectors: elbow</a><hr><a data-c="arrow">Arrowheads (toggle)</a></div></div>
+  <div class="mi" data-m="help">Help<div class="dd"><a data-c="keys">Keyboard &amp; stylus shortcuts</a></div></div>
+  <span class="sp"></span>
+  <input type="text" id="name" title="Board name">
+  <button id="gh" title="GitHub sync settings">⇅ GitHub</button>
+</div>
+<div id="ctrl">
+  <span id="tname">Pen</span><span class="sep"></span>
+  <label>Width <input type="range" id="w" min="1" max="30" value="3"> <b id="wv">3</b></label><span class="sep"></span>
+  <label>Shape <select id="shape"><option value="round">Rounded</option><option value="rect">Box</option><option value="pill">Pill</option><option value="ellipse">Oval</option><option value="none">Text only</option></select></label>
+  <label>Text <select id="fs"><option>14</option><option selected>18</option><option>24</option><option>32</option><option>44</option></select></label><span class="sep"></span>
+  <label>Connector <select id="lstyle"><option value="curve">Curved</option><option value="line">Straight</option><option value="elbow">Elbow</option></select></label>
+  <button id="arrow" class="ib" title="Arrowheads">➝</button><span class="sep"></span>
+  <label>Canvas <select id="bg"><option value="dark">Dark</option><option value="light">White</option><option value="grid">Grid</option><option value="dots">Dots</option></select></label>
+  <button id="finger" class="ib" title="Fingers draw too">☝</button><span class="sp"></span>
+  <button id="undo" class="ib" title="Undo (Ctrl+Z)">↶</button><button id="redo" class="ib" title="Redo (Ctrl+Y)">↷</button><button id="del" class="ib" title="Delete (Del)">🗑</button>
+  <button id="boards" hidden></button><button id="new" hidden></button><button id="png" hidden></button>
+</div>
+<div id="tools">
+  <button data-t="sel" title="Select and move (V)">⬚</button>
+  <button data-t="pen" title="Pen (P)">✎</button>
+  <button data-t="hl" title="Highlighter (H)">▮</button>
+  <button data-t="erase" title="Eraser (E)">⌫</button>
+  <hr>
+  <button data-t="node" title="Mind-map node (N)">▢</button>
+  <button data-t="link" title="Connector (L)">⤳</button>
+  <hr>
+  <button data-t="pan" title="Pan (Space)">✋</button>
 </div>
 <canvas id="cv"></canvas>
+<div id="palette"><div id="colors"></div></div>
+<div id="status"><span id="hint"></span><span class="sp"></span><button id="zo">−</button><span id="zl">100%</span><button id="zi">+</button><button id="fit" title="Fit to content">⤢</button></div>
 <textarea id="ed" spellcheck="false"></textarea>
-<div id="zoom"><button id="zo">−</button><span id="zl">100%</span><button id="zi">+</button><button id="fit" title="Fit to content">⤢</button></div>
 <div id="toast"></div>
 <div id="radial"></div>
 
+<div class="sheet" id="keysSheet"><div class="card"><h3>Shortcuts</h3>
+<p><b>Tools:</b> V select · P pen · H highlighter · E eraser · N node · L connector · Space (hold) pan</p>
+<p><b>Mind map:</b> Tab add child · Enter edit / finish · Shift+Enter new line · Del delete</p>
+<p><b>File:</b> Ctrl+S save to GitHub · Ctrl+O open · Ctrl+E export PNG · Ctrl+Alt+N new</p>
+<p><b>View:</b> + / − zoom · 1 = 100% · 5 = fit · Ctrl+wheel or pinch to zoom</p>
+<p><b>Stylus:</b> pressure sets width · eraser end erases · double-press the side button for the quick circle · fingers pan unless ☝ is on</p>
+<div class="row"><button class="close">Close</button></div></div></div>
 <div class="sheet" id="pngSheet"><div class="card">
   <h3>Export PNG</h3>
   <p>Crops to everything on the board.</p>
@@ -143,7 +183,7 @@ function changed(){B.updated=Date.now();saveLocal();scheduleGH();draw();$('undo'
 
 /* ---------- canvas sizing ---------- */
 let W=0,H=0,DPR=1;
-function resize(){const bh=$("bar").offsetHeight;cv.style.top=bh+"px";cv.style.height="calc(100% - "+bh+"px)";DPR=Math.min(window.devicePixelRatio||1,3);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);draw()}
+function resize(){DPR=Math.min(window.devicePixelRatio||1,3);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);draw()}
 addEventListener('resize',resize);
 const toW=(sx,sy)=>[(sx-view.x)/view.s,(sy-view.y)/view.s];
 function evPt(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
@@ -407,6 +447,31 @@ addEventListener('pointerdown',e=>{if(radOpen&&!rad.contains(e.target)&&!(e.poin
 addEventListener('keydown',e=>{if(e.key==='Escape'&&radOpen)closeRadial()});
 // some pens report the barrel press only as a right-click / context menu
 let lastCtx=0;addEventListener('contextmenu',e=>{e.preventDefault();if(performance.now()-lastCtx<60)return;lastCtx=performance.now();if(!barrelDown&&e.pointerType!=='mouse')onBarrel(e.clientX,e.clientY)});
+
+
+/* ---------- menus ---------- */
+const TN={sel:['Select','Tap to select · drag to move · drag empty space to pan · double-tap to add a node'],pen:['Pen','Stylus pressure sets width · double-press the side button for the quick circle'],hl:['Highlighter','Draws under nodes'],erase:['Eraser','Drag over strokes or connectors · the pen eraser end works too'],node:['Node','Tap empty space to add · tap a node to edit · Tab adds a child'],link:['Connector','Drag node → node, or node → empty space for a new branch'],pan:['Pan','Drag to move · pinch or Ctrl+wheel to zoom']};
+const _setTool=setTool;setTool=function(t){_setTool(t);$('tname').textContent=TN[t][0];$('hint').textContent=TN[t][1]};
+$('w').addEventListener('input',()=>$('wv').textContent=$('w').value);$('wv').textContent=width;
+const menu=$('menu');let menuOpen=false;
+function closeMenus(){menu.querySelectorAll('.mi').forEach(m=>m.classList.remove('open'));menuOpen=false}
+menu.addEventListener('pointerdown',e=>{const mi=e.target.closest('.mi');if(!mi||e.target.closest('.dd'))return;e.preventDefault();const was=mi.classList.contains('open');closeMenus();if(!was){mi.classList.add('open');menuOpen=true}});
+menu.addEventListener('pointerover',e=>{const mi=e.target.closest('.mi');if(menuOpen&&mi&&!mi.classList.contains('open')){closeMenus();mi.classList.add('open');menuOpen=true}});
+addEventListener('pointerdown',e=>{if(menuOpen&&!menu.contains(e.target))closeMenus()},true);
+menu.addEventListener('click',e=>{const a=e.target.closest('.dd a');if(!a)return;closeMenus();runCmd(a.dataset.c)});
+function runCmd(c){
+  if(c.startsWith('bg:')){$('bg').value=c.slice(3);$('bg').dispatchEvent(new Event('change'));return}
+  if(c.startsWith('ls:')){$('lstyle').value=c.slice(3);$('lstyle').dispatchEvent(new Event('change'));return}
+  if(c==='ghSaveNow'){if(!gh.tok){$('gh').click();return}ghSave(true);return}
+  if(c==='child'){if(sel&&sel.kind==='node')child(B.nodes.find(n=>n.id===sel.id));else toast('Select a node first');return}
+  if(c==='z100'){zoomAt(W/2,H/2,1/view.s);return}
+  if(c==='clear'){if(confirmClear()){B.nodes=[];B.edges=[];B.strokes=[];sel=null;commit()}return}
+  if(c==='keys'){$('keysSheet').classList.add('show');return}
+  const el=$(c);if(el)el.click()}
+let clearArm=0;function confirmClear(){const t=Date.now();if(t-clearArm<4000){clearArm=0;return true}clearArm=t;toast('Choose Clear board again within 4 s to erase everything (Undo still works)');return false}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;const k=e.key.toLowerCase(),C=e.ctrlKey||e.metaKey;
+  if(C&&k==='s'){e.preventDefault();runCmd('ghSaveNow')}else if(C&&k==='o'){e.preventDefault();runCmd('boards')}else if(C&&k==='e'){e.preventDefault();runCmd('png')}else if(C&&e.altKey&&k==='n'){e.preventDefault();runCmd('new')}
+  else if(!C&&!e.altKey&&(k==='+'||k==='='))runCmd('zi');else if(!C&&!e.altKey&&k==='-')runCmd('zo');else if(!C&&k==='1')runCmd('z100');else if(!C&&k==='5')runCmd('fit');else if(k==='escape')closeMenus()});
 
 /* ---------- boot ---------- */
 setTool(tool);setColor(color);syncToggles();ghBtn();resize();
