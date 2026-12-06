@@ -258,3 +258,7 @@ details.card summary{cursor:pointer;list-style:none}
 .fly-legend .news-key span{margin-right:10px}
 @keyframes flysweep{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.fly-radar i,.fly-plane{animation:none}}
+
+/* Whiteboard fills the page; on wide screens Perry's left band stays visible */
+#board-frame{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;border:0;background:#1b1d2a;z-index:1000}
+@media (min-width:1000px){#board-frame{left:220px;width:calc(100vw - 220px);z-index:4}}

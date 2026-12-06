@@ -72,6 +72,7 @@ input[type=color]{width:30px;height:24px;padding:0;border:0;background:none}
 </head>
 <body>
 <div id="menu">
+  <div class="mi" id="home" title="Back to Perry">⌂</div>
   <div class="mi" data-m="file">File<div class="dd">
     <a data-c="new">New board<kbd>Ctrl+Alt+N</kbd></a><a data-c="boards">Open board…<kbd>Ctrl+O</kbd></a><a data-c="openFile">Open .json file…</a><hr>
     <a data-c="ghSaveNow">Save to GitHub<kbd>Ctrl+S</kbd></a><a data-c="saveFile">Download .json</a><a data-c="png">Export PNG…<kbd>Ctrl+E</kbd></a><hr>
@@ -82,12 +83,13 @@ input[type=color]{width:30px;height:24px;padding:0;border:0;background:none}
   <div class="mi" data-m="view">View<div class="dd">
     <a data-c="zi">Zoom in<kbd>+</kbd></a><a data-c="zo">Zoom out<kbd>−</kbd></a><a data-c="z100">Zoom 100%<kbd>1</kbd></a><a data-c="fit">Fit to content<kbd>5</kbd></a><hr>
     <a data-c="bg:dark">Background: dark</a><a data-c="bg:light">Background: white</a><a data-c="bg:grid">Background: grid</a><a data-c="bg:dots">Background: dots</a><hr>
-    <a data-c="finger">Fingers draw too (toggle)</a></div></div>
+    <a data-c="finger">Fingers draw too (toggle)</a><hr><a data-c="fs">Full screen<kbd>F11</kbd></a></div></div>
   <div class="mi" data-m="obj">Object<div class="dd">
     <a data-c="ls:curve">Connectors: curved</a><a data-c="ls:line">Connectors: straight</a><a data-c="ls:elbow">Connectors: elbow</a><hr><a data-c="arrow">Arrowheads (toggle)</a></div></div>
   <div class="mi" data-m="help">Help<div class="dd"><a data-c="keys">Keyboard &amp; stylus shortcuts</a><a data-c="pentest">Pen button test…</a></div></div>
   <span class="sp"></span>
   <input type="text" id="name" title="Board name">
+  <button id="fsBtn" title="Full screen (F11)">⛶</button>
   <button id="gh" title="GitHub sync settings">⇅ GitHub</button>
 </div>
 <div id="ctrl">
@@ -497,6 +499,7 @@ function runCmd(c){
   if(c==='clear'){if(confirmClear()){B.nodes=[];B.edges=[];B.strokes=[];sel=null;commit()}return}
   if(c==='selall'){msel={nodes:B.nodes.slice(),strokes:B.strokes.slice()};setTool('sel');draw();return}
   if(c==='pentest'){$('penLog').textContent='';$('penSheet').classList.add('show');return}
+  if(c==='fs'){toggleFS();return}
   if(c==='keys'){$('keysSheet').classList.add('show');return}
   const el=$(c);if(el)el.click()}
 let clearArm=0;function confirmClear(){const t=Date.now();if(t-clearArm<4000){clearArm=0;return true}clearArm=t;toast('Choose Clear board again within 4 s to erase everything (Undo still works)');return false}
@@ -508,6 +511,11 @@ const plog=m=>{const L=$('penLog');L.textContent=(m+'\n'+L.textContent).slice(0,
 ['pointerdown','pointerup','pointermove','contextmenu','auxclick','mousedown'].forEach(t=>$('penPad').addEventListener(t,e=>{if(t==='contextmenu')e.preventDefault();if(t==='pointermove'&&!e.buttons&&e.pointerType!=='pen')return;if(t==='pointermove'&&plog.lb===e.buttons)return;plog.lb=e.buttons;plog(`${t} type=${e.pointerType||'-'} button=${e.button} buttons=${e.buttons} pressure=${(e.pressure||0).toFixed(2)}`)}));
 addEventListener('keydown',e=>{if($('penSheet').classList.contains('show'))plog(`key ${e.key} code=${e.code}`)});
 $('penCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('penLog').textContent);toast('Log copied')};
+function toggleFS(){const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){toast('Full screen is not available here')}}
+$('fsBtn').onclick=toggleFS;
+addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();toggleFS()}});
+['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,()=>setTimeout(resize,60)));
+$('home').onclick=()=>{try{if(window.top!==window){window.top.location.hash='#home'}else location.href='./#home'}catch(e){location.href='./#home'}};
 /* ---------- boot ---------- */
 setTool(tool);setColor(color);syncToggles();ghBtn();resize();
 const last=LS.get('last',null),lo=last&&LS.get('b:'+last,null);if(lo)load(lo);else{load(B);seed()}
