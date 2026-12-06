@@ -84,7 +84,15 @@ input[type=color]{width:30px;height:24px;padding:0;border:0;background:none}
     <a data-c="zi">Zoom in<kbd>+</kbd></a><a data-c="zo">Zoom out<kbd>−</kbd></a><a data-c="z100">Zoom 100%<kbd>1</kbd></a><a data-c="fit">Fit to content<kbd>5</kbd></a><hr>
     <a data-c="bg:dark">Background: dark</a><a data-c="bg:light">Background: white</a><a data-c="bg:grid">Background: grid</a><a data-c="bg:dots">Background: dots</a><hr>
     <a data-c="finger">Fingers draw too (toggle)</a><hr><a data-c="fs">Full screen<kbd>F11</kbd></a></div></div>
+  <div class="mi" data-m="ins">＋ Insert<div class="dd">
+    <a data-c="ins3d">3D model / STL…<kbd>Ctrl+Shift+3</kbd></a><a data-c="insImg">Picture…</a><hr><a data-c="tool:node">Mind-map node<kbd>N</kbd></a><a data-c="tool:link">Connector<kbd>L</kbd></a></div></div>
   <div class="mi" data-m="obj">Object<div class="dd">
+    <a data-c="op:dup">Duplicate<kbd>Ctrl+D</kbd></a><a data-c="del">Delete<kbd>Del</kbd></a><hr>
+    <a data-c="op:rotL">Rotate 90° left<kbd>Ctrl+[</kbd></a><a data-c="op:rotR">Rotate 90° right<kbd>Ctrl+]</kbd></a><a data-c="op:flipH">Flip horizontal<kbd>H</kbd></a><a data-c="op:flipV">Flip vertical<kbd>Shift+V</kbd></a>
+    <a data-c="op:bigger">Scale up 25%<kbd>Ctrl+=</kbd></a><a data-c="op:smaller">Scale down 20%<kbd>Ctrl+−</kbd></a><hr>
+    <a data-c="op:front">Bring to front<kbd>Home</kbd></a><a data-c="op:back">Send to back<kbd>End</kbd></a><hr>
+    <a data-c="op:alL">Align left</a><a data-c="op:alC">Align centre</a><a data-c="op:alR">Align right</a><a data-c="op:alT">Align top</a><a data-c="op:alM">Align middle</a><a data-c="op:alB">Align bottom</a><hr>
+    <a data-c="edit3d">Edit 3D model…</a><hr>
     <a data-c="ls:curve">Connectors: curved</a><a data-c="ls:line">Connectors: straight</a><a data-c="ls:elbow">Connectors: elbow</a><hr><a data-c="arrow">Arrowheads (toggle)</a></div></div>
   <div class="mi" data-m="help">Help<div class="dd"><a data-c="keys">Keyboard &amp; stylus shortcuts</a><a data-c="pentest">Pen button test…</a></div></div>
   <span class="sp"></span>
@@ -120,6 +128,8 @@ input[type=color]{width:30px;height:24px;padding:0;border:0;background:none}
 <div id="status"><span id="hint"></span><span class="sp"></span><button id="qc" title="Quick circle">◎</button><button id="zo">−</button><span id="zl">100%</span><button id="zi">+</button><button id="fit" title="Fit to content">⤢</button></div>
 <textarea id="ed" spellcheck="false"></textarea>
 <div id="toast"></div>
+<input type="file" id="imgIn" accept="image/*" hidden>
+<iframe id="studio" title="Perry 3D" allow="fullscreen" style="position:fixed;inset:0;width:100%;height:100%;border:0;display:none;z-index:50;background:#1d1d1d"></iframe>
 <div id="radial"></div>
 
 <div class="sheet" id="keysSheet"><div class="card"><h3>Shortcuts</h3>
@@ -181,11 +191,11 @@ let tool=LS.get('tool','pen'),color=LS.get('color','#ffffff'),width=LS.get('w',3
 let fingerDraws=LS.get('finger',false),penSeen=false,arrow=LS.get('arrow',true);
 let sel=null; // {kind,id}
 let undoS=[],redoS=[];
-function blank(name){return{name,bg:'dark',lstyle:'curve',nodes:[],edges:[],strokes:[],updated:Date.now()}}
-const snap=()=>JSON.stringify({nodes:B.nodes,edges:B.edges,strokes:B.strokes});
+function blank(name){return{name,bg:'dark',lstyle:'curve',nodes:[],edges:[],strokes:[],images:[],imgData:{},updated:Date.now()}}
+const snap=()=>JSON.stringify({nodes:B.nodes,edges:B.edges,strokes:B.strokes,images:B.images});
 function commit(){undoS.push(lastSnap);if(undoS.length>200)undoS.shift();redoS=[];lastSnap=snap();changed()}
 let lastSnap=snap();
-function restore(s){const o=JSON.parse(s);B.nodes=o.nodes;B.edges=o.edges;B.strokes=o.strokes;lastSnap=s;sel=null;changed()}
+function restore(s){const o=JSON.parse(s);B.nodes=o.nodes;B.edges=o.edges;B.strokes=o.strokes;B.images=o.images||[];lastSnap=s;sel=null;msel=null;changed()}
 function changed(){B.updated=Date.now();saveLocal();scheduleGH();draw();$('undo').disabled=!undoS.length;$('redo').disabled=!redoS.length}
 
 /* ---------- canvas sizing ---------- */
@@ -250,6 +260,7 @@ function drawBg(c,vx,vy,vw,vh,s,transparent){if(!transparent){c.fillStyle=BG[B.b
     if(B.bg==='grid'){c.beginPath();for(let x=x0;x<vx+vw;x+=step){c.moveTo(x,vy);c.lineTo(x,vy+vh)}for(let y=y0;y<vy+vh;y+=step){c.moveTo(vx,y);c.lineTo(vx+vw,y)}c.stroke()}
     else{const r=1.4/s;for(let x=x0;x<vx+vw;x+=step)for(let y=y0;y<vy+vh;y+=step){c.fillRect(x-r,y-r,r*2,r*2)}}c.restore()}}
 function scene(c,s,vx,vy,vw,vh,transparent,ui){drawBg(c,vx,vy,vw,vh,s,transparent);
+  for(const im of B.images)drawImage(c,im);
   for(const st of B.strokes)if(st.under)drawStroke(c,st);
   for(const e of B.edges)drawEdge(c,e,ui&&sel&&sel.kind==='edge'&&sel.id===e.id);
   if(ui&&linkDrag){c.save();c.setLineDash([8,6]);c.strokeStyle='#38d39f';c.lineWidth=2/s;c.beginPath();c.moveTo(linkDrag.from.x,linkDrag.from.y);c.lineTo(linkDrag.x,linkDrag.y);c.stroke();c.restore()}
@@ -257,14 +268,26 @@ function scene(c,s,vx,vy,vw,vh,transparent,ui){drawBg(c,vx,vy,vw,vh,s,transparen
   for(const st of B.strokes)if(!st.under)drawStroke(c,st);
   if(cur)drawStroke(c,cur);
   if(ui&&sel&&sel.kind==='stroke'){const st=B.strokes.find(q=>q.id===sel.id);if(st){const b=bbox(st.pts,st.w);c.save();c.setLineDash([6,4]);c.strokeStyle='#38d39f';c.lineWidth=1.5/s;c.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);c.restore()}}
-  if(ui&&msel){c.save();c.setLineDash([6,4]);c.strokeStyle='#38d39f';c.lineWidth=1.5/s;for(const n of msel.nodes)c.strokeRect(n.x-n.w/2-6,n.y-n.h/2-6,n.w+12,n.h+12);for(const st of msel.strokes){const b=bbox(st.pts,st.w);c.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1])}c.restore()}
+  if(ui&&msel){c.save();c.setLineDash([6,4]);c.strokeStyle='#38d39f';c.lineWidth=1.5/s;for(const n of msel.nodes)c.strokeRect(n.x-n.w/2-6,n.y-n.h/2-6,n.w+12,n.h+12);for(const st of msel.strokes){const b=bbox(st.pts,st.w);c.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1])}
+    for(const im of msel.images){const q=imgCorners(im);c.beginPath();c.moveTo(...q[0]);for(const p of q.slice(1))c.lineTo(...p);c.closePath();c.stroke()}
+    if(tool==='sel'&&!act||act==='xform'){const H=handles();if(H){c.setLineDash([]);c.strokeStyle='#38d39f';c.lineWidth=1.2/s;const [a,b,d,e]=H.box;c.strokeRect(a,b,d-a,e-b);c.beginPath();c.moveTo((a+d)/2,b);c.lineTo(H.rot[0],H.rot[1]);c.stroke();
+      c.fillStyle='#071a12';const r=6/s;for(const q of H.corners){c.fillRect(q[0]-r,q[1]-r,r*2,r*2);c.strokeRect(q[0]-r,q[1]-r,r*2,r*2)}c.beginPath();c.arc(H.rot[0],H.rot[1],7/s,0,7);c.fill();c.stroke();
+      c.fillStyle='#38d39f';c.font=`${11/s}px system-ui`;c.textAlign='center';c.fillText('⟳',H.rot[0],H.rot[1]+4/s)}}
+    c.restore()}
   if(ui&&marq){c.save();c.fillStyle='#38d39f22';c.strokeStyle='#38d39f';c.lineWidth=1/s;c.setLineDash([5,4]);const x=Math.min(marq[0],marq[2]),y=Math.min(marq[1],marq[3]),w=Math.abs(marq[2]-marq[0]),h=Math.abs(marq[3]-marq[1]);c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h);c.restore()}
   if(ui&&eraserPos){c.save();c.strokeStyle='#ff5c5c';c.lineWidth=1.5/s;c.beginPath();c.arc(eraserPos[0],eraserPos[1],eraseR(),0,7);c.stroke();c.restore()}}
+const imgCache=new Map();
+function imgOf(im){const src=B.imgData[im.key];if(!src)return null;let el=imgCache.get(im.key);if(!el){el=new Image();el.onload=()=>draw();el.src=src;imgCache.set(im.key,el)}return el.complete&&el.naturalWidth?el:null}
+function drawImage(c,im){const el=imgOf(im);c.save();c.translate(im.x,im.y);c.rotate(im.rot||0);c.scale(im.fx?-1:1,im.fy?-1:1);
+  if(el)c.drawImage(el,-im.w/2,-im.h/2,im.w,im.h);else{c.strokeStyle='#888';c.setLineDash([6,4]);c.strokeRect(-im.w/2,-im.h/2,im.w,im.h)}
+  c.restore();if(im.scene&&c===cx){c.save();c.font='600 12px system-ui';c.fillStyle='#38d39f';c.fillText('3D',im.x-im.w/2+4,im.y-im.h/2+14);c.restore()}}
+function imgCorners(im){const c=Math.cos(im.rot||0),s=Math.sin(im.rot||0),hw=im.w/2,hh=im.h/2;return[[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([a,b])=>[im.x+a*c-b*s,im.y+a*s+b*c])}
+function imageAt(x,y){for(let i=B.images.length-1;i>=0;i--){const im=B.images[i],c=Math.cos(-(im.rot||0)),s=Math.sin(-(im.rot||0)),dx=x-im.x,dy=y-im.y,lx=dx*c-dy*s,ly=dx*s+dy*c;if(Math.abs(lx)<=im.w/2&&Math.abs(ly)<=im.h/2)return im}return null}
 let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);cx.setTransform(DPR*view.s,0,0,DPR*view.s,DPR*view.x,DPR*view.y);
   const [vx,vy]=toW(0,0);scene(cx,view.s,vx,vy,W/view.s,H/view.s,false,true);$('zl').textContent=Math.round(view.s*100)+'%'})}
 function bbox(pts,w){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of pts){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}const h=(w||0)/2+4;return[a-h,b-h,c+h,d+h]}
 function contentBox(){let bb=null;const add=r=>{bb=bb?[Math.min(bb[0],r[0]),Math.min(bb[1],r[1]),Math.max(bb[2],r[2]),Math.max(bb[3],r[3])]:r};
-  for(const n of B.nodes)add([n.x-n.w/2,n.y-n.h/2,n.x+n.w/2,n.y+n.h/2]);for(const s of B.strokes)add(bbox(s.pts,s.w*1.7));return bb}
+  for(const n of B.nodes)add([n.x-n.w/2,n.y-n.h/2,n.x+n.w/2,n.y+n.h/2]);for(const s of B.strokes)add(bbox(s.pts,s.w*1.7));for(const im of B.images)add(bbox(imgCorners(im),0));return bb}
 
 /* ---------- input ---------- */
 const pointers=new Map();let gesture=null,cur=null,act=null,linkDrag=null,eraserPos=null,editing=null,spaceDown=false;
@@ -290,14 +313,48 @@ cv.addEventListener('pointerdown',e=>{
   if(t==='node'){const n=nodeAt(x,y);if(n){sel={kind:'node',id:n.id};act='move';act0={x,y,ox:n.x,oy:n.y,n,moved:false,tapEdit:true};draw();return}
     const nn=addNode(x,y,'');sel={kind:'node',id:nn.id};startEdit(nn,true);return}
   if(t==='link'){const n=nodeAt(x,y);if(n){linkDrag={from:n,x,y};act='link';draw()}return}
-  if(t==='sel'&&msel&&inMsel(x,y)){act='moveM';act0={x,y,moved:false,nodes:msel.nodes.map(n=>[n,n.x,n.y]),strokes:msel.strokes.map(st=>[st,st.pts.map(q=>q.slice())])};return}
-  if(t==='sel'){msel=null;const n=nodeAt(x,y);if(n){sel={kind:'node',id:n.id};act='move';act0={x,y,ox:n.x,oy:n.y,n,moved:false,tapEdit:false};draw();return}
-    const tol=8/view.s,s=strokeAt(x,y,tol);if(s){sel={kind:'stroke',id:s.id};act='moveS';act0={x,y,s,orig:s.pts.map(p=>p.slice()),moved:false};draw();return}
-    const ed2=edgeAt(x,y,tol);if(ed2){sel={kind:'edge',id:ed2.id};draw();return}
-    sel=null;act='marquee';act0={x,y};marq=[x,y,x,y];draw()}
+  if(t==='sel'){const hd=handleAt(x,y);if(hd){act='xform';act0={hd,x,y,orig:snapM(msel),moved:false};return}
+    if(msel&&inMsel(x,y)){startMoveM(x,y);return}
+    const tol=8/view.s,n=nodeAt(x,y),s=n?null:strokeAt(x,y,tol),im=n||s?null:imageAt(x,y);
+    if(n||s||im){const kind=n?'node':s?'stroke':'image',o=n||s||im;sel=kind==='image'?null:{kind,id:o.id};msel=single(kind,o);startMoveM(x,y);draw();return}
+    const ed2=edgeAt(x,y,tol);if(ed2){msel=null;sel={kind:'edge',id:ed2.id};draw();return}
+    msel=null;sel=null;act='marquee';act0={x,y};marq=[x,y,x,y];draw()}
 });
 let act0=null,erasedAny=false,msel=null,marq=null,lpT=0,lp0=null;
-function inMsel(x,y){return msel.nodes.some(n=>Math.abs(x-n.x)<=n.w/2+4&&Math.abs(y-n.y)<=n.h/2+4)||msel.strokes.some(st=>hitPoly(x,y,st.pts,10/view.s+st.w/2))}
+const M0=()=>({nodes:[],strokes:[],images:[]});
+function single(kind,o){const m=M0();m[kind==='node'?'nodes':kind==='stroke'?'strokes':'images'].push(o);return m}
+const mCount=m=>m?m.nodes.length+m.strokes.length+m.images.length:0;
+function selBox(m){let bb=null;const add=r=>{bb=bb?[Math.min(bb[0],r[0]),Math.min(bb[1],r[1]),Math.max(bb[2],r[2]),Math.max(bb[3],r[3])]:r};
+  m.nodes.forEach(n=>add([n.x-n.w/2,n.y-n.h/2,n.x+n.w/2,n.y+n.h/2]));m.strokes.forEach(st=>add(bbox(st.pts,st.w)));m.images.forEach(im=>add(bbox(imgCorners(im),0)));return bb}
+function handles(){if(!mCount(msel))return null;const b=selBox(msel);if(!b)return null;const p=8/view.s,box=[b[0]-p,b[1]-p,b[2]+p,b[3]+p];
+  return{box,corners:[[box[0],box[1]],[box[2],box[1]],[box[2],box[3]],[box[0],box[3]]],rot:[(box[0]+box[2])/2,box[1]-28/view.s],c:[(box[0]+box[2])/2,(box[1]+box[3])/2]}}
+function handleAt(x,y){const H=handles();if(!H)return null;const tol=12/view.s;if(Math.hypot(x-H.rot[0],y-H.rot[1])<=tol)return{type:'rot',H};for(let i=0;i<4;i++)if(Math.hypot(x-H.corners[i][0],y-H.corners[i][1])<=tol)return{type:'scale',i,H};return null}
+const snapM=m=>JSON.parse(JSON.stringify({nodes:m.nodes,strokes:m.strokes,images:m.images}));
+function restoreM(m,o){m.nodes.forEach((n,i)=>Object.assign(n,o.nodes[i]));m.strokes.forEach((st,i)=>Object.assign(st,o.strokes[i]));m.images.forEach((im,i)=>Object.assign(im,o.images[i]))}
+// geometric transform about centre c: matrix [a,b,c,d] applied to offsets; f = uniform scale for sizes; ang = rotation for images
+function xformM(m,c,a,b,cc,d,f,ang,flipX,flipY){const T=(x,y)=>{const dx=x-c[0],dy=y-c[1];return[c[0]+a*dx+b*dy,c[1]+cc*dx+d*dy]};
+  for(const n of m.nodes){[n.x,n.y]=T(n.x,n.y);if(f!==1){n.fs=Math.max(6,Math.round(n.fs*f*10)/10);measure(n)}}
+  for(const st of m.strokes){st.pts=st.pts.map(q=>{const [x,y]=T(q[0],q[1]);return[x,y,q[2]]});if(f!==1)st.w=Math.max(.5,st.w*f)}
+  for(const im of m.images){[im.x,im.y]=T(im.x,im.y);im.w*=f;im.h*=f;im.rot=(im.rot||0)+(ang||0);if(flipX)im.fx=!im.fx;if(flipY)im.fy=!im.fy}}
+const rotM=(m,c,t)=>xformM(m,c,Math.cos(t),-Math.sin(t),Math.sin(t),Math.cos(t),1,t);
+const scaleM=(m,c,f)=>xformM(m,c,f,0,0,f,f,0);
+function curSel(){if(mCount(msel))return msel;if(!sel)return null;const o=sel.kind==='node'?B.nodes.find(n=>n.id===sel.id):sel.kind==='stroke'?B.strokes.find(n=>n.id===sel.id):null;return o?single(sel.kind,o):null}
+function objOp(op){const m=curSel();if(!m){toast('Select something first (⬚ tool)');return}const b=selBox(m),c=[(b[0]+b[2])/2,(b[1]+b[3])/2];
+  if(op==='rotL')rotM(m,c,-Math.PI/2);else if(op==='rotR')rotM(m,c,Math.PI/2);
+  else if(op==='flipH')xformM(m,c,-1,0,0,1,1,0,true,false);else if(op==='flipV')xformM(m,c,1,0,0,-1,1,0,false,true);
+  else if(op==='bigger')scaleM(m,c,1.25);else if(op==='smaller')scaleM(m,c,0.8);
+  else if(op==='front'||op==='back'){for(const [k,arr] of [['nodes',B.nodes],['strokes',B.strokes],['images',B.images]]){const set=new Set(m[k]);const rest=arr.filter(o=>!set.has(o));const mine=arr.filter(o=>set.has(o));arr.length=0;arr.push(...(op==='front'?rest.concat(mine):mine.concat(rest)))}}
+  else if(op==='dup'){const o=snapM(m),idMap={};const nn=o.nodes.map(n=>{const id=uid();idMap[n.id]=id;return Object.assign(n,{id,x:n.x+30,y:n.y+30})});
+    const ss=o.strokes.map(st=>Object.assign(st,{id:uid(),pts:st.pts.map(q=>[q[0]+30,q[1]+30,q[2]])}));const ii=o.images.map(im=>Object.assign(im,{id:uid(),x:im.x+30,y:im.y+30}));
+    const ee=B.edges.filter(e=>idMap[e.a]&&idMap[e.b]).map(e=>Object.assign({},e,{id:uid(),a:idMap[e.a],b:idMap[e.b]}));
+    B.nodes.push(...nn);B.strokes.push(...ss);B.images.push(...ii);B.edges.push(...ee);nn.forEach(measure);msel={nodes:nn,strokes:ss,images:ii};setTool('sel')}
+  else if(op.startsWith('al')){const items=[...m.nodes.map(n=>['n',n,[n.x-n.w/2,n.y-n.h/2,n.x+n.w/2,n.y+n.h/2]]),...m.strokes.map(st=>['s',st,bbox(st.pts,0)]),...m.images.map(im=>['i',im,bbox(imgCorners(im),0)])];
+    if(items.length<2){toast('Select two or more items to align');return}
+    for(const [k,o,r] of items){let dx=0,dy=0;if(op==='alL')dx=b[0]-r[0];if(op==='alR')dx=b[2]-r[2];if(op==='alC')dx=c[0]-(r[0]+r[2])/2;if(op==='alT')dy=b[1]-r[1];if(op==='alB')dy=b[3]-r[3];if(op==='alM')dy=c[1]-(r[1]+r[3])/2;
+      if(k==='s')o.pts=o.pts.map(q=>[q[0]+dx,q[1]+dy,q[2]]);else{o.x+=dx;o.y+=dy}}}
+  commit()}
+function inMsel(x,y){return msel.nodes.some(n=>Math.abs(x-n.x)<=n.w/2+4&&Math.abs(y-n.y)<=n.h/2+4)||msel.strokes.some(st=>hitPoly(x,y,st.pts,10/view.s+st.w/2))||msel.images.some(im=>imageAt(x,y)===im)}
+function startMoveM(x,y){act='moveM';act0={x,y,moved:false,orig:snapM(msel)}}
 cv.addEventListener('pointermove',e=>{
   if(trackBarrel(e)&&!act)return;
   const [sx,sy]=evPt(e);if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:sx,y:sy,type:e.pointerType});
@@ -312,7 +369,11 @@ cv.addEventListener('pointermove',e=>{
   if(act==='move'){const n=act0.n;if(Math.hypot(x-act0.x,y-act0.y)*view.s>4)act0.moved=true;if(act0.moved){n.x=act0.ox+x-act0.x;n.y=act0.oy+y-act0.y;draw()}return}
   if(act==='moveS'){const dx=x-act0.x,dy=y-act0.y;if(Math.hypot(dx,dy)*view.s>3)act0.moved=true;act0.s.pts=act0.orig.map(p=>[p[0]+dx,p[1]+dy,p[2]]);draw();return}
   if(act==='marquee'){marq=[act0.x,act0.y,x,y];draw();return}
-  if(act==='moveM'){const dx=x-act0.x,dy=y-act0.y;if(Math.hypot(dx,dy)*view.s>3)act0.moved=true;for(const [n,ox,oy] of act0.nodes){n.x=ox+dx;n.y=oy+dy}for(const [st,o] of act0.strokes)st.pts=o.map(q=>[q[0]+dx,q[1]+dy,q[2]]);draw();return}
+  if(act==='moveM'){const dx=x-act0.x,dy=y-act0.y;if(Math.hypot(dx,dy)*view.s>3)act0.moved=true;if(!act0.moved)return;restoreM(msel,act0.orig);
+    msel.nodes.forEach(n=>{n.x+=dx;n.y+=dy});msel.strokes.forEach(st=>st.pts=st.pts.map(q=>[q[0]+dx,q[1]+dy,q[2]]));msel.images.forEach(im=>{im.x+=dx;im.y+=dy});draw();return}
+  if(act==='xform'){const H=act0.hd.H,c=H.c;act0.moved=true;restoreM(msel,act0.orig);
+    if(act0.hd.type==='rot'){let t=Math.atan2(y-c[1],x-c[0])-Math.atan2(act0.y-c[1],act0.x-c[0]);if(e.shiftKey)t=Math.round(t/(Math.PI/12))*(Math.PI/12);rotM(msel,c,t)}
+    else{const f=Math.max(.05,Math.min(20,Math.hypot(x-c[0],y-c[1])/Math.max(1e-6,Math.hypot(act0.x-c[0],act0.y-c[1]))));scaleM(msel,c,f)}draw();return}
   if(act==='link'){linkDrag.x=x;linkDrag.y=y;draw()}
 });
 function endPtr(e){
@@ -324,10 +385,11 @@ function endPtr(e){
   else if(act==='erase'){if(erasedAny)commit()}
   else if(act==='move'){if(act0.moved)commit();else if(act0.tapEdit)startEdit(act0.n)}
   else if(act==='moveS'){if(act0.moved)commit()}
-  else if(act==='moveM'){if(act0.moved)commit()}
+  else if(act==='moveM'){if(act0.moved)commit();else if(msel&&msel.nodes.length===1&&mCount(msel)===1&&tool==='node')startEdit(msel.nodes[0])}
+  else if(act==='xform'){if(act0.moved)commit()}
   else if(act==='marquee'){const [a,b,c,d]=marq,x0=Math.min(a,c),x1=Math.max(a,c),y0=Math.min(b,d),y1=Math.max(b,d);marq=null;
     if((x1-x0)*view.s>6||(y1-y0)*view.s>6){const ns=B.nodes.filter(n=>n.x>=x0&&n.x<=x1&&n.y>=y0&&n.y<=y1),ss=B.strokes.filter(st=>{const bb=bbox(st.pts,0);return bb[0]>=x0-4&&bb[2]<=x1+4&&bb[1]>=y0-4&&bb[3]<=y1+4});
-      msel=ns.length+ss.length?{nodes:ns,strokes:ss}:null;if(msel)toast(`${ns.length+ss.length} selected — drag to move, Del to delete, tap a colour to recolour`)}draw()}
+      const is=B.images.filter(im=>{const bb=bbox(imgCorners(im),0);return bb[0]>=x0-4&&bb[2]<=x1+4&&bb[1]>=y0-4&&bb[3]<=y1+4});msel=ns.length+ss.length+is.length?{nodes:ns,strokes:ss,images:is}:null;if(msel)toast(`${mCount(msel)} selected — drag to move, corner handles scale, ⟳ rotates (Shift snaps 15°)`)}draw()}
   else if(act==='link'&&linkDrag){const to=nodeAt(x,y),from=linkDrag.from;linkDrag=null;
     if(to&&to!==from){if(!B.edges.some(q=>(q.a===from.id&&q.b===to.id)||(q.a===to.id&&q.b===from.id)))B.edges.push(mkEdge(from.id,to.id));commit()}
     else if(!to&&Math.hypot(x-from.x,y-from.y)>Math.max(from.w,from.h)/2+10){const nn=addNode(x,y,'',from);B.edges.push(mkEdge(from.id,nn.id));sel={kind:'node',id:nn.id};startEdit(nn,true)}else draw()}
@@ -335,7 +397,7 @@ function endPtr(e){
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&eraserPos){eraserPos=null;draw()}});
-cv.addEventListener('dblclick',e=>{const [x,y]=toW(...evPt(e));const n=nodeAt(x,y);if(n){startEdit(n)}else if(tool==='sel'){const nn=addNode(x,y,'');sel={kind:'node',id:nn.id};startEdit(nn,true)}});
+cv.addEventListener('dblclick',e=>{const [x,y]=toW(...evPt(e));const n=nodeAt(x,y);const im=n?null:imageAt(x,y);if(im&&im.scene){openStudio(im);return}if(n){startEdit(n)}else if(tool==='sel'){const nn=addNode(x,y,'');sel={kind:'node',id:nn.id};startEdit(nn,true)}});
 function startGesture(){clearTimeout(lpT);lp0=null;const p=[...pointers.values()].filter(q=>q.type==='touch').slice(0,2);const mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1;gesture={mx,my,d,vx:view.x,vy:view.y,s:view.s};draw()}
 function moveGesture(){const p=[...pointers.values()].filter(q=>q.type==='touch').slice(0,2);if(p.length<2)return;const mx=(p[0].x+p[1].x)/2,my=(p[0].y+p[1].y)/2,d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1;
   const ns=clampS(gesture.s*d/gesture.d),wx=(gesture.mx-gesture.vx)/gesture.s,wy=(gesture.my-gesture.vy)/gesture.s;view.s=ns;view.x=mx-wx*ns;view.y=my-wy*ns;draw()}
@@ -347,6 +409,7 @@ function eraseAt(x,y){const r=eraseR();let hit=false;
   const ne=B.edges.filter(e=>{const P=edgePath(e);return!(P&&hitPoly(x,y,edgeSamples(P),r))});if(ne.length!==B.edges.length){B.edges=ne;hit=true}
   const gone=B.nodes.filter(n=>Math.abs(x-n.x)<=n.w/2+r&&Math.abs(y-n.y)<=n.h/2+r);
   if(gone.length){const ids=new Set(gone.map(n=>n.id));B.nodes=B.nodes.filter(n=>!ids.has(n.id));B.edges=B.edges.filter(e=>!ids.has(e.a)&&!ids.has(e.b));if(sel&&ids.has(sel.id))sel=null;hit=true}
+  const gi=B.images.filter(im=>imageAt(x,y)===im);if(gi.length){B.images=B.images.filter(im=>!gi.includes(im));hit=true}
   if(hit){erasedAny=true;draw()}}
 
 /* ---------- nodes ---------- */
@@ -383,14 +446,20 @@ $('arrow').onclick=()=>{arrow=!arrow;LS.set('arrow',arrow);syncToggles();applyTo
 $('undo').onclick=undo;$('redo').onclick=redo;
 function undo(){if(!undoS.length)return;redoS.push(lastSnap);restore(undoS.pop())}
 function redo(){if(!redoS.length)return;undoS.push(lastSnap);restore(redoS.pop())}
-function delSel(){if(msel){const ids=new Set(msel.nodes.map(n=>n.id));B.nodes=B.nodes.filter(n=>!ids.has(n.id));B.edges=B.edges.filter(e=>!ids.has(e.a)&&!ids.has(e.b));B.strokes=B.strokes.filter(st=>!msel.strokes.includes(st));msel=null;commit();return}if(!sel)return;if(sel.kind==='node'){B.nodes=B.nodes.filter(n=>n.id!==sel.id);B.edges=B.edges.filter(e=>e.a!==sel.id&&e.b!==sel.id)}else if(sel.kind==='edge')B.edges=B.edges.filter(e=>e.id!==sel.id);else B.strokes=B.strokes.filter(s=>s.id!==sel.id);sel=null;commit()}
+function delSel(){if(msel){const ids=new Set(msel.nodes.map(n=>n.id));B.nodes=B.nodes.filter(n=>!ids.has(n.id));B.edges=B.edges.filter(e=>!ids.has(e.a)&&!ids.has(e.b));B.strokes=B.strokes.filter(st=>!msel.strokes.includes(st));B.images=B.images.filter(im=>!msel.images.includes(im));msel=null;commit();return}if(!sel)return;if(sel.kind==='node'){B.nodes=B.nodes.filter(n=>n.id!==sel.id);B.edges=B.edges.filter(e=>e.a!==sel.id&&e.b!==sel.id)}else if(sel.kind==='edge')B.edges=B.edges.filter(e=>e.id!==sel.id);else B.strokes=B.strokes.filter(s=>s.id!==sel.id);sel=null;commit()}
 $('del').onclick=delSel;
 $('zi').onclick=()=>zoomAt(W/2,H/2,1.25);$('zo').onclick=()=>zoomAt(W/2,H/2,.8);$('fit').onclick=fit;
 function fit(){const b=contentBox();if(!b){view={x:W/2,y:H/2,s:1};draw();return}const s=clampS(Math.min((W-60)/(b[2]-b[0]),(H-60)/(b[3]-b[1]),2));view.s=s;view.x=W/2-(b[0]+b[2])/2*s;view.y=H/2-(b[1]+b[3])/2*s;draw()}
 addEventListener('keydown',e=>{if(editing||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;const k=e.key.toLowerCase();
-  if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if((e.ctrlKey||e.metaKey)&&k==='a'){e.preventDefault();msel={nodes:B.nodes.slice(),strokes:B.strokes.slice()};setTool('sel');draw();return}
+  if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if((e.ctrlKey||e.metaKey)&&k==='a'){e.preventDefault();msel={nodes:B.nodes.slice(),strokes:B.strokes.slice(),images:B.images.slice()};setTool('sel');draw();return}
   if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redo();return}
+  if((e.ctrlKey||e.metaKey)&&k==='d'){e.preventDefault();objOp('dup');return}
+  if((e.ctrlKey||e.metaKey)&&e.key==='['){e.preventDefault();objOp('rotL');return}if((e.ctrlKey||e.metaKey)&&e.key===']'){e.preventDefault();objOp('rotR');return}
+  if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.key==='#'||e.key==='3'||e.code==='Digit3')){e.preventDefault();openStudio(null);return}
+  if((e.ctrlKey||e.metaKey)&&(e.key==='='||e.key==='+')&&curSel()){e.preventDefault();objOp('bigger');return}if((e.ctrlKey||e.metaKey)&&e.key==='-'&&curSel()){e.preventDefault();objOp('smaller');return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(mCount(msel)&&k==='home'){objOp('front');return}if(mCount(msel)&&k==='end'){objOp('back');return}
+  if(mCount(msel)&&tool==='sel'&&e.shiftKey&&k==='v'){objOp('flipV');return}if(mCount(msel)&&tool==='sel'&&k==='h'){objOp('flipH');return}
   if(k===' '){spaceDown=true;cv.style.cursor='grab';e.preventDefault();return}
   if(k==='delete'||k==='backspace'){delSel();return}
   if(k==='tab'&&sel&&sel.kind==='node'){e.preventDefault();child(B.nodes.find(n=>n.id===sel.id));return}
@@ -411,7 +480,9 @@ $('pngSheet').addEventListener('click',e=>{const q=e.target.dataset.q;if(!q)retu
 const safe=s=>(s||'board').trim().replace(/[^\p{L}\p{N} _.-]+/gu,'').replace(/\s+/g,'_').slice(0,60)||'board';
 
 /* ---------- local boards ---------- */
-function saveLocal(){const idx=LS.get('index',{});idx[B.name]=B.updated;LS.set('index',idx);LS.set('b:'+B.name,B);LS.set('last',B.name)}
+function pruneImg(){if(!B.imgData)B.imgData={};const used=new Set(B.images.map(i=>i.key));for(const k of Object.keys(B.imgData))if(!used.has(k)&&!undoS.some(u=>u.includes(k))&&!redoS.some(u=>u.includes(k)))delete B.imgData[k]}
+let quotaWarned=false;
+function saveLocal(){pruneImg();const idx=LS.get('index',{});idx[B.name]=B.updated;LS.set('index',idx);try{localStorage.setItem('pwb.b:'+B.name,JSON.stringify(B))}catch(e){if(!quotaWarned){quotaWarned=true;toast('This browser is full — big pictures/3D views on this board are only kept in GitHub sync or File → Download .json')}}LS.set('last',B.name)}
 function load(o){if(editing)finishEdit();B=Object.assign(blank(o.name||'Untitled'),o);B.nodes.forEach(measure);undoS=[];redoS=[];lastSnap=snap();sel=null;$('name').value=B.name;$('bg').value=B.bg;$('lstyle').value=B.lstyle;$('undo').disabled=$('redo').disabled=true;lastGhSnap=LS.get('ghLast:'+B.name,'');fit();saveLocal()}
 $('name').addEventListener('change',()=>{const nn=$('name').value.trim()||'Untitled';if(nn===B.name)return;const idx=LS.get('index',{});delete idx[B.name];LS.set('index',idx);LS.del('b:'+B.name);B.name=nn;changed()});
 $('new').onclick=()=>{let n='Mind map '+new Date().toISOString().slice(0,10),i=2;const idx=LS.get('index',{});while(idx[n])n=n.replace(/ \(\d+\)$/,'')+` (${i++})`;load(blank(n));seed()};
@@ -497,7 +568,12 @@ function runCmd(c){
   if(c==='child'){if(sel&&sel.kind==='node')child(B.nodes.find(n=>n.id===sel.id));else toast('Select a node first');return}
   if(c==='z100'){zoomAt(W/2,H/2,1/view.s);return}
   if(c==='clear'){if(confirmClear()){B.nodes=[];B.edges=[];B.strokes=[];sel=null;commit()}return}
-  if(c==='selall'){msel={nodes:B.nodes.slice(),strokes:B.strokes.slice()};setTool('sel');draw();return}
+  if(c.startsWith('op:')){objOp(c.slice(3));return}
+  if(c.startsWith('tool:')){setTool(c.slice(5));return}
+  if(c==='ins3d'){openStudio(null);return}
+  if(c==='insImg'){$('imgIn').click();return}
+  if(c==='edit3d'){const im=msel&&msel.images.find(i=>i.scene);if(im)openStudio(im);else toast('Select a 3D view on the board first');return}
+  if(c==='selall'){msel={nodes:B.nodes.slice(),strokes:B.strokes.slice(),images:B.images.slice()};setTool('sel');draw();return}
   if(c==='pentest'){$('penLog').textContent='';$('penSheet').classList.add('show');return}
   if(c==='fs'){toggleFS();return}
   if(c==='keys'){$('keysSheet').classList.add('show');return}
@@ -516,6 +592,25 @@ $('fsBtn').onclick=toggleFS;
 addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();toggleFS()}});
 ['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,()=>setTimeout(resize,60)));
 $('home').onclick=()=>{try{if(window.top!==window){window.top.location.hash='#home'}else location.href='./#home'}catch(e){location.href='./#home'}};
+/* ---------- pictures & 3D ---------- */
+function viewCentre(){return toW(W/2,H/2)}
+function addImage(src,w,h,extra){const key='k'+uid();B.imgData[key]=src;const [cx0,cy0]=viewCentre(),k=Math.min(1,(W*.6)/view.s/w,(H*.6)/view.s/h);
+  const im=Object.assign({id:uid(),key,x:cx0,y:cy0,w:w*k,h:h*k,rot:0},extra||{});B.images.push(im);msel=single('image',im);setTool('sel');commit();return im}
+$('imgIn').onchange=()=>{const f=$('imgIn').files[0];$('imgIn').value='';if(!f)return;const rd=new FileReader();rd.onload=()=>{const el=new Image();el.onload=()=>{
+  // keep boards light: downscale big photos to 1600 px
+  const k=Math.min(1,1600/Math.max(el.width,el.height)),c=document.createElement('canvas');c.width=Math.round(el.width*k);c.height=Math.round(el.height*k);c.getContext('2d').drawImage(el,0,0,c.width,c.height);
+  addImage(c.toDataURL(f.type==='image/png'?'image/png':'image/jpeg',.9),c.width,c.height)};el.src=rd.result};rd.readAsDataURL(f)};
+let studioFor=null;
+function openStudio(im){studioFor=im;const f=$('studio');f.style.display='block';if(!f.src)f.src='studio3d.html?v=1.0.0';else sendStudio()}
+function sendStudio(){const f=$('studio');f.contentWindow.postMessage({type:'perry3d-load',id:studioFor?studioFor.id:null,scene:studioFor?studioFor.scene:null},'*')}
+function closeStudio(){$('studio').style.display='none'}
+addEventListener('message',e=>{const d=e.data||{};if(d.type!=='perry3d'||e.source!==$('studio').contentWindow)return;
+  if(d.action==='ready'){sendStudio();return}
+  if(d.action==='close'){closeStudio();return}
+  if(d.action==='place'){const old=d.id&&B.images.find(i=>i.id===d.id);
+    if(old){const key='k'+uid();B.imgData[key]=d.png;const k=old.w/(old.w0||d.w);old.key=key;old.scene=d.scene;old.h=d.h*(old.w/d.w);old.w0=d.w;msel=single('image',old);commit()}
+    else addImage(d.png,d.w,d.h,{scene:d.scene,w0:d.w});
+    closeStudio();toast(d.scene?'3D view placed — double-click it to edit the model again':'Placed as a picture')}});
 /* ---------- boot ---------- */
 setTool(tool);setColor(color);syncToggles();ghBtn();resize();
 const last=LS.get('last',null),lo=last&&LS.get('b:'+last,null);if(lo)load(lo);else{load(B);seed()}
