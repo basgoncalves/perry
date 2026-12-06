@@ -77,16 +77,32 @@ class TestWindow:
             activebackground=CYAN_DIM, activeforeground=BG, bd=0, padx=14,
             pady=4, font=mono_small, cursor="hand2")
         self.run_button.pack(side="right", padx=(8, 0))
+        self.copy_button = tk.Button(
+            footer, text="COPY OUTPUT", command=self.copy_output, bg=PANEL, fg=CYAN,
+            activebackground=CYAN_DIM, activeforeground=BG, bd=0, padx=14,
+            pady=4, font=mono_small, cursor="hand2")
+        self.copy_button.pack(side="right", padx=(8, 0))
         tk.Button(footer, text="CLOSE", command=self.root.destroy, bg=PANEL,
                   fg=MUTED, activebackground=CYAN_DIM, activeforeground=BG,
                   bd=0, padx=14, pady=4, font=mono_small,
                   cursor="hand2").pack(side="right")
 
         self.root.bind("<Escape>", lambda _e: self.root.destroy())
+        self.root.bind("<Control-c>", lambda _e: self.copy_output())
+        self.root.bind("<Control-C>", lambda _e: self.copy_output())
         self._running = False
         self.run()
 
     # ------------------------------------------------------------------ output
+    def copy_output(self) -> None:
+        """Whole log plus the summary line onto the clipboard (Ctrl+C works too)."""
+        out = self.text.get("1.0", "end-1c").rstrip() + "\n\n" + self.summary.cget("text")
+        self.root.clipboard_clear()
+        self.root.clipboard_append(out)
+        self.root.update()               # keep it on the clipboard after the window closes
+        self.copy_button.configure(text="COPIED ✓")
+        self.root.after(1500, lambda: self.copy_button.configure(text="COPY OUTPUT"))
+
     def _write(self, text: str, tag: str = "") -> None:
         self.text.configure(state="normal")
         self.text.insert("end", text, tag)
