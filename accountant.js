@@ -1,5 +1,5 @@
-// Biz tab: BGB Bookings (embedded), Perry's accountant, and the financial plan.
-// Data lives in the BGB Health Supabase project and is readable only by BGB admins.
+// Biz tab: RGB Bookings (embedded), Perry's accountant, and the financial plan.
+// Data lives in the RGB Health Supabase project and is readable only by RGB admins.
 (function () {
   const SB = 'https://gfzqvaumziuiwfrwhhes.supabase.co', KEY = 'sb_publishable_NxmiKUulD7hNH6CkUsEwIA_ki8EDWyC';
   const PRICE = { init: 50, train: 33, nutri: 33, gait: 40, coach: 63, chk: 19 };
@@ -118,7 +118,7 @@
     }
     if (/tax|steuer|finanzamt/.test(s) && !/deadline|when|due/.test(s)) {
       const v = yearView();
-      return `Estimated income tax on BGB for the full year (current pace, ${eur(v.full)} profit, split ${S.split}/${100 - S.split}):\n• You: ≈ ${eur(v.B.tax)}${+S.salB ? ' on top of your salary tax' : ''}\n• Gwen: ≈ ${eur(v.G.tax)}\nAfter SVS and tax you'd keep ≈ ${eur(v.B.keep)} and ≈ ${eur(v.G.keep)}.\nI include the 15% basic profit allowance and the €730 side-income rule. Add your salaries in the settings for a better estimate.`;
+      return `Estimated income tax on RGB for the full year (current pace, ${eur(v.full)} profit, split ${S.split}/${100 - S.split}):\n• You: ≈ ${eur(v.B.tax)}${+S.salB ? ' on top of your salary tax' : ''}\n• Gwen: ≈ ${eur(v.G.tax)}\nAfter SVS and tax you'd keep ≈ ${eur(v.B.keep)} and ≈ ${eur(v.G.keep)}.\nI include the 15% basic profit allowance and the €730 side-income rule. Add your salaries in the settings for a better estimate.`;
     }
     if (/vat|ust|umsatzsteuer|kleinunternehmer|limit|threshold/.test(s)) {
       const v = yearView();
@@ -155,7 +155,7 @@
     const [b, l] = await Promise.all([db.from('bookings').select('service_id,start_at,status,name'), db.from('ledger').select('*')]);
     if (b.error || l.error) { $('acc-note').textContent = 'Couldn\'t load the books: ' + (b.error || l.error).message + '. If the database was paused, it may take a few minutes to wake up.'; return; }
     bookings = b.data; ledger = l.data; loaded = true; $('acc-note').textContent = ''; render();
-    if (!$('acc-log').children.length) say(`Good to see you, my lord. Your books are open: ${eur(totals(range('year')).profit)} profit so far this year. Ask me anything about BGB's money.`);
+    if (!$('acc-log').children.length) say(`Good to see you, my lord. Your books are open: ${eur(totals(range('year')).profit)} profit so far this year. Ask me anything about RGB's money.`);
   }
 
   // ---------- wiring ----------
