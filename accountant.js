@@ -2,7 +2,7 @@
 // Data lives in the BGB Health Supabase project and is readable only by BGB admins.
 (function () {
   const SB = 'https://gfzqvaumziuiwfrwhhes.supabase.co', KEY = 'sb_publishable_NxmiKUulD7hNH6CkUsEwIA_ki8EDWyC';
-  const PRICE = { init: 120, train: 80, nutri: 80, gait: 95, coach: 150, chk: 45 };
+  const PRICE = { init: 50, train: 33, nutri: 33, gait: 40, coach: 63, chk: 19 };
   const SVC = { init: 'Initial assessment', train: 'Training consultation', nutri: 'Nutrition consultation', gait: 'Running video analysis', coach: 'Coaching package', chk: 'Follow-up call' };
   // 2026 Austrian values (WKO / BMF). Update every January.
   const BRACKETS = [[13539, 0], [21992, .20], [36458, .30], [70365, .40], [104859, .48], [1e6, .50], [Infinity, .55]];
