@@ -40,6 +40,7 @@ REQUIREMENTS = [
     ("Pillow", "PIL"),
     ("pywin32", "win32gui"),  # visible-window capture + COM for TTS (Windows)
     ("numpy", "numpy"),       # clap onset detection on every audio chunk
+    ("imageio-ffmpeg", "imageio_ffmpeg"),  # screen recording (brings its own ffmpeg)
     ("PyAudio", "pyaudio"),  # special-cased: has a Windows fallback
 ]
 

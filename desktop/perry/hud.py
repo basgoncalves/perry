@@ -44,6 +44,8 @@ class PerryHUD:
         ("script",   "\u25b6", "Run script"),
         ("hands",    "\u261d", "Hand mouse"),
         ("office",   "▦", "Virtual office"),
+        ("openscience", "⚛", "OpenScience"),
+        ("dogs",     "✿", "Dog breeds"),
         ("web",      "◎", "Perry Online"),
         ("shot",     "▣", "Screenshot"),
         ("record",   "●", "Record screen"),
@@ -56,7 +58,7 @@ class PerryHUD:
     ]
     KEY = "#000001"        # painted pixels in this colour are see-through
     PLATE = "#05090f"      # dark backing behind text and icons: readable on any wallpaper
-    RING_R = 142
+    RING_R = 160
 
     def __init__(self, assistant_name: str = "Perry",
                  on_close: Callable[[], None] | None = None,
@@ -513,7 +515,7 @@ class PerryHUD:
                 lx = x + math.cos(ang) * (r + 10)
                 ly = y - math.sin(ang) * (r + 10)
                 cos_a = math.cos(ang)
-                anchor = "w" if cos_a > 0.3 else "e" if cos_a < -0.3 else ("s" if ly < self._cy else "n")
+                anchor = "w" if cos_a > 0.1 else "e" if cos_a < -0.1 else ("s" if ly < self._cy else "n")
                 tid = c.create_text(lx, ly, text=label, anchor=anchor,
                                     fill=ring if hot else "#ffffff",
                                     font=("Segoe UI Semibold", 10), tags="menu")

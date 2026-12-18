@@ -9,6 +9,7 @@ Each command is (trigger words, handler). Handlers return what he says.
 from __future__ import annotations
 
 import datetime as _dt
+import importlib.util
 import os
 import random
 import shutil
@@ -58,6 +59,71 @@ def open_office(_text: str = "") -> str:
     return "Opening the virtual office."
 
 
+def _start(name: str, missing: str, said: str) -> str:
+    from perry import bundled
+    cmd = bundled.command(name)
+    if cmd is None:
+        return missing
+    subprocess.Popen(cmd, creationflags=_NO_WINDOW,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return said
+
+
+def open_openscience(_text: str = "") -> str:
+    """Start the OpenScience journal server; it opens the browser.
+
+    run.py stops an older copy of itself first, so clicking twice never leaves stale pages.
+    """
+    return _start("openscience", "I can't find the openscience folder.", "Opening OpenScience.")
+
+
+def open_meeting(_text: str = "") -> str:
+    """Start the multi-agent meeting room; it opens the browser."""
+    return _start("meeting", "I can't find the meeting folder.", "Calling the team into the meeting room.")
+
+
+def open_dog_breeds(_text: str = "") -> str:
+    """Open the dog breed picker window (its own process)."""
+    from perry.dog_breeds import open_picker
+    return open_picker()
+
+
+def _office_reader():
+    path = os.path.join(LAUNCHER_ROOT, "office", "reader.py")
+    spec = importlib.util.spec_from_file_location("office_reader", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _names(items, n=3):
+    rooms = []
+    for room, _a in items:
+        if room not in rooms:
+            rooms.append(room)
+    out = ", ".join(rooms[:n])
+    return out + (f" and {len(rooms) - n} more" if len(rooms) > n else "")
+
+
+def office_report(text: str = "") -> str:
+    """'Perry, who's working?' / 'Perry, does anyone need me?'"""
+    try:
+        s = _office_reader().summary()
+    except Exception:
+        return "I can't read the office right now."
+    work, wait, done = s["working"], s["waiting"], s["done"]
+    parts = []
+    if wait:
+        parts.append(f"{len(wait)} agent{'s' if len(wait) > 1 else ''} need you, in {_names(wait)}")
+    if work:
+        parts.append(f"{len(work)} {'are' if len(work) > 1 else 'is'} working, in {_names(work)}")
+    if done:
+        parts.append(f"{len(done)} just finished")
+    if not parts:
+        return "The office is quiet. Every agent is idle."
+    return ". ".join(p[0].upper() + p[1:] for p in parts) + "."
+
+
 def open_task_manager(_text: str = "") -> str:
     from perry import system
     system.ensure_running("performance")
@@ -85,7 +151,21 @@ def start_hands(_text: str = "") -> str:
     global _hands_proc
     if _hands_proc is not None and _hands_proc.poll() is None:
         return "Hand control is already on."
-    _hands_proc = subprocess.Popen(_hands_cmd(), creationflags=0x08000000 if sys.platform == "win32" else 0)
+    # A hands folder already set up beside Perry wins; then the built-in tracker
+    # (always there in the installer); then the folder's one-time setup.
+    hands = os.path.join(LAUNCHER_ROOT, "hands")
+    pyw = os.path.join(hands, ".venv", "Scripts", "pythonw.exe")
+    if os.path.exists(pyw):
+        _hands_proc = subprocess.Popen([pyw, hands], cwd=hands)
+        return "Hand control on. Point to move, pinch to click."
+    if not getattr(sys, "frozen", False) and importlib.util.find_spec("mediapipe") is None:
+        setup = os.path.join(LAUNCHER_ROOT, "hands.cmd")
+        if not os.path.exists(setup):
+            return "Hand control needs mediapipe. Install it from requirements.txt."
+        subprocess.Popen(["cmd", "/c", setup], cwd=LAUNCHER_ROOT,
+                         creationflags=0x00000010)  # visible console for the one-time install
+        return "Setting up hand tracking. This takes a few minutes the first time."
+    _hands_proc = subprocess.Popen(_hands_cmd(), creationflags=_NO_WINDOW)
     return "Hand control on. Point to move, tap your index to click, pinch to hold."
 
 
@@ -128,7 +208,7 @@ def thanks(_text: str) -> str:
 
 
 def help_(_text: str) -> str:
-    return ("I can open VS Code, the virtual office or Task Manager, your Perry Online finance pages, tell the time, and restore your session "
+    return ("I can open VS Code, the virtual office, OpenScience or Task Manager, your Perry Online finance pages, tell the time, and restore your session "
             "when you say Perry, Daddy's home.")
 
 
@@ -143,11 +223,18 @@ COMMANDS = [
       "new vs code", "launch vs code", "open v s code"), open_vscode),
     (("open virtual office", "open the virtual office", "open office",
       "open the office", "virtual office", "show the office"), open_office),
+    (("open science", "open openscience", "openscience", "the journal",
+      "open the journal", "science journal"), open_openscience),
+    (("dog breeds", "dog breed", "dog picker", "breed picker", "pick a dog",
+      "open dog breeds", "show dog breeds"), open_dog_breeds),
     (("stop hand control", "stop hand mouse", "hands off", "stop hands",
       "turn off hand control", "stop the camera"), stop_hands),
     (("hand control", "hand mouse", "use my hands", "hand tracking",
       "start hands", "open the camera", "open camera"), start_hands),
     (("sfx lab", "sound effects", "open sfx", "add sound effects", "sound design"), open_sfx),
+    (("who is working", "whos working", "anyone need me", "does anyone need me",
+      "office status", "how is the office", "hows the office", "agents status",
+      "what are my agents doing", "agent status"), office_report),
     (("open task manager", "task manager", "show performance"), open_task_manager),
     (("what time", "the time"), tell_time),
     (("what are you doing", "what you doing", "whats up", "what up"), doing),
@@ -155,6 +242,7 @@ COMMANDS = [
     (("thank you", "thanks"), thanks),
     *__import__("perry.capture", fromlist=["VOICE"]).VOICE,
     *__import__("perry.web", fromlist=["VOICE"]).VOICE,
+    (("start meeting", "team meeting", "start a meeting", "meeting room"), open_meeting),
     (("what can you do", "help"), help_),
     (("hello", "hi perry", "hey perry", "good morning", "good evening"), greet),
 ]
@@ -177,6 +265,10 @@ HELP = [
     ("Perry, run script",       "asks for a script path; paste it and press Run"),
     ("Perry, open VS Code",     "open a new VS Code window"),
     ("Perry, open virtual office", "Claude tasks + Python jobs in VS Code"),
+    ("Perry, open science",     "start the OpenScience journal in the browser"),
+    ("Perry, start meeting",   "voice call with Researcher, Strategist, Editor, Email Agent"),
+    ("Perry, dog breeds",       "pick from 50 breeds and compare their traits"),
+    ("Perry, who's working",    "agents working / needing you, by room"),
     ("Perry, hand control",     "webcam: point to move, index tap = click, two taps = double-click, pinch thumb+index = hold/drag, fist = pause"),
     ("Perry, stop hand control", "turn it off (or Esc in its camera window)"),
     ("Perry, open Task Manager", "Task Manager on the Performance page"),

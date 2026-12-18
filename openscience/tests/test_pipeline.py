@@ -308,6 +308,14 @@ class WebTests(unittest.TestCase):
 
 
 class RestartTests(unittest.TestCase):
+    def test_another_app_on_a_port_is_not_mistaken_for_an_old_server(self):
+        import run
+        from unittest import mock
+        reply = mock.MagicMock()
+        reply.__enter__.return_value.headers = {"Server": "BaseHTTP/0.6 Python/3.11"}
+        with mock.patch.object(run.urllib.request, "urlopen", return_value=reply):
+            self.assertIsNone(run.running_opensci("127.0.0.1", 8765))
+
     def test_old_server_that_exits_before_replying_counts_as_stopped(self):
         import run
         from unittest import mock

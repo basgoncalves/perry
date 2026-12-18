@@ -130,6 +130,10 @@ def main() -> int:
         from perry.phone_link import print_pairing
         return print_pairing(config_module.load(), config_module.save)
 
+    if "--app" in args:  # a companion app started by the installed Perry.exe
+        from perry.bundled import run_app
+        return run_app(args[args.index("--app") + 1:])
+
     if "--scrooge" in args:
         from perry.abilities.scrooge import main as scrooge_main
         return scrooge_main([a for a in args if a != "--scrooge"])

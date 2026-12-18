@@ -30,7 +30,8 @@ def running_opensci(host, port):
     """Return the Server header if an OpenScience server already answers on this port, else None."""
     try:
         with urllib.request.urlopen(f"http://{host}:{port}/api/version", timeout=1) as r:
-            return r.headers.get("Server", "OpenScience")
+            server = r.headers.get("Server", "")   # another app (Perry's meeting room) may answer here too
+            return server if server.startswith("OpenScience") else None
     except urllib.error.HTTPError as err:          # old versions have no /api/version but still say who they are
         server = err.headers.get("Server", "")
         return server if server.startswith("OpenScience") else None

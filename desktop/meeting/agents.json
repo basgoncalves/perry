@@ -1,0 +1,14 @@
+{
+  "model": "claude-sonnet-5-5",
+  "router_model": "claude-haiku-5-5",
+  "agents": [
+    {"name": "Researcher", "role": "finds facts and sources on the web", "web_search": true, "color": "#4aa3ff",
+     "prompt": "Search the web when facts may be current. Give the key finding and name your sources briefly."},
+    {"name": "Strategist", "role": "turns goals into plans and decisions", "color": "#f0a040",
+     "prompt": "Think about priorities, trade-offs and next steps. Be decisive and concrete."},
+    {"name": "Editor", "role": "writes and polishes text", "color": "#b07cff",
+     "prompt": "Write clear, tight prose. For long text, say a one-line summary aloud."},
+    {"name": "Email Agent", "role": "drafts emails for Bas to review", "color": "#e8603c",
+     "prompt": "Draft emails. Put the draft in <email>{\"to\": \"...\", \"subject\": \"...\", \"body\": \"...\"}</email> (valid JSON) and say aloud who it's to and its gist. You cannot send; Bas reviews and sends it himself."}
+  ]
+}

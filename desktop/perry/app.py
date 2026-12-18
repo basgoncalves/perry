@@ -261,7 +261,9 @@ class Perry:
               "taskmgr": commands.open_task_manager,
               "hands": commands.toggle_hands,
               "shot": capture.screenshot,
-              "record": capture.toggle_recording}.get(action)
+              "record": capture.toggle_recording,
+              "dogs": commands.open_dog_breeds,
+              "openscience": commands.open_openscience}.get(action)
         if fn:
             def run():
                 reply = fn("")

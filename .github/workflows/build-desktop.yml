@@ -3,7 +3,7 @@ name: Build Perry desktop installer
 on:
   push:
     branches: [main]
-    paths: ["desktop/**", ".github/workflows/build-desktop.yml"]
+    paths: ["desktop/**", "openscience/**", "dog_breeds.json", ".github/workflows/build-desktop.yml"]
   workflow_dispatch:
 
 permissions:
@@ -41,12 +41,47 @@ jobs:
           --collect-submodules pyttsx3
           --hidden-import comtypes.stream
           --hidden-import win32timezone
+          --add-data "../openscience;openscience"
+          --add-data "meeting;meeting"
+          --add-data "../dog_breeds.json;."
+          --hidden-import argparse
+          --hidden-import email.parser
+          --hidden-import email.policy
+          --hidden-import hashlib
+          --hidden-import html
+          --hidden-import http.cookies
+          --hidden-import http.server
+          --hidden-import secrets
+          --hidden-import shutil
+          --hidden-import sqlite3
+          --hidden-import traceback
+          --hidden-import urllib.error
+          --hidden-import urllib.request
+          --hidden-import webbrowser
+          --hidden-import xml.etree.ElementTree
+          --hidden-import xml.sax.saxutils
+          --hidden-import zipfile
 
       - name: Smoke test (imports load inside the frozen app)
         shell: pwsh
         run: |
           if (!(Test-Path dist\Perry\Perry.exe)) { throw "Perry.exe missing" }
           Get-ChildItem dist\Perry | Select-Object -First 20
+          # the companion apps must really start from the installed exe, twice in a row
+          $env:OPENSCI_DATA = "$env:RUNNER_TEMP\opensci"
+          foreach ($i in 1, 2) {
+            Start-Process dist\Perry\Perry.exe -ArgumentList "--app openscience --no-browser --port 8123"
+            Start-Sleep 12
+            $v = Invoke-RestMethod http://127.0.0.1:8123/api/version -TimeoutSec 10
+            if ($v.app -ne "OpenScience") { throw "OpenScience did not start (launch $i)" }
+          }
+          Start-Process dist\Perry\Perry.exe -ArgumentList "--app meeting --no-browser"
+          Start-Sleep 6
+          if ((Invoke-RestMethod http://127.0.0.1:8765/api/agents -TimeoutSec 10).agents.Count -lt 1) { throw "Meeting room did not start" }
+          $dogs = Start-Process dist\Perry\Perry.exe -ArgumentList "--app dogs" -PassThru
+          Start-Sleep 6
+          if ($dogs.HasExited) { throw "Dog breed picker closed by itself" }
+          Get-Process Perry -ErrorAction SilentlyContinue | Stop-Process -Force
 
       - name: Build installer (Inno Setup)
         shell: pwsh

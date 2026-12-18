@@ -1,0 +1,73 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Perry · Team meeting</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0f1115;--tile:#1c1f26;--fg:#e9ecf1;--mut:#8b93a1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px system-ui,Segoe UI,sans-serif;display:flex;flex-direction:column;height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px}header h1{font-size:17px;margin:0;flex:1}
+#cost{color:var(--mut);font-size:13px}
+main{flex:1;display:grid;grid-template-columns:1fr 360px;gap:14px;padding:0 18px 14px;min-height:0}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-content:start}
+.tile{background:var(--tile);border-radius:14px;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:3px solid transparent;transition:.2s;position:relative}
+.tile.speaking{border-color:var(--c);box-shadow:0 0 24px -4px var(--c)}
+.tile.thinking .av{animation:pulse 1s infinite}
+.av{width:78px;height:78px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:30px;font-weight:700;color:#111}
+.tile .nm{font-weight:600}.tile .st{position:absolute;top:10px;right:12px;font-size:12px;color:var(--mut)}
+@keyframes pulse{50%{transform:scale(.9);opacity:.6}}
+#side{background:var(--tile);border-radius:14px;display:flex;flex-direction:column;min-height:0}
+#log{flex:1;overflow:auto;padding:12px}
+.m{margin:0 0 10px}.m b{display:block;font-size:12px;color:var(--c,var(--mut))}
+.draft{background:#11141a;border:1px solid #333;border-radius:10px;padding:10px;margin-top:6px;font-size:13px;white-space:pre-wrap}
+.draft button{margin-top:8px}
+footer{display:flex;gap:10px;padding:12px 18px;align-items:center}
+#txt{flex:1;background:var(--tile);border:0;border-radius:24px;padding:13px 18px;color:var(--fg);font-size:15px}
+button{background:#2a2e37;color:var(--fg);border:0;border-radius:24px;padding:12px 18px;font-size:15px;cursor:pointer}
+#mic.on{background:#e23d3d}#leave{background:#e8603c}
+#warn{display:none;background:#5a2a1a;padding:10px 18px}
+@media(max-width:800px){main{grid-template-columns:1fr}#side{height:40vh}}
+</style></head><body>
+<header><h1>📅 Team update meeting</h1><span id="cost">0 tokens</span>
+<label style="color:var(--mut);font-size:13px"><input type="checkbox" id="voice" checked> voices</label></header>
+<div id="warn">No API key found. Put your key in <code>Perry\meeting\api_key.txt</code> and restart.</div>
+<main><div id="grid"><div class="tile" style="--c:#7bd88f"><span class="st">you</span><div class="av">B</div><div class="nm">You</div></div></div>
+<div id="side"><div id="log"></div></div></main>
+<footer><button id="mic" title="Hold to talk, or click to toggle">🎤</button>
+<input id="txt" placeholder="Talk or type… e.g. “Researcher, what's new in gait analysis?”">
+<button id="send">Send</button><button id="leave" onclick="window.close()">Leave</button></footer>
+<script>
+let agents=[],transcript=[],tokens={input:0,output:0};
+const $=s=>document.querySelector(s),voices=()=>speechSynthesis.getVoices();
+fetch('/api/agents').then(r=>r.json()).then(d=>{agents=d.agents;if(!d.has_key)$('#warn').style.display='block';
+ for(const a of agents){const t=document.createElement('div');t.className='tile';t.id='t-'+a.name;t.style.setProperty('--c',a.color);
+  t.innerHTML=`<span class="st"></span><div class="av">${a.name[0]}</div><div class="nm">${a.name}</div>`;$('#grid').append(t)}});
+const tile=n=>document.getElementById('t-'+n);
+function setState(n,cls,label){const t=tile(n);if(!t)return;t.classList.remove('speaking','thinking');if(cls)t.classList.add(cls);t.querySelector('.st').textContent=label||''}
+function log(who,text,email){const a=agents.find(x=>x.name==who);const d=document.createElement('div');d.className='m';
+ if(a)d.style.setProperty('--c',a.color);d.innerHTML=`<b>${who}</b>`;d.append(text);
+ if(email){const e=document.createElement('div');e.className='draft';
+  e.textContent=`To: ${email.to}\nSubject: ${email.subject}\n\n${email.body}`;
+  const b=document.createElement('button');b.textContent='Open in my mail app to review & send';
+  b.onclick=()=>location.href=`mailto:${encodeURIComponent(email.to||'')}?subject=${encodeURIComponent(email.subject||'')}&body=${encodeURIComponent(email.body||'')}`;
+  e.append(document.createElement('br'),b);d.append(e)}
+ $('#log').append(d);$('#log').scrollTop=1e9}
+function speak(name,text){return new Promise(res=>{if(!$('#voice').checked||!text)return res();
+ const u=new SpeechSynthesisUtterance(text),en=voices().filter(v=>v.lang.startsWith('en'));
+ const i=agents.findIndex(a=>a.name==name);if(en.length)u.voice=en[i%en.length];u.pitch=[1,0.8,1.2,1][i]||1;u.rate=1.05;
+ u.onend=u.onerror=res;speechSynthesis.speak(u)})}
+async function say(msg){msg=msg.trim();if(!msg)return;$('#txt').value='';log('You',msg);
+ agents.forEach(a=>setState(a.name,'thinking','…'));
+ try{const r=await fetch('/api/say',{method:'POST',body:JSON.stringify({message:msg,transcript})});const d=await r.json();
+  agents.forEach(a=>setState(a.name));if(d.error){log('System',d.error);return}
+  transcript.push({who:'Bas',text:msg});tokens.input+=d.usage.input;tokens.output+=d.usage.output;
+  $('#cost').textContent=`${tokens.input.toLocaleString()} in / ${tokens.output.toLocaleString()} out tokens`;
+  for(const p of d.replies){transcript.push({who:p.who,text:p.text});log(p.who,p.text,p.email);
+   setState(p.who,'speaking','speaking');await speak(p.who,p.text);setState(p.who)}
+ }catch(e){agents.forEach(a=>setState(a.name));log('System','Error: '+e)}}
+$('#send').onclick=()=>say($('#txt').value);$('#txt').onkeydown=e=>{if(e.key=='Enter')say($('#txt').value)};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec,on=false;
+if(!SR)$('#mic').title='Voice input needs Chrome or Edge';
+$('#mic').onclick=()=>{if(!SR)return alertless();if(on){rec.stop();return}
+ rec=new SR();rec.lang='en-US';rec.interimResults=true;
+ rec.onresult=e=>{const t=[...e.results].map(r=>r[0].transcript).join('');$('#txt').value=t;if(e.results[e.results.length-1].isFinal){rec.stop();say(t)}};
+ rec.onend=()=>{on=false;$('#mic').classList.remove('on')};rec.start();on=true;$('#mic').classList.add('on')};
+function alertless(){log('System','Voice input needs Chrome or Edge. You can still type.')}
+</script></body></html>
