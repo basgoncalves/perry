@@ -69,6 +69,9 @@ function show(t){
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t||(b.dataset.group||'').split(' ').includes(t)));
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('active',s.id==='tab-'+t));
   document.querySelectorAll('#tab-'+t+' iframe[data-src]').forEach(f=>{if(!f.src)f.src=f.dataset.src});
+  // Each page gets its own history entry, so the phone's back button returns to the previous page.
+  // (A #stock=… link belongs to Market and keeps its own address.)
+  if(location.hash!=='#'+t&&!(t==='market'&&location.hash.startsWith('#stock=')))history.pushState(null,'','#'+t);
   render();
   window.renderMarket?.();
 }
@@ -383,7 +386,24 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
   }catch(e){v.textContent=cur+' (offline)';setTimeout(()=>v.textContent=cur,2500)}}})();
 
 /* deep links: #spend, #port, #market... (used by desktop Perry) */
-(()=>{const go=()=>{const t=location.hash.slice(1);if(t&&document.getElementById('tab-'+t))show(t)};window.addEventListener('hashchange',go);go();})();
+(()=>{const go=()=>{const t=location.hash.slice(1)||'home';if(document.getElementById('tab-'+t))show(t)};window.addEventListener('hashchange',go);
+  // Opened straight on a page (#spend): put Home underneath it, so back goes Home first.
+  const first=location.hash;
+  if(!first)history.replaceState(history.state,'','#home');
+  else if(history.length===1&&first!=='#home'&&(first.startsWith('#stock=')||document.getElementById('tab-'+first.slice(1)))){history.replaceState(null,'','#home');history.pushState(null,'',first)}
+  go();})();
+
+/* back button closes an open Office desk before leaving the Office */
+(()=>{const DESKS='#dog-desk,#news-desk,#cyber-desk,#fly-desk';let syncing=false;
+  const isOpen=d=>d.getAttribute('aria-expanded')==='true';
+  document.addEventListener('click',e=>{const d=e.target.closest?.(DESKS);if(!d||syncing)return;
+    const was=history.state?.desks||[];
+    if(isOpen(d))history.pushState({desks:[...was.filter(x=>x!==d.id),d.id]},'','#office');
+    else if(was[was.length-1]===d.id)history.back();
+    else if(was.includes(d.id))history.replaceState({desks:was.filter(x=>x!==d.id)},'','#office')});
+  addEventListener('popstate',()=>{document.getElementById('dl-sheet')?.setAttribute('hidden','');
+    if(location.hash!=='#office')return;const keep=history.state?.desks||[];syncing=true;
+    document.querySelectorAll(DESKS).forEach(d=>{if(isOpen(d)&&!keep.includes(d.id))d.click()});syncing=false})})();
 
 /* get-the-app button: phone → install Perry (PWA); computer → desktop zip */
 (()=>{
@@ -425,4 +445,4 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 })();
 
 // always open on Home unless a #tab link was used
-if(!location.hash||!document.getElementById('tab-'+location.hash.slice(1)))show('home');
+if(!document.querySelector('.tab.active'))show('home');

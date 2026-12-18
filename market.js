@@ -182,7 +182,7 @@ function route(){
 addEventListener('hashchange',route);
 addEventListener('load',()=>{if(location.hash.startsWith('#stock='))route()});
 document.addEventListener('click',e=>{
-  if(e.target.id==='s-back'){history.length>1&&location.hash?history.back():(location.hash='')}
+  if(e.target.id==='s-back'){history.length>1&&location.hash?history.back():(location.hash='#market')}
   const b=e.target.closest('#s-range button');if(b){sRange=b.dataset.r;
     document.querySelectorAll('#s-range button').forEach(x=>x.classList.toggle('on',x===b));drawStock()}
 });

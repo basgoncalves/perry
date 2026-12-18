@@ -164,7 +164,12 @@
     db = window.supabase.createClient(SB, KEY);
     const views = ['book', 'acc', 'plan'];
     const pick = v => { views.forEach(x => { $('biz-' + x).hidden = x !== v; }); document.querySelectorAll('#biznav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); try { localStorage.setItem('perry.biz', v); } catch (e) {} if (v === 'acc') render(); };
-    document.querySelectorAll('#biznav button').forEach(b => b.onclick = () => pick(b.dataset.v));
+    document.querySelectorAll('#biznav button').forEach(b => b.onclick = () => {
+      const cur = views.find(x => !$('biz-' + x).hidden), v = b.dataset.v;
+      if (v !== cur) { history.replaceState({ biz: cur }, ''); history.pushState({ biz: v }, '', '#biz'); }   // phone back button: previous Biz page
+      pick(v);
+    });
+    addEventListener('popstate', () => { const v = history.state && history.state.biz; if (location.hash === '#biz' && v) pick(v); });
     let start = 'book'; try { start = localStorage.getItem('perry.biz') || 'book'; } catch (e) {}
     const qs = new URLSearchParams(location.search); if (qs.get('biz')) { start = qs.get('biz') === 'acc' ? 'acc' : 'book'; }
     pick(start);
