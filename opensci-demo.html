@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenScience demo</title>
+<style id="app-css"></style>
+<style>
+/* demo frame around the recorded OpenScience pages (recorded by openscience/tools/record_demo.py) */
+#guide{background:#0b1324;color:#e6edf7;padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#guide p{margin:0;flex:1 1 200px} #guide b{color:#fcd34d} #guide button{background:#f59e0b;color:#14213d;font-weight:700;min-height:40px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0b1324;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:90vw;z-index:99;box-shadow:0 6px 20px #0006}
+#toast[hidden]{display:none}
+header{position:static!important} .target{outline:3px solid #f59e0b;outline-offset:3px;border-radius:8px}
+.act.liked,button.liked{color:#e11d48!important}
+@media(max-width:760px){header{padding:6px 10px;gap:6px 4px} header .brand{flex:1} header nav{order:3;flex:1 1 100%;justify-content:space-between;gap:0}
+ .ic{min-width:38px;padding:0 4px} [data-tip]:hover::after{display:none} .wrap{margin:14px auto;padding:0 10px} .card{padding:14px;overflow-wrap:anywhere} .hero{padding:28px 4px} .hero h1{font-size:25px}
+ select.switch{font-size:16px!important} input[type=text],textarea,select{font-size:16px!important}}
+</style></head><body>
+<div id="guide"><p id="g-text">Loading the demo…</p><button id="g-go" hidden></button></div>
+<header id="head"></header><div id="page"></div><div id="toast" role="status" hidden></div>
+<script>
+(async()=>{
+const $=i=>document.getElementById(i),page=$('page');
+let D;try{const r=await fetch('opensci-demo.json');if(!r.ok)throw 0;D=await r.json()}catch(e){$('g-text').textContent='The demo could not load. Check your connection and open it again.';return}
+$('app-css').textContent=D.css;
+const WHO={visitor:'Visitor',alice:'Alice (author)',sam:'Sam (reviewer)',elena:'Elena (editor)',ada:'Ada (admin)'};
+const inv='/invitation/'+D.invitation,sub='/submission/'+D.paper;
+// The guided tour: each step is one real action; doing it moves the recorded journal to its next stage.
+const STEPS=[
+ {u:'sam',at:'/reviews',act:inv+'/respond',say:'Alice submitted a paper and <b>Sam</b> is invited to review it. Tap <b>Accept</b>.',ok:f=>f.get('accept')==='1',no:'The tour follows Accept.',then:inv+'/review',done:'Invitation accepted. Here is the review form.'},
+ {u:'sam',at:inv+'/review',act:inv+'/review',say:'Sam has read the paper. The review is filled in for you: tap <b>Submit review</b>.',then:'/reviews',done:'Review sent. A second review by Rita came in too.'},
+ {u:'elena',at:sub,act:sub+'/rate/'+D.rating,say:'<b>Elena</b>, the editor, sees both reviews. Rate Sam\u2019s review <b>5 stars</b> to give him extra points.',ok:f=>f.get('stars')==='5',no:'The tour follows 5 stars.',then:sub,done:'Sam earned 15 extra Science Points.'},
+ {u:'elena',at:sub,act:sub+'/decide',say:'Now Elena decides. Choose <b>Accept</b> and send the decision.',ok:f=>f.get('decision')==='accept',no:'The tour follows Accept.',then:'/paper/'+D.paper,done:'Published, with its reviews open to everyone.'},
+ {u:'sam',at:'/points',act:'/redeem/'+D.offer,say:'Reviewing pays: <b>Sam</b> can swap his Science Points for a conference discount. Tap <b>Redeem</b>.',then:'/points',done:'Voucher created. See it under My vouchers.'}];
+let S={stage:0,u:'visitor',path:'/'};const mine={likes:{},follows:{},comments:{},posts:[]};
+const find=(u,p)=>{for(let i=S.stage;i>=0;i--){const k=i+':'+u+':'+p;if(k in D.pages)return D.html[D.pages[k]]}};
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)};
+const me=()=>WHO[S.u].split(' ')[0];
+
+function guide(){const s=STEPS[S.stage],b=$('g-go');b.hidden=false;
+  if(!s){$('g-text').innerHTML='<b>Tour finished.</b> The paper is out, and Sam got his reward. Keep exploring, or start again.';b.textContent='Start over';b.onclick=()=>{S.stage=0;go('/','visitor')};return}
+  $('g-text').innerHTML='<b>Step '+(S.stage+1)+' of '+STEPS.length+'.</b> '+s.say;
+  b.textContent='Show me';b.onclick=()=>{if(S.u!==s.u||S.path!==s.at)go(s.at,s.u);mark(true)}}
+function mark(scroll){const s=STEPS[S.stage];if(!s||S.u!==s.u||S.path!==s.at)return;
+  const f=[...page.querySelectorAll('form')].find(f=>f.dataset.act===s.act);if(!f)return;f.classList.add('target');if(scroll)f.scrollIntoView({block:'center'})}
+
+function draw(){
+  let h=$('head');h.innerHTML=D.html[D.headers[S.stage+':'+S.u]];
+  h.querySelectorAll('nav .ic').forEach(a=>{const p=a.getAttribute('href');a.classList.toggle('on',p===S.path||(p!=='/'&&S.path.startsWith(p)))});
+  const sel=el('select','switch');sel.setAttribute('aria-label','View the demo as');for(const k in WHO){const o=el('option','',WHO[k]);o.value=k;o.selected=k===S.u;sel.append(o)}
+  sel.onchange=()=>go(find(sel.value,S.path)?S.path:'/',sel.value);(h.querySelector('.right')||h).prepend(sel);
+  page.innerHTML=find(S.u,S.path);page.querySelectorAll('script').forEach(s=>s.remove());
+  page.querySelectorAll('form').forEach(f=>{f.dataset.act=f.getAttribute('action')||S.path});
+  if(S.path===inv+'/review'){const f=page.querySelector('form[method=post]');if(f){f.querySelectorAll('select').forEach(s=>{const o=[...s.options].find(o=>(o.value||o.text)==='4')||[...s.options].find(o=>o.value==='accept');if(o)s.value=o.value});
+    const t=f.querySelector('[name=to_author]');t.value=D.review;t.readOnly=true;f.querySelector('[name=signed]').checked=true}}
+  page.querySelectorAll('input[type=file]').forEach(i=>i.disabled=true);
+  if(S.path==='/submit'){const n=el('div','flash','In the demo you can look at this page, but uploads are switched off.');page.querySelector('.wrap').prepend(n)}
+  mineBack();guide();mark(false)}
+
+// likes, comments, follows and posts are real but stay on this screen until the demo is closed
+function mineBack(){
+  page.querySelectorAll('form').forEach(f=>{const a=f.dataset.act,k=S.u+a,b=f.querySelector('button');
+    if(/\/like$/.test(a)&&mine.likes[k])flipLike(b);
+    if(/\/follow$/.test(a)&&mine.follows[k])flipFollow(b);
+    if(/\/comment$/.test(a))(mine.comments[a]||[]).forEach(c=>addComment(f,c))});
+  if(S.path==='/'){const at=page.querySelector('article.post');if(at)mine.posts.forEach(p=>at.before(postCard(p)))}}
+function flipLike(b){const on=!b.classList.contains('liked');b.classList.toggle('liked',on);b.textContent=b.textContent.replace(/[♡♥❤]\uFE0F?/u,on?'♥':'♡').replace(/\d+/,n=>Math.max(0,+n+(on?1:-1)))}
+function flipFollow(b){b.textContent=/^Follow$/.test(b.textContent.trim())?'Following':'Follow'}
+function addComment(f,c){const r=el('div','cmt'),d=el('div');d.append(el('b','',c.by),' '+c.text);r.append(d);f.before(r)}
+function postCard(p){const a=el('article','post'),h=el('div','phead'),d=el('div');d.append(el('b','',p.by),el('div','muted','just now · only in this demo'));h.append(d);a.append(h,el('div','pbody',p.text));return a}
+
+function go(path,u,replace){u=u||S.u;
+  if(!find(u,path)){const alt=find(u,path.split('?')[0]);
+    if(/^\/(login|register)/.test(path))return toast('No account needed: choose a person in the menu at the top.');
+    if(/^\/(files|templates)/.test(path))return toast('Downloads are switched off in the demo.');
+    if(/^\/explore\?q=/.test(path))return search(decodeURIComponent(path.split('q=')[1].split('&')[0].replace(/\+/g,' ')),u);
+    if(!alt)return toast(u==='visitor'?'Choose a person in the menu at the top to see this page.':'This page is not part of the demo.');path=path.split('?')[0]}
+  S.u=u;S.path=path;history[replace?'replaceState':'pushState']({u,path},'');draw();scrollTo(0,0)}
+function search(q,u){go('/explore',u);const cards=[...page.querySelectorAll('.card.paper')];let n=0;
+  cards.forEach(c=>{const hit=c.textContent.toLowerCase().includes(q.trim().toLowerCase());c.hidden=!hit;if(!hit)c.style.display='none';n+=hit});
+  const i=page.querySelector('[name=q]');if(i)i.value=q;toast(n+(n===1?' paper':' papers')+' for "'+q+'"');(cards.find(c=>!c.hidden)||page).scrollIntoView({block:'center'})}
+
+addEventListener('popstate',e=>{const s=e.state;if(!s||!s.path)return;S.u=s.u;S.path=find(s.u,s.path)?s.path:'/';draw()});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const p=a.getAttribute('href');
+  if(p.startsWith('#'))return;e.preventDefault();
+  if(!p.startsWith('/'))return toast('Links to other sites are switched off in the demo.');const [path,hash]=p.split('#');go(path||'/');if(hash)$(hash)?.scrollIntoView()});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,a=f.dataset.act,fd=new FormData(f,e.submitter||undefined),b=f.querySelector('button'),k=S.u+a,s=STEPS[S.stage];
+  if(a==='/explore'){const q=(fd.get('q')||'').trim();return q?search(q):go('/explore')}
+  if(s&&S.u===s.u&&a===s.act){if(s.ok&&!s.ok(fd))return toast(s.no);S.stage++;go(s.then);return toast(s.done)}
+  if(/\/like$/.test(a)){mine.likes[k]=!mine.likes[k];return flipLike(b)}
+  if(/\/follow$/.test(a)){mine.follows[k]=!mine.follows[k];return flipFollow(b)}
+  const body=(fd.get('body')||'').trim();
+  if(/\/comment$/.test(a)){if(!body)return;const c={by:me(),text:body};(mine.comments[a]=mine.comments[a]||[]).push(c);addComment(f,c);f.reset();return}
+  if(a==='/post'){if(!body&&!fd.get('submission_id'))return;mine.posts.unshift({by:me(),text:(body||'Shared a paper')});go('/');return toast('Posted, in this demo only.')}
+  toast('This button is not part of the demo.')});
+go('/','visitor',true);
+})();
+</script></body></html>
