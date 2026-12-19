@@ -161,23 +161,31 @@ def page(canvas, doc):
     canvas.drawRightString(A4[0] - 48, 28, f"Page {doc.page} of 2")
 
 
-def main():
-    os.makedirs(OUT, exist_ok=True)
-    pdf = os.path.join(OUT, "paper.pdf")
+def build(out, heading, author, flow):
+    """Write paper.pdf and a picture of each page; return the open PDF."""
+    os.makedirs(out, exist_ok=True)
+    pdf = os.path.join(out, "paper.pdf")
     W, H = A4
     w = (W - 96 - 22) / 2
     pad = dict(leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
     cols = lambda top: [Frame(48, 46, w, top - 46, **pad), Frame(48 + w + 22, 46, w, top - 46, **pad)]  # noqa: E731
-    doc = BaseDocTemplate(pdf, pagesize=A4, title=TITLE, author="Alice Author, Bob Author (demo)", invariant=1)
+    doc = BaseDocTemplate(pdf, pagesize=A4, title=heading, author=author + " (demo)", invariant=1)
     doc.addPageTemplates([PageTemplate("first", [Frame(48, H - 138, W - 96, 98, **pad), *cols(H - 146)], onPage=page),
                           PageTemplate("later", cols(H - 44), onPage=page)])
-    doc.build(story())
+    doc.build(flow)
 
     d = pymupdf.open(pdf)
     assert len(d) == 2, f"{len(d)} pages, wanted 2"
     for i, p in enumerate(d, 1):
         pix = p.get_pixmap(matrix=pymupdf.Matrix(3, 3))
-        Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGB").save(os.path.join(OUT, f"page{i}.webp"), quality=82, method=6)
+        Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGB").save(os.path.join(out, f"page{i}.webp"), quality=82, method=6)
+    return d
+
+
+def main():
+    W, H = A4
+    w = (W - 96 - 22) / 2
+    d = build(OUT, TITLE, "Alice Author, Bob Author", story())
 
     items = []
     for n, (who, kind, quote, text) in enumerate(COMMENTS, 1):
