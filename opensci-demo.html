@@ -12,15 +12,38 @@ header{position:static!important} .target{outline:3px solid #f59e0b;outline-offs
 @media(max-width:760px){header{padding:6px 10px;gap:6px 4px} header .brand{flex:1} header nav{order:3;flex:1 1 100%;justify-content:space-between;gap:0}
  .ic{min-width:38px;padding:0 4px} [data-tip]:hover::after{display:none} .wrap{margin:14px auto;padding:0 10px} .card{padding:14px;overflow-wrap:anywhere} .hero{padding:28px 4px} .hero h1{font-size:25px}
  select.switch{font-size:16px!important} input[type=text],textarea,select{font-size:16px!important}}
+
+#guide .alt{background:transparent;color:#fcd34d;border:1px solid #fcd34d88}
+/* manuscript under review */
+.reviewing #guide,.reviewing #head{display:none}
+.rv{height:100vh;height:100dvh;display:flex;flex-direction:column;background:#e4e7ec} .rv-load{padding:24px;text-align:center}
+.rv-bar{display:flex;gap:8px;align-items:center;padding:6px 8px;background:#14213d;color:#fff;font-size:13px} .rv-bar .rv-name{flex:1;text-align:center;font-weight:600;line-height:1.25}
+.rv-bar button,.rv-bar .btn{padding:8px 10px;min-height:40px;font-size:13px;white-space:nowrap} .rv [hidden]{display:none}
+.rv-doc{flex:1 1 0;min-height:120px;overflow:auto;position:relative;overscroll-behavior:contain}
+.rv-page{position:relative;background:#fff;margin-bottom:10px;box-shadow:0 1px 4px #0003} .rv-page img{display:block;width:100%;height:100%}
+.rv-hl{position:absolute;background:#fde68a;mix-blend-mode:multiply;cursor:pointer} .rv-hl.on{background:#fbbf24;box-shadow:0 2px 0 #d97706}
+.rv-tag{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;padding:0;border-radius:50%;background:#92400e;color:#fff;font-size:13px;font-weight:700;line-height:24px;text-align:center}
+.rv-tag::after{content:"";position:absolute;inset:-9px} .rv-tag.ok{background:#067647} .rv-tag.on{outline:3px solid #f59e0b}
+.rv-card{background:#fff;padding:10px 14px 12px;overflow:auto;border-top:3px solid #f59e0b;flex:0 1 auto;max-height:58%}
+.rv-top{display:flex;gap:8px;align-items:center} .rv-top b{white-space:nowrap} .whole .rv-tag{width:15px;height:15px;line-height:15px;font-size:10px} .rv-top .muted{margin-left:auto;white-space:nowrap}
+.rv-n{width:24px;height:24px;border-radius:50%;background:#92400e;color:#fff;font-size:13px;font-weight:700;text-align:center;line-height:24px;flex:none}
+.rv blockquote{margin:8px 0;padding:4px 10px;background:#fffbeb;border-left:3px solid #fbbf24;font:italic 14px/1.4 Georgia,serif} .rv-text{margin:0 0 8px}
+.rv-form label{display:block} .rv-form textarea{min-height:64px;margin:3px 0 6px} .rv-form button,.rv-send{width:100%;min-height:42px}
+.rv-reply{background:#ecfdf3;border-radius:8px;padding:8px 12px} .rv-reply p{margin:2px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.rv .rv-go{width:40px;height:40px;padding:0;font-size:20px;flex:none} .rv-go:disabled{opacity:.4;background:#e9edf3;color:#1d2330} .rv-next{width:100%;min-height:42px;margin-top:8px}
+.reviewing #toast{bottom:auto;top:60px} .rv-send{margin-top:8px;background:#067647} .rv-send.secondary{background:#e9edf3}
+.rv.wide .rv-doc{display:grid;grid-template-columns:minmax(0,820px) 340px;justify-content:center;gap:14px;padding:12px} .wide .rv-rail{position:relative} .wide .rv-tag{width:20px;height:20px;line-height:20px;font-size:12px}
+.wide .rv-card{position:absolute;left:0;right:0;max-height:none;border:1px solid #e1e4ea;border-left:4px solid #f59e0b;border-radius:10px;box-shadow:0 6px 18px #0002;transition:top .25s}
+@media(prefers-reduced-motion:reduce){.wide .rv-card{transition:none}}
 </style></head><body>
-<div id="guide"><p id="g-text">Loading the demo…</p><button id="g-go" hidden></button></div>
+<div id="guide"><p id="g-text">Loading the demo…</p><button id="g-go" hidden></button><button id="g-rev" class="alt" hidden>Read a review</button></div>
 <header id="head"></header><div id="page"></div><div id="toast" role="status" hidden></div>
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),page=$('page');
 let D;try{const r=await fetch('opensci-demo.json');if(!r.ok)throw 0;D=await r.json()}catch(e){$('g-text').textContent='The demo could not load. Check your connection and open it again.';return}
 $('app-css').textContent=D.css;
-const WHO={visitor:'Visitor',alice:'Alice (author)',sam:'Sam (reviewer)',elena:'Elena (editor)',ada:'Ada (admin)'};
+const WHO={visitor:'Visitor',alice:'Alice (author)',bob:'Bob (author)',sam:'Sam (reviewer)',elena:'Elena (editor)',ada:'Ada (admin)'};
 const inv='/invitation/'+D.invitation,sub='/submission/'+D.paper;
 // The guided tour: each step is one real action; doing it moves the recorded journal to its next stage.
 const STEPS=[
@@ -30,7 +53,7 @@ const STEPS=[
  {u:'elena',at:sub,act:sub+'/decide',say:'Now Elena decides. Choose <b>Accept</b> and send the decision.',ok:f=>f.get('decision')==='accept',no:'The tour follows Accept.',then:'/paper/'+D.paper,done:'Published, with its reviews open to everyone.'},
  {u:'sam',at:'/points',act:'/redeem/'+D.offer,say:'Reviewing pays: <b>Sam</b> can swap his Science Points for a conference discount. Tap <b>Redeem</b>.',then:'/points',done:'Voucher created. See it under My vouchers.'}];
 let S={stage:0,u:'visitor',path:'/'};const mine={likes:{},follows:{},comments:{},posts:[]};
-const find=(u,p)=>{for(let i=S.stage;i>=0;i--){const k=i+':'+u+':'+p;if(k in D.pages)return D.html[D.pages[k]]}};
+const find=(u,p)=>{if(p==='/manuscript')return u==='alice'||u==='bob'?'<div class="rv"></div>':undefined;for(let i=S.stage;i>=0;i--){const k=i+':'+u+':'+p;if(k in D.pages)return D.html[D.pages[k]]}};
 const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)};
 const me=()=>WHO[S.u].split(' ')[0];
@@ -43,6 +66,8 @@ function mark(scroll){const s=STEPS[S.stage];if(!s||S.u!==s.u||S.path!==s.at)ret
   const f=[...page.querySelectorAll('form')].find(f=>f.dataset.act===s.act);if(!f)return;f.classList.add('target');if(scroll)f.scrollIntoView({block:'center'})}
 
 function draw(){
+  const rv=S.path==='/manuscript';document.body.classList.toggle('reviewing',rv);$('g-rev').hidden=false;
+  if(rv){page.innerHTML=find(S.u,S.path);guide();openReview(page.firstChild);return}
   let h=$('head');h.innerHTML=D.html[D.headers[S.stage+':'+S.u]];
   h.querySelectorAll('nav .ic').forEach(a=>{const p=a.getAttribute('href');a.classList.toggle('on',p===S.path||(p!=='/'&&S.path.startsWith(p)))});
   const sel=el('select','switch');sel.setAttribute('aria-label','View the demo as');for(const k in WHO){const o=el('option','',WHO[k]);o.value=k;o.selected=k===S.u;sel.append(o)}
@@ -53,7 +78,10 @@ function draw(){
     const t=f.querySelector('[name=to_author]');t.value=D.review;t.readOnly=true;f.querySelector('[name=signed]').checked=true}}
   page.querySelectorAll('input[type=file]').forEach(i=>i.disabled=true);
   if(S.path==='/submit'){const n=el('div','flash','In the demo you can look at this page, but uploads are switched off.');page.querySelector('.wrap').prepend(n)}
+  page.querySelectorAll('td').forEach(t=>{if(/^\d{4}-\d\d-\d\d$/.test(t.textContent.trim()))t.style.whiteSpace='nowrap'});
+  if(S.path==='/dashboard'&&(S.u==='alice'||S.u==='bob'))paperRow();
   mineBack();guide();mark(false)}
+$('g-rev').onclick=()=>go('/manuscript','alice');
 
 // likes, comments, follows and posts are real but stay on this screen until the demo is closed
 function mineBack(){
@@ -79,7 +107,7 @@ function search(q,u){go('/explore',u);const cards=[...page.querySelectorAll('.ca
   const i=page.querySelector('[name=q]');if(i)i.value=q;toast(n+(n===1?' paper':' papers')+' for "'+q+'"');(cards.find(c=>!c.hidden)||page).scrollIntoView({block:'center'})}
 
 addEventListener('popstate',e=>{const s=e.state;if(!s||!s.path)return;S.u=s.u;S.path=find(s.u,s.path)?s.path:'/';draw()});
-document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const p=a.getAttribute('href');
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.dataset.file)return;const p=a.getAttribute('href');
   if(p.startsWith('#'))return;e.preventDefault();
   if(!p.startsWith('/'))return toast('Links to other sites are switched off in the demo.');const [path,hash]=p.split('#');go(path||'/');if(hash)$(hash)?.scrollIntoView()});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,a=f.dataset.act,fd=new FormData(f,e.submitter||undefined),b=f.querySelector('button'),k=S.u+a,s=STEPS[S.stage];
@@ -91,6 +119,51 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,a=f.d
   if(/\/comment$/.test(a)){if(!body)return;const c={by:me(),text:body};(mine.comments[a]=mine.comments[a]||[]).push(c);addComment(f,c);f.reset();return}
   if(a==='/post'){if(!body&&!fd.get('submission_id'))return;mine.posts.unshift({by:me(),text:(body||'Shared a paper')});go('/');return toast('Posted, in this demo only.')}
   toast('This button is not part of the demo.')});
+
+/* ---- A manuscript under review: the PDF's pages, one reviewer comment at a time, with the authors' replies ---- */
+const KEY='perry.opensci.review';let R=null,rs={replies:{},drafts:{},sent:false};
+try{rs=Object.assign(rs,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(rs))}catch(e){}};
+const answered=()=>Object.keys(rs.replies).length;
+function paperRow(){const t=[...page.querySelectorAll('.card')].find(c=>c.querySelector('h2')?.textContent==='My submissions');if(!t)return;
+  const tb=t.querySelector('tbody')||t.appendChild(el('table')),r=el('tr'),a=el('a','','Ten minutes of calf warm-up increases ankle motion during walking'),c1=el('td'),c2=el('td');a.href='/manuscript';c1.append(a);
+  c2.append(el('span','pill st-in_review',rs.sent?'Replies sent':'In peer review'));r.append(c1,c2,el('td','muted',answered()+' of 6 answered'));
+  if(/None yet/.test(tb.textContent))tb.textContent='';tb.prepend(r)}
+async function openReview(box){
+  if(!R){box.append(el('p','rv-load','Loading the manuscript…'));try{const r=await fetch('opensci-review/review.json');if(!r.ok)throw 0;R=await r.json()}catch(e){box.textContent='';box.append(el('p','rv-load','The manuscript could not load. Check your connection and open it again.'));const b=el('button','','Back');b.onclick=()=>go('/dashboard');box.append(b);return}
+    if(!box.isConnected)return;box.textContent=''}
+  const C=R.comments,bar=el('div','rv-bar'),back=el('button','secondary','‹ Back'),name=el('span','rv-name'),zoom=el('button','secondary'),pdf=el('a','btn','PDF');
+  pdf.href='opensci-review/paper.pdf';pdf.target='_blank';pdf.rel='noopener';pdf.dataset.file='1';pdf.setAttribute('aria-label','Open the submitted PDF');back.onclick=()=>go('/dashboard');
+  const doc=el('div','rv-doc'),sheet=el('div','rv-sheet'),rail=el('div','rv-rail'),card=el('section','rv-card');doc.tabIndex=0;doc.setAttribute('aria-label','Submitted manuscript');card.setAttribute('aria-label','Reviewer comment');
+  const pages=[];for(let i=1;i<=R.pages;i++){const p=el('div','rv-page'),m=el('img');m.src='opensci-review/page'+i+'.webp';m.alt='Page '+i+' of the submitted manuscript: '+R.title;p.style.aspectRatio='1 / '+R.ratio;p.append(m);sheet.append(p);pages.push(p)}
+  const tags=C.map((c,i)=>{const first=c.boxes[0],mk=c.boxes.map(b=>{const s=el('span','rv-hl');s.style.cssText=`left:${b[0]*100-.4}%;top:${b[1]*100}%;width:${b[2]*100+.8}%;height:${b[3]*100}%`;s.onclick=()=>show(i);pages[c.page-1].append(s);return s});
+    const t=el('button','rv-tag',c.n);t.setAttribute('aria-label','Comment '+c.n);t.style.left=(first[0]<.49?4.6:50)+'%';t.style.top=(first[1]+first[3]/2)*100+'%';t.onclick=()=>show(i);pages[c.page-1].append(t);return{t,mk}});
+  bar.append(back,name,zoom,pdf);doc.append(sheet,rail);box.append(bar,doc,card);
+  const wide=()=>box.clientWidth>=760;let cur=Math.max(0,C.findIndex(c=>!rs.replies[c.n])),close=true;
+  function size(){const w=wide();box.classList.toggle('wide',w);box.classList.toggle('whole',!w&&!close);zoom.hidden=w;zoom.textContent=close?'Whole page':'Zoom in';(w?rail:box).append(card);
+    sheet.style.width=w?'':(close?doc.clientWidth/(R.column+.065):doc.clientWidth)+'px';place(false)}
+  function place(smooth){const c=C[cur],b=c.boxes[0],p=pages[c.page-1],y=p.offsetTop+b[1]*p.offsetHeight,hh=(c.boxes.at(-1)[1]+c.boxes.at(-1)[3]-b[1])*p.offsetHeight;
+    if(wide()){card.style.top=Math.max(12,Math.min(y-14,sheet.offsetHeight-card.offsetHeight-12))+'px'}else card.style.top='';
+    const left=close&&!wide()?(b[0]<.49?.046:.5)*p.offsetWidth-17:0;
+    doc.scrollTo({left,top:y-Math.max(16,(doc.clientHeight-hh)*(wide()?.25:.4)),behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'})}
+  function marks(){tags.forEach((g,i)=>{const on=i===cur,ok=!!rs.replies[C[i].n];g.t.classList.toggle('on',on);g.t.classList.toggle('ok',ok);g.mk.forEach(m=>m.classList.toggle('on',on));if(on)g.t.setAttribute('aria-current','true');else g.t.removeAttribute('aria-current')});
+    name.textContent=rs.sent?'Replies sent':'Under review · '+answered()+'/'+C.length+' answered'}
+  function show(i,smooth=true){cur=i;fill();marks();place(smooth)}
+  function fill(edit){const c=C[cur],r=rs.replies[c.n];card.textContent='';card.scrollTop=0;
+    const top=el('div','rv-top'),who=el('b','',c.who);top.append(el('span','rv-n',c.n),who,el('span','pill '+(c.kind==='Major'?'st-decision_pending':''),c.kind),el('span','muted',c.n+' of '+C.length));
+    const arrow=(x,label,to)=>{const b=el('button','secondary rv-go',x);b.setAttribute('aria-label',label);b.disabled=to<0||to>=C.length;b.onclick=()=>{show(to);card.querySelector('[aria-label="'+label+'"]')?.focus({preventScroll:true})};return b};top.append(arrow('‹','Previous comment',cur-1),arrow('›','Next comment',cur+1));
+    const q=el('blockquote','',c.quote);card.append(top,q,el('p','rv-text',c.text));
+    if(r&&!edit){const a=el('div','rv-reply');a.append(el('b','',r.by+' replied'),el('p','',r.text));if(!rs.sent){const e=el('button','secondary small','Edit reply');e.onclick=()=>{fill(true);card.querySelector('textarea').focus()};a.append(e)}card.append(a)}
+    else if(!rs.sent){const f=el('form','rv-form'),l=el('label','','Your reply'),t=el('textarea'),s=el('button','','Save reply');l.htmlFor=t.id='rv-in';t.rows=3;t.maxLength=2000;t.placeholder='Answer the reviewer, or say what you changed';t.value=rs.drafts[c.n]??(r?r.text:'');
+      t.oninput=()=>{rs.drafts[c.n]=t.value;keep()};
+      f.onsubmit=e=>{e.preventDefault();e.stopPropagation();const v=t.value.trim();if(!v){t.focus();return toast('Write a reply first.')}rs.replies[c.n]={by:me(),text:v};delete rs.drafts[c.n];keep();fill();marks();place(false);toast(answered()===C.length?'All comments answered. You can send your replies.':'Reply saved.')};
+      f.append(l,t,s);card.append(f)}
+    if(r&&!edit&&cur<C.length-1){const n=el('button','rv-next','Next comment');n.onclick=()=>show(cur+1);card.append(n)}
+    if(answered()===C.length){const s=el('button','rv-send',rs.sent?'Start the review again':'Send all replies to the editor');if(rs.sent)s.classList.add('secondary');
+      s.onclick=()=>{if(rs.sent)rs={replies:{},drafts:{},sent:false};else rs.sent=true;keep();toast(rs.sent?'Sent, in this demo only.':'Replies cleared.');show(rs.sent?cur:0)};card.append(s)}}
+  zoom.onclick=()=>{close=!close;size()};
+  let lw=0;const ro=new ResizeObserver(()=>{if(!box.isConnected)return ro.disconnect();if(box.clientWidth!==lw){lw=box.clientWidth;size()}});
+  fill();marks();ro.observe(box)}
 go('/','visitor',true);
 })();
 </script></body></html>

@@ -1,0 +1,140 @@
+{
+ "title": "Ten minutes of calf warm-up increases ankle motion during walking: a short communication",
+ "pages": 2,
+ "ratio": 1.41429,
+ "column": 0.4009,
+ "comments": [
+  {
+   "n": 1,
+   "who": "Reviewer 1",
+   "kind": "Major",
+   "quote": "A short calf warm-up improves walking in healthy adults.",
+   "text": "This goes further than your results. Ankle motion increased, but speed and step length did not change. Please say what changed instead of \"improves walking\".",
+   "page": 1,
+   "boxes": [
+    [
+     0.3736,
+     0.3651,
+     0.1079,
+     0.0198
+    ],
+    [
+     0.0806,
+     0.3858,
+     0.3814,
+     0.0198
+    ]
+   ]
+  },
+  {
+   "n": 2,
+   "who": "Reviewer 2",
+   "kind": "Minor",
+   "quote": "Twenty healthy adults took part (10 women, 10 men; mean age 29 years).",
+   "text": "How did you decide on twenty people? Please add one sentence on the sample size, and give the age range.",
+   "page": 1,
+   "boxes": [
+    [
+     0.2035,
+     0.7469,
+     0.278,
+     0.0198
+    ],
+    [
+     0.0806,
+     0.7677,
+     0.3498,
+     0.0198
+    ]
+   ]
+  },
+  {
+   "n": 3,
+   "who": "Reviewer 2",
+   "kind": "Major",
+   "quote": "They then did the warm-up and walked ten more times.",
+   "text": "There is no control condition. The first ten walks could have warmed up the ankle by themselves. Could you add a group that rests for ten minutes, or discuss this as a limitation?",
+   "page": 1,
+   "boxes": [
+    [
+     0.4384,
+     0.8616,
+     0.0432,
+     0.0198
+    ],
+    [
+     0.0806,
+     0.8823,
+     0.4009,
+     0.0198
+    ],
+    [
+     0.0806,
+     0.9031,
+     0.0508,
+     0.0198
+    ]
+   ]
+  },
+  {
+   "n": 4,
+   "who": "Reviewer 1",
+   "kind": "Minor",
+   "quote": "Marker positions were smoothed with a low-pass filter.",
+   "text": "Please give the filter type and cut-off frequency, so that others can repeat the analysis.",
+   "page": 1,
+   "boxes": [
+    [
+     0.5589,
+     0.2665,
+     0.3604,
+     0.0198
+    ],
+    [
+     0.5185,
+     0.2873,
+     0.1274,
+     0.0198
+    ]
+   ]
+  },
+  {
+   "n": 5,
+   "who": "Reviewer 1",
+   "kind": "Minor",
+   "quote": "Bars show the group mean.",
+   "text": "The figure also has error bars, but the caption does not say what they are. Standard deviation or confidence interval? Showing each person as a dot would help too.",
+   "page": 1,
+   "boxes": [
+    [
+     0.6537,
+     0.7851,
+     0.1925,
+     0.0166
+    ]
+   ]
+  },
+  {
+   "n": 6,
+   "who": "Reviewer 2",
+   "kind": "Major",
+   "quote": "People should do this warm-up every day to prevent injury.",
+   "text": "The study did not measure injuries or daily use, so it cannot support this advice. Please remove the sentence or rewrite it as a question for future work.",
+   "page": 2,
+   "boxes": [
+    [
+     0.5185,
+     0.1192,
+     0.4009,
+     0.0198
+    ],
+    [
+     0.5185,
+     0.14,
+     0.1236,
+     0.0198
+    ]
+   ]
+  }
+ ]
+}

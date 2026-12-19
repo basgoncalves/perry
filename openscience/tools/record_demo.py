@@ -26,7 +26,7 @@ from opensci import web  # noqa: E402
 from opensci.db import DEFAULT_DB, UPLOAD_DIR, connect  # noqa: E402
 from opensci.seed import seed  # noqa: E402
 
-PERSONAS = {"visitor": None, "alice": "Alice Author", "sam": "Sam Reviewer",
+PERSONAS = {"visitor": None, "alice": "Alice Author", "bob": "Bob Author", "sam": "Sam Reviewer",
             "elena": "Elena Editor", "ada": "Ada Admin"}
 REVIEW = "Clear question and careful methods. The shared data make the analysis easy to follow."
 SKIP = re.compile(r"^/(files|templates|api|login|register|logout|switch|verify)")
