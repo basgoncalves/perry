@@ -30,8 +30,15 @@ header{position:static!important} .target{outline:3px solid #f59e0b;outline-offs
 .rv blockquote{margin:8px 0;padding:4px 10px;background:#fffbeb;border-left:3px solid #fbbf24;font:italic 14px/1.4 Georgia,serif} .rv-text{margin:0 0 8px}
 .rv-form label{display:block} .rv-form textarea{min-height:64px;margin:3px 0 6px} .rv-form button,.rv-send{width:100%;min-height:42px}
 .rv-reply{background:#ecfdf3;border-radius:8px;padding:8px 12px} .rv-reply p{margin:2px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.rv .rv-views{display:flex;gap:4px;padding:0 8px 6px;background:#14213d} .rv-views button{flex:1;min-height:38px;padding:4px 6px;font-size:13px;background:#24345a;color:#fff;white-space:nowrap} .rv-views button[aria-pressed=true]{background:#fff;color:#14213d;font-weight:700} .rv-views .secondary{background:transparent;border:1px solid #ffffff66}
+.rv-paper{background:#fff;padding:10px 8px 30px 44px;font:16.5px/1.6 Georgia,'Noto Serif',serif} .rv-hint{margin:0 0 10px -32px;font:13px/1.4 system-ui,sans-serif;color:#475467}
+.rv-b{position:relative;padding-right:44px;margin-bottom:12px} .rv-b p{margin:0;white-space:pre-line;overflow-wrap:break-word} .rv-b h1{font:700 21px/1.3 system-ui,sans-serif;color:#14213d;margin:0} .rv-b h2{font:700 17px/1.3 system-ui,sans-serif;color:#14213d;margin:18px 0 0}
+.k-by p{font:14px/1.5 system-ui,sans-serif;color:#475467} .k-small p{font-size:14.5px} .rv-b img{max-width:100%;width:340px} .rv-b table{font-size:14px} .rv-b.changed::before{content:"";position:absolute;left:-10px;top:2px;bottom:2px;width:3px;background:#17b26a;border-radius:2px}
+.rv-b .q{background:#fde68a;cursor:pointer} .rv-b .q.on{background:#fbbf24} .rv-paper.clean .q,.rv-paper.clean .q.on{background:none;cursor:auto} .rv-b ins{background:#d1fadf;color:#05603a;text-decoration:underline} .rv-b del{background:#fee4e2;color:#912018;text-decoration:line-through}
+.rv-b .rv-tag{left:-26px;top:14px;width:24px;height:24px;line-height:24px;font-size:13px} .rv-b .rv-tag+.rv-tag{top:44px} .rv .rv-pen{position:absolute;right:0;top:-6px;width:40px;height:40px;padding:0;background:#eef2f7;color:#14213d;font-size:17px}
+.rv-row{display:flex;gap:8px} .rv-row button{flex:1;min-height:42px} .rv-undo{margin-top:8px} .rv-remind{margin:0 0 8px;max-height:4.5em;overflow:auto}
 .rv .rv-go{width:40px;height:40px;padding:0;font-size:20px;flex:none} .rv-go:disabled{opacity:.4;background:#e9edf3;color:#1d2330} .rv-next{width:100%;min-height:42px;margin-top:8px}
-.reviewing #toast{bottom:auto;top:60px} .rv-send{margin-top:8px;background:#067647} .rv-send.secondary{background:#e9edf3}
+.reviewing #toast{bottom:auto;top:106px} .rv-send{margin-top:8px;background:#067647} .rv-send.secondary{background:#e9edf3}
 .rv.wide .rv-doc{display:grid;grid-template-columns:minmax(0,820px) 340px;justify-content:center;gap:14px;padding:12px} .wide .rv-rail{position:relative} .wide .rv-tag{width:20px;height:20px;line-height:20px;font-size:12px}
 .wide .rv-card{position:absolute;left:0;right:0;max-height:none;border:1px solid #e1e4ea;border-left:4px solid #f59e0b;border-radius:10px;box-shadow:0 6px 18px #0002;transition:top .25s}
 @media(prefers-reduced-motion:reduce){.wide .rv-card{transition:none}}
@@ -66,7 +73,7 @@ function mark(scroll){const s=STEPS[S.stage];if(!s||S.u!==s.u||S.path!==s.at)ret
   const f=[...page.querySelectorAll('form')].find(f=>f.dataset.act===s.act);if(!f)return;f.classList.add('target');if(scroll)f.scrollIntoView({block:'center'})}
 
 function draw(){
-  const rv=S.path==='/manuscript';document.body.classList.toggle('reviewing',rv);$('g-rev').hidden=false;
+  const rv=S.path==='/manuscript';document.body.classList.toggle('reviewing',rv);try{parent.document.documentElement.classList.toggle('roomy-science',rv)}catch(e){}$('g-rev').hidden=false;
   if(rv){page.innerHTML=find(S.u,S.path);guide();openReview(page.firstChild);return}
   let h=$('head');h.innerHTML=D.html[D.headers[S.stage+':'+S.u]];
   h.querySelectorAll('nav .ic').forEach(a=>{const p=a.getAttribute('href');a.classList.toggle('on',p===S.path||(p!=='/'&&S.path.startsWith(p)))});
@@ -121,9 +128,16 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,a=f.d
   toast('This button is not part of the demo.')});
 
 /* ---- A manuscript under review: the PDF's pages, one reviewer comment at a time, with the authors' replies ---- */
-const KEY='perry.opensci.review';let R=null,rs={replies:{},drafts:{},sent:false};
+const KEY='perry.opensci.review';let R=null,rs={replies:{},drafts:{},edits:{},editDrafts:{},sent:false};
 try{rs=Object.assign(rs,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(rs))}catch(e){}};
+const edited=()=>Object.keys(rs.edits).length,plural=(n,w)=>n+' '+w+(n===1?'':'s');
+// word-by-word comparison: [kind, text, position in the old text]
+function diff(a,b){const cut=s=>s.match(/\S+\s*/g)||[],A=cut(a),B=cut(b),n=A.length,m=B.length,T=x=>x.trim(),L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=T(A[i])===T(B[j])?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const out=[];let i=0,j=0,at=0;while(i<n||j<m){if(i<n&&j<m&&T(A[i])===T(B[j])){out.push(['same',B[j],at]);at+=A[i++].length;j++}
+    else if(i<n&&(j>=m||L[i+1][j]>=L[i][j+1])){out.push(['del',A[i],at]);at+=A[i++].length}else out.push(['ins',B[j++],at])}
+  out.forEach((x,k)=>{if(k<out.length-1&&!/\s$/.test(x[1]))x[1]+=' '});return out}
 const answered=()=>Object.keys(rs.replies).length;
 function paperRow(){const t=[...page.querySelectorAll('.card')].find(c=>c.querySelector('h2')?.textContent==='My submissions');if(!t)return;
   const tb=t.querySelector('tbody')||t.appendChild(el('table')),r=el('tr'),a=el('a','','Ten minutes of calf warm-up increases ankle motion during walking'),c1=el('td'),c2=el('td');a.href='/manuscript';c1.append(a);
@@ -132,38 +146,74 @@ function paperRow(){const t=[...page.querySelectorAll('.card')].find(c=>c.queryS
 async function openReview(box){
   if(!R){box.append(el('p','rv-load','Loading the manuscript…'));try{const r=await fetch('opensci-review/review.json');if(!r.ok)throw 0;R=await r.json()}catch(e){box.textContent='';box.append(el('p','rv-load','The manuscript could not load. Check your connection and open it again.'));const b=el('button','','Back');b.onclick=()=>go('/dashboard');box.append(b);return}
     if(!box.isConnected)return;box.textContent=''}
-  const C=R.comments,bar=el('div','rv-bar'),back=el('button','secondary','‹ Back'),name=el('span','rv-name'),zoom=el('button','secondary'),pdf=el('a','btn','PDF');
+  const C=R.comments,bar=el('div','rv-bar'),back=el('button','secondary','‹ Back'),name=el('span','rv-name'),views=el('div','rv-views'),zoom=el('button','secondary'),pdf=el('a','btn','PDF');
   pdf.href='opensci-review/paper.pdf';pdf.target='_blank';pdf.rel='noopener';pdf.dataset.file='1';pdf.setAttribute('aria-label','Open the submitted PDF');back.onclick=()=>go('/dashboard');
-  const doc=el('div','rv-doc'),sheet=el('div','rv-sheet'),rail=el('div','rv-rail'),card=el('section','rv-card');doc.tabIndex=0;doc.setAttribute('aria-label','Submitted manuscript');card.setAttribute('aria-label','Reviewer comment');
+  const doc=el('div','rv-doc'),sheet=el('div','rv-sheet'),paper=el('div','rv-paper'),rail=el('div','rv-rail'),card=el('section','rv-card');doc.tabIndex=0;doc.setAttribute('aria-label','Submitted manuscript');card.setAttribute('aria-label','Reviewer comment');
   const pages=[];for(let i=1;i<=R.pages;i++){const p=el('div','rv-page'),m=el('img');m.src='opensci-review/page'+i+'.webp';m.alt='Page '+i+' of the submitted manuscript: '+R.title;p.style.aspectRatio='1 / '+R.ratio;p.append(m);sheet.append(p);pages.push(p)}
   const tags=C.map((c,i)=>{const first=c.boxes[0],mk=c.boxes.map(b=>{const s=el('span','rv-hl');s.style.cssText=`left:${b[0]*100-.4}%;top:${b[1]*100}%;width:${b[2]*100+.8}%;height:${b[3]*100}%`;s.onclick=()=>show(i);pages[c.page-1].append(s);return s});
     const t=el('button','rv-tag',c.n);t.setAttribute('aria-label','Comment '+c.n);t.style.left=(first[0]<.49?4.6:50)+'%';t.style.top=(first[1]+first[3]/2)*100+'%';t.onclick=()=>show(i);pages[c.page-1].append(t);return{t,mk}});
-  bar.append(back,name,zoom,pdf);doc.append(sheet,rail);box.append(bar,doc,card);
+  bar.append(back,name,pdf);views.setAttribute('role','group');views.setAttribute('aria-label','Version of the manuscript');
+  let view='submitted',editing=null;const vb={};for(const [k,l] of [['submitted','Submitted'],['edits','Edits'],['final','Final']]){const b=vb[k]=el('button','',l);b.onclick=()=>setView(k);views.append(b)}views.append(zoom);
+  doc.append(sheet,paper,rail);box.append(bar,views,doc,card);
   const wide=()=>box.clientWidth>=760;let cur=Math.max(0,C.findIndex(c=>!rs.replies[c.n])),close=true;
-  function size(){const w=wide();box.classList.toggle('wide',w);box.classList.toggle('whole',!w&&!close);zoom.hidden=w;zoom.textContent=close?'Whole page':'Zoom in';(w?rail:box).append(card);
+  const textOf=i=>rs.edits[i]?rs.edits[i].text:R.blocks[i].text,canEdit=b=>/^(title|body|small)$/.test(b.kind);
+  function setView(v){view=v;paper.classList.toggle('clean',v==='final');drawPaper();marks();size()}
+  function drawPaper(){const v=view!=='submitted';sheet.hidden=v;paper.hidden=!v;for(const k in vb)vb[k].setAttribute('aria-pressed',k===view);if(!v)return;
+    paper.textContent='';paper.append(el('p','rv-hint',rs.sent?'These are the changes you sent.':view==='edits'?(edited()?'Green is new, red is removed. Tap ✎ to change a paragraph.':'No changes yet. Tap ✎ to change a paragraph.'):'How the paper reads with your changes. Tap ✎ to change a paragraph.'));
+    R.blocks.forEach((b,i)=>{const w=el('div','rv-b k-'+b.kind);w.dataset.i=i;
+      if(b.kind==='figure'){const m=el('img');m.src='opensci-review/figure1.svg';m.alt='Bar chart: ankle range of motion before (27.1) and after (29.0) the warm-up';w.append(m);paper.append(w);return}
+      if(b.kind==='table'){const t=el('table');b.rows.forEach((r,ri)=>{const tr=el('tr');r.forEach(c=>tr.append(el(ri?'td':'th','',c)));t.append(tr)});w.append(t);paper.append(w);return}
+      const p=el(b.kind==='title'?'h1':b.kind==='h'?'h2':'p'),cs=C.filter(c=>c.block===i),spans=cs.map(c=>[b.text.indexOf(c.quote),b.text.indexOf(c.quote)+c.quote.length,c.n]);
+      const parts=diff(b.text,textOf(i));let shown=0;
+      // keep line breaks: they are inside the pieces, and the paragraph is shown with pre-line
+      parts.forEach(([k,t,at])=>{if(view==='final'&&k==='del')return;shown++;const s=el(view==='edits'&&k!=='same'?k:'span','',t),hit=k!=='ins'&&spans.find(x=>at>=x[0]&&at<x[1]);
+        if(b.lead&&k==='same'&&at<b.lead.length)s.style.fontWeight='700';
+        if(hit){s.classList.add('q');s.dataset.n=hit[2];s.onclick=()=>show(C.findIndex(c=>c.n===hit[2]))}p.append(s)});
+      if(!shown&&view==='final')return;w.append(p);
+      cs.forEach(c=>{const t=el('button','rv-tag',c.n);t.dataset.n=c.n;t.setAttribute('aria-label','Comment '+c.n);t.onclick=()=>show(C.indexOf(c));w.append(t)});
+      if(rs.edits[i])w.classList.add('changed');
+      if(canEdit(b)&&!rs.sent){const e=el('button','rv-pen','✎');e.setAttribute('aria-label','Edit this paragraph');e.onclick=()=>edit(i);w.append(e)}
+      paper.append(w)})}
+  function edit(i,c){editing=i;setView(view==='submitted'?'edits':view);const b=R.blocks[i];card.textContent='';card.scrollTop=0;
+    const f=el('form','rv-form'),l=el('label','','Edit the text'),t=el('textarea'),row=el('div','rv-row'),s=el('button','','Save change'),x=el('button','secondary','Cancel');x.type='button';
+    if(c)f.append(el('p','muted rv-remind',c.who+': '+c.text));l.htmlFor=t.id='rv-ed';t.rows=7;t.maxLength=4000;t.value=rs.editDrafts[i]??textOf(i);t.oninput=()=>{rs.editDrafts[i]=t.value;keep()};
+    const done=()=>{editing=null;delete rs.editDrafts[i];keep();drawPaper();fill();marks();place(false)};
+    f.onsubmit=e=>{e.preventDefault();e.stopPropagation();const v=t.value.split('\n').map(q=>q.replace(/\s+/g,' ').trim()).join('\n').trim(),was=v===b.text;if(was)delete rs.edits[i];else rs.edits[i]={text:v,by:me()};
+      if(c===undefined){const k=C.findIndex(q=>q.block===i);if(k>=0)cur=k}done();toast(was?'Same as the submitted text.':v?'Change saved.':'Paragraph removed.');if(!C.some(q=>q.block===i))paper.querySelector('[data-i="'+i+'"]')?.scrollIntoView({block:'center'})};
+    x.onclick=done;row.append(x,s);f.append(l,t,row);
+    if(rs.edits[i]){const u=el('button','secondary rv-undo','Undo my change');u.type='button';u.onclick=()=>{delete rs.edits[i];done();toast('Back to the submitted text.')};f.append(u)}
+    card.append(f);place(false);t.focus({preventScroll:true});const q=c?t.value.indexOf(c.quote):-1;if(q>=0)t.setSelectionRange(q+c.quote.length,q+c.quote.length)}
+
+  function size(){const w=wide();box.classList.toggle('wide',w);box.classList.toggle('whole',!w&&!close);zoom.hidden=w||view!=='submitted';zoom.textContent=close?'Whole page':'Zoom in';(w?rail:box).append(card);
     sheet.style.width=w?'':(close?doc.clientWidth/(R.column+.065):doc.clientWidth)+'px';place(false)}
-  function place(smooth){const c=C[cur],b=c.boxes[0],p=pages[c.page-1],y=p.offsetTop+b[1]*p.offsetHeight,hh=(c.boxes.at(-1)[1]+c.boxes.at(-1)[3]-b[1])*p.offsetHeight;
+  function place(smooth){const how=smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto';
+    if(view!=='submitted'){const i=editing??C[cur].block,w=paper.querySelector('[data-i="'+i+'"]');if(!w){card.style.top='12px';return}
+      const a=editing===null&&w.querySelector('.q[data-n="'+C[cur].n+'"]')||w,y=a.getBoundingClientRect().top-paper.getBoundingClientRect().top;
+      card.style.top=wide()?Math.max(12,Math.min(y-14,paper.offsetHeight-card.offsetHeight-12))+'px':'';doc.scrollTo({left:0,top:y-Math.max(16,doc.clientHeight*.25),behavior:how});return}
+    const c=C[cur],b=c.boxes[0],p=pages[c.page-1],y=p.offsetTop+b[1]*p.offsetHeight,hh=(c.boxes.at(-1)[1]+c.boxes.at(-1)[3]-b[1])*p.offsetHeight;
     if(wide()){card.style.top=Math.max(12,Math.min(y-14,sheet.offsetHeight-card.offsetHeight-12))+'px'}else card.style.top='';
     const left=close&&!wide()?(b[0]<.49?.046:.5)*p.offsetWidth-17:0;
-    doc.scrollTo({left,top:y-Math.max(16,(doc.clientHeight-hh)*(wide()?.25:.4)),behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'})}
-  function marks(){tags.forEach((g,i)=>{const on=i===cur,ok=!!rs.replies[C[i].n];g.t.classList.toggle('on',on);g.t.classList.toggle('ok',ok);g.mk.forEach(m=>m.classList.toggle('on',on));if(on)g.t.setAttribute('aria-current','true');else g.t.removeAttribute('aria-current')});
-    name.textContent=rs.sent?'Replies sent':'Under review · '+answered()+'/'+C.length+' answered'}
-  function show(i,smooth=true){cur=i;fill();marks();place(smooth)}
-  function fill(edit){const c=C[cur],r=rs.replies[c.n];card.textContent='';card.scrollTop=0;
+    doc.scrollTo({left,top:y-Math.max(16,(doc.clientHeight-hh)*(wide()?.25:.4)),behavior:how})}
+  function marks(){paper.querySelectorAll('.q').forEach(q=>q.classList.toggle('on',+q.dataset.n===C[cur].n));paper.querySelectorAll('.rv-tag').forEach(t=>{const n=+t.dataset.n;t.classList.toggle('on',n===C[cur].n);t.classList.toggle('ok',!!rs.replies[n])});
+    tags.forEach((g,i)=>{const on=i===cur,ok=!!rs.replies[C[i].n];g.t.classList.toggle('on',on);g.t.classList.toggle('ok',ok);g.mk.forEach(m=>m.classList.toggle('on',on));if(on)g.t.setAttribute('aria-current','true');else g.t.removeAttribute('aria-current')});
+    name.textContent=(rs.sent?'Replies sent':answered()+' of '+C.length+' answered')+' · '+plural(edited(),'edit')}
+  function show(i,smooth=true){cur=i;if(editing!==null){editing=null}fill();marks();place(smooth)}
+  function fill(again){const c=C[cur],r=rs.replies[c.n];card.textContent='';card.scrollTop=0;
     const top=el('div','rv-top'),who=el('b','',c.who);top.append(el('span','rv-n',c.n),who,el('span','pill '+(c.kind==='Major'?'st-decision_pending':''),c.kind),el('span','muted',c.n+' of '+C.length));
     const arrow=(x,label,to)=>{const b=el('button','secondary rv-go',x);b.setAttribute('aria-label',label);b.disabled=to<0||to>=C.length;b.onclick=()=>{show(to);card.querySelector('[aria-label="'+label+'"]')?.focus({preventScroll:true})};return b};top.append(arrow('‹','Previous comment',cur-1),arrow('›','Next comment',cur+1));
     const q=el('blockquote','',c.quote);card.append(top,q,el('p','rv-text',c.text));
-    if(r&&!edit){const a=el('div','rv-reply');a.append(el('b','',r.by+' replied'),el('p','',r.text));if(!rs.sent){const e=el('button','secondary small','Edit reply');e.onclick=()=>{fill(true);card.querySelector('textarea').focus()};a.append(e)}card.append(a)}
+    const pen=()=>{const b=el('button','secondary',rs.edits[c.block]?'Edit text again':'Edit this text');b.type='button';b.onclick=()=>edit(c.block,c);return b};
+    if(r&&!again){const a=el('div','rv-reply');a.append(el('b','',r.by+' replied'),el('p','',r.text));if(!rs.sent){const e=el('button','secondary small','Edit reply');e.onclick=()=>{fill(true);card.querySelector('textarea').focus()};const row=el('div','rv-row');row.append(e,pen());a.append(row)}card.append(a)}
     else if(!rs.sent){const f=el('form','rv-form'),l=el('label','','Your reply'),t=el('textarea'),s=el('button','','Save reply');l.htmlFor=t.id='rv-in';t.rows=3;t.maxLength=2000;t.placeholder='Answer the reviewer, or say what you changed';t.value=rs.drafts[c.n]??(r?r.text:'');
       t.oninput=()=>{rs.drafts[c.n]=t.value;keep()};
       f.onsubmit=e=>{e.preventDefault();e.stopPropagation();const v=t.value.trim();if(!v){t.focus();return toast('Write a reply first.')}rs.replies[c.n]={by:me(),text:v};delete rs.drafts[c.n];keep();fill();marks();place(false);toast(answered()===C.length?'All comments answered. You can send your replies.':'Reply saved.')};
-      f.append(l,t,s);card.append(f)}
-    if(r&&!edit&&cur<C.length-1){const n=el('button','rv-next','Next comment');n.onclick=()=>show(cur+1);card.append(n)}
-    if(answered()===C.length){const s=el('button','rv-send',rs.sent?'Start the review again':'Send all replies to the editor');if(rs.sent)s.classList.add('secondary');
-      s.onclick=()=>{if(rs.sent)rs={replies:{},drafts:{},sent:false};else rs.sent=true;keep();toast(rs.sent?'Sent, in this demo only.':'Replies cleared.');show(rs.sent?cur:0)};card.append(s)}}
+      const row=el('div','rv-row');row.append(pen(),s);f.append(l,t,row);card.append(f)}
+    if(r&&!again&&cur<C.length-1){const n=el('button','rv-next','Next comment');n.onclick=()=>show(cur+1);card.append(n)}
+    if(answered()===C.length){const s=el('button','rv-send',rs.sent?'Start the review again':'Send replies and edits to the editor');if(rs.sent)s.classList.add('secondary');
+      s.onclick=()=>{if(rs.sent)rs={replies:{},drafts:{},edits:{},editDrafts:{},sent:false};else rs.sent=true;keep();drawPaper();toast(rs.sent?'Sent, in this demo only.':'Replies cleared.');show(rs.sent?cur:0)};card.append(s)}}
   zoom.onclick=()=>{close=!close;size()};
   let lw=0;const ro=new ResizeObserver(()=>{if(!box.isConnected)return ro.disconnect();if(box.clientWidth!==lw){lw=box.clientWidth;size()}});
-  fill();marks();ro.observe(box)}
+  drawPaper();fill();marks();ro.observe(box)}
 go('/','visitor',true);
 })();
 </script></body></html>

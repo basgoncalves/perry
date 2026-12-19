@@ -265,3 +265,6 @@ details.card summary{cursor:pointer;list-style:none}
 
 /* 11 tabs on a phone: keep the labels from touching */
 @media (max-width:899px){.tabs button{padding-left:0;padding-right:0}.tabs button span{font-size:8.5px;letter-spacing:0}}
+
+/* the manuscript review (Science) gets the whole phone screen above the menu */
+@media (max-width:899px){.roomy-science:has(#tab-opensci.active) header.top{display:none}.roomy-science:has(#tab-opensci.active) main{padding-top:6px;padding-bottom:0}.roomy-science #tab-opensci iframe{height:calc(100dvh - 78px - env(safe-area-inset-bottom) - env(safe-area-inset-top))!important}}

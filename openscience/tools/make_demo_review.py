@@ -10,9 +10,11 @@ to the text by its `quote`, which must appear word for word in the paper.
 import io
 import json
 import os
+import re
 
 import pymupdf
 from PIL import Image
+from reportlab.graphics import renderSVG
 from reportlab.graphics.shapes import Drawing, Line, Rect, String
 from reportlab.lib.colors import HexColor
 from reportlab.lib.enums import TA_JUSTIFY
@@ -33,6 +35,26 @@ by = ParagraphStyle("by", fontName="Helvetica", fontSize=9.5, leading=13, textCo
 cell = ParagraphStyle("cell", fontName="Times-Roman", fontSize=10, leading=12.5)
 
 
+BLOCKS = []     # the same paper as plain text, for the demo's "Edits" and "Final" views
+TABLE = [["Outcome", "Before", "After", "p"],
+         ["Ankle range of motion (°)", "27.1 (3.2)", "29.0 (3.4)", "0.002"],
+         ["Walking speed (m/s)", "1.32 (0.14)", "1.33 (0.15)", "0.38"],
+         ["Step length (m)", "0.69 (0.05)", "0.70 (0.05)", "0.15"]]
+
+
+def P(text, style):
+    """A paragraph of the PDF; also noted in BLOCKS."""
+    if style is not cell:
+        lead = re.match(r"<b>([^<]+)</b> ", text)
+        plain = re.sub(r"<[^>]+>", "", re.sub(r"<br/>", "\n", re.sub(r"<super>(\d)</super> ?", r" [\1] ", text))).strip()
+        if plain.startswith("Figure 1."):
+            BLOCKS.append({"kind": "figure"})
+        BLOCKS.append({"kind": style.name, "text": re.sub(r" +", " ", plain), "lead": lead.group(1) if lead and style is not by else ""})
+        if plain.startswith("Table 1."):
+            BLOCKS.append({"kind": "table", "rows": TABLE})
+    return Paragraph(text, style)
+
+
 def figure():
     d = Drawing(236, 142)
     base, scale = 24, 3.2
@@ -51,12 +73,7 @@ def figure():
 
 
 def story():
-    P = Paragraph
-    rows = [["Outcome", "Before", "After", "p"],
-            ["Ankle range of motion (°)", "27.1 (3.2)", "29.0 (3.4)", "0.002"],
-            ["Walking speed (m/s)", "1.32 (0.14)", "1.33 (0.15)", "0.38"],
-            ["Step length (m)", "0.69 (0.05)", "0.70 (0.05)", "0.15"]]
-    table = Table([[P(c, cell) for c in r] for r in rows], colWidths=[84, 56, 56, 40])
+    table = Table([[P(c, cell) for c in r] for r in TABLE], colWidths=[84, 56, 56, 40])
     table.setStyle(TableStyle([("LINEABOVE", (0, 0), (-1, 0), 1, NAVY), ("LINEBELOW", (0, 0), (-1, 0), .6, NAVY),
                                ("LINEBELOW", (0, -1), (-1, -1), 1, NAVY), ("LEFTPADDING", (0, 0), (-1, -1), 2),
                                ("RIGHTPADDING", (0, 0), (-1, -1), 2), ("TOPPADDING", (0, 0), (-1, -1), 3)]))
@@ -179,9 +196,13 @@ def main():
             b[0], b[1], b[2], b[3] = min(b[0], x0), min(b[1], y0), max(b[2], x1), max(b[3], y1)
         boxes = [[round(b[0] / W, 4), round(b[1] / H, 4), round((b[2] - b[0]) / W, 4), round((b[3] - b[1]) / H, 4)]
                  for b in lines.values()]
-        items.append({"n": n, "who": who, "kind": kind, "quote": quote, "text": text, "page": pno + 1, "boxes": boxes})
+        block = [i for i, b in enumerate(BLOCKS) if quote in b.get("text", "")]
+        assert len(block) == 1, f"comment {n}: in {len(block)} blocks"
+        items.append({"n": n, "block": block[0], "who": who, "kind": kind, "quote": quote, "text": text, "page": pno + 1, "boxes": boxes})
+    with open(os.path.join(OUT, "figure1.svg"), "w", encoding="utf-8") as fh:
+        fh.write(renderSVG.drawToString(figure()))
     with open(os.path.join(OUT, "review.json"), "w", encoding="utf-8") as fh:
-        json.dump({"title": TITLE, "pages": 2, "ratio": round(H / W, 5), "column": round(w / W, 4), "comments": items},
+        json.dump({"title": TITLE, "pages": 2, "ratio": round(H / W, 5), "column": round(w / W, 4), "comments": items, "blocks": BLOCKS},
                   fh, ensure_ascii=False, indent=1)
     print("2 pages,", len(items), "comments:", ", ".join(f"{c['n']} on p{c['page']} ({len(c['boxes'])} lines)" for c in items))
 
