@@ -1,5 +1,6 @@
 /* Ronaldo sheet (Games tab, ronaldo.html): every senior career goal, filterable, with video links.
-   Data: ronaldo/goals.json, rows of [n, date, team, opponent, competition, venue, score after goal, result, minute, type]. */
+   Data: ronaldo/goals.json, rows of [n, date, team, opponent, competition, venue, score after goal, result, minute, type,
+   YouTube id, start second, how sure: 1 time listed by the uploader, 2 later goal of the same match (spread evenly), 3 estimate]. */
 (()=>{
   const tab=document.getElementById('tab-ronaldo');if(!tab)return;
   const $=id=>document.getElementById(id),PAGE=60,LAST_PAGE=985; // 1000cristiano.com has pages for goals 1–985
@@ -9,10 +10,11 @@
   const month=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
   const page=g=>g[0]<=LAST_PAGE?`https://1000cristiano.com/en/goal/${g[0]}/`:'';
   const search=g=>'https://www.youtube.com/results?search_query='+encodeURIComponent(`Cristiano Ronaldo goal ${g[2]} vs ${g[3]} ${g[6].replace('–','-')} ${month(g[1])} ${g[4]}`);
+  const direct=g=>g[10]?`https://www.youtube.com/watch?v=${g[10]}&t=${g[11]}s`:'';
   let G=null,hits=[],shown=PAGE,busy=false;
   const row=g=>`<div class="cr-row"><b class="cr-n">${g[0]}</b><div class="cr-i"><b>${esc(g[2])} v ${esc(g[3])}</b>
     <small>${day(g[1])} · ${esc(g[4])} · ${g[5]}</small><small>Made it ${g[6]} · final ${esc(g[7])}${g[8]?` · ${g[8]}'`:''}${g[9]?` · ${g[9]}`:''}</small></div>
-    <div class="cr-l">${page(g)?`<a href="${page(g)}" target="_blank" rel="noopener" aria-label="Goal ${g[0]} video page">▶ Goal</a>`:''}<a class="alt" href="${esc(search(g))}" target="_blank" rel="noopener" aria-label="Search YouTube for goal ${g[0]}">YouTube</a></div></div>`;
+    <div class="cr-l"><a class="${direct(g)?'':'alt'}" href="${esc(direct(g)||search(g))}" target="_blank" rel="noopener" aria-label="${direct(g)?'Watch':'Search YouTube for'} goal ${g[0]}">${direct(g)?(g[12]===3?'≈ Watch':'▶ Watch'):'Search'}</a>${page(g)?`<a class="alt" href="${page(g)}" target="_blank" rel="noopener" aria-label="Goal ${g[0]} page">Goal page</a>`:''}</div></div>`;
   function draw(){
     $('cr-list').innerHTML=hits.slice(0,shown).map(row).join('')||'<p class="hint">No goals match those filters.</p>';
     $('cr-count').textContent=`${hits.length} goal${hits.length===1?'':'s'}`;
@@ -21,7 +23,7 @@
   function filter(){
     if(!G)return;
     const q=plain($('cr-q').value.trim()),t=$('cr-team').value,y=$('cr-year').value,c=$('cr-comp').value,num=/^#?\d{1,4}$/.test(q)?+q.replace('#',''):0;
-    hits=G.filter(g=>(!t||g[2]===t)&&(!y||g[1].startsWith(y))&&(!c||g[4]===c)&&(!q||(num?g[0]===num||g[1].startsWith(q):plain(g.join(' ')).includes(q))));
+    hits=G.filter(g=>(!t||g[2]===t)&&(!y||g[1].startsWith(y))&&(!c||g[4]===c)&&(!q||(num?(q.length===4?g[1].startsWith(q):g[0]===num):plain(g.slice(0,10).join(' ')).includes(q))));
     if($('cr-sort').value==='new')hits.reverse();
     shown=PAGE;draw();
   }
