@@ -18,7 +18,7 @@
   <div class="core" id="core" title="Talk to Perry"><img src="perry-head.png" alt="Perry"></div>
   <div>
     <h1>PERRY</h1>
-    <button id="ver" class="ver" title="Click to check for updates">v107 · 21 Dec 2026</button>
+    <button id="ver" class="ver" title="Click to check for updates">v108 · 21 Dec 2026</button>
     <p class="sub" id="status">Online. All systems nominal.</p>
   </div>
   <a class="dl" id="dl" href="https://github.com/basgoncalves/perry/releases/latest/download/PerrySetup.exe" title="Get Perry for Windows"><span class="ico">⬇</span><span><span id="dl-l">Download for Windows</span><small id="dl-s">desktop assistant</small></span></a>
@@ -169,10 +169,23 @@
     <div class="card">
       <h2>Outcomes after <span id="p-yl"></span> years</h2>
       <div id="p-out" class="list"></div>
-      <h3 style="margin-top:14px">Market scenarios (%/yr, editable)</h3>
+      <h3 style="margin-top:14px">Market scenarios (%/yr)</h3>
+      <label class="check"><input type="checkbox" id="p-auto"> Match worst and best to my years (S&amp;P 500 history, 1975–2025)</label>
       <div class="grid" id="p-scen"></div>
+      <p class="hint" id="p-hist"></p>
       <p class="hint">Deposit: interest taxed each year and reinvested at the same rate (a rate is only fixed for its term). Market: sold at the end, tax on the gain only, no tax on a loss; fund fees, trading costs and the euro/dollar rate are not modelled. Inflation: <span id="p-infl"></span></p>
       <button id="p-reset" class="btn small ghost">Reset to defaults</button>
+    </div>
+    <div class="card">
+      <h2>Optimal split for my loss limit</h2>
+      <p class="hint" style="margin:0 0 10px">The highest expected return is always all-market; what limits it is how much you accept losing. Set that limit and this finds the largest market share that still respects it in the worst scenario for your years.</p>
+      <label>Most I accept to lose if the worst case happens (% of the amount)<input id="p-lim" type="number" min="0" max="100" step="1"></label>
+      <div class="kpis" id="p-opt-k" style="grid-template-columns:1fr 1fr"></div>
+      <div id="p-opt" class="list"></div>
+      <button id="p-use" class="btn small">Use this split above</button>
+      <h3 style="margin-top:14px">Other loss limits, same years</h3>
+      <div id="p-opt-t" class="list"></div>
+      <p class="hint">"Worst case" is the Bad scenario above, after tax. With "match to my years" on, that is the worst stretch of that length since 1975 (US dollars, dividends reinvested); the future can be worse, and 1929-style crashes are outside that window. A calculation from your own inputs, not a recommendation.</p>
     </div>
     <div class="card">
       <h2>Facts checked · 21 Dec 2026</h2>
@@ -182,7 +195,7 @@
       <div class="opt"><b>Tax in Portugal</b><p>28% on deposit interest (withheld) and on gains when a fund or share is sold. Dividends from US shares: 15% withheld in the US, the rest settled in the IRS return.</p></div>
       <div class="opt"><b>Safety net</b><p>Deposits are covered up to €100,000 per bank by the Fundo de Garantia de Depósitos. Market funds have no guarantee.</p></div>
       <div class="opt"><b>Not confirmed</b><p>The "2.8% for 3 years" and "Depósito Crescente 2.42%" figures from the Gemini chat: check them in the ActivoBank app before relying on them.</p></div>
-      <p class="hint">Sources: activobank.pt, IGCP via Deco Proteste, A Wealth of Common Sense, Clark.com. Rates change often. General information, not financial advice — a licensed advisor can look at your whole situation.</p>
+      <p class="hint">Sources: activobank.pt, IGCP via Deco Proteste, A Wealth of Common Sense, Clark.com (NYU Stern data). Rates change often. General information, not financial advice — a licensed advisor can look at your whole situation.</p>
     </div>
     <div class="card">
       <h2>Questions only you can answer</h2>

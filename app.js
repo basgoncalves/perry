@@ -227,7 +227,16 @@ $('#i-reset').onclick=()=>{S.rates={};S.inv={};save();renderInvest()};
 ['#i-start','#i-month','#i-years','#i-infl','#i-tax','#i-region'].forEach(s=>$(s).oninput=$(s).onchange=renderInvest);
 
 /* ---------- investment plan (what-if planner; shows outcomes, recommends nothing) ---------- */
-const PLAN_DEF={amt:30000,years:3,dep:2.5,tax:28,share:33,sc:[-14.5,0,10,15],q:{}};
+const PLAN_DEF={amt:30000,years:3,dep:2.5,tax:28,share:33,sc:[-14.5,0,10,15],q:{},auto:true,lim:0};
+// S&P 500 total return, every rolling holding period 1975–2025 (Clark.com, NYU Stern data): [years, worst %/yr, best %/yr, % of periods that lost money]
+const PLAN_HIST=[[1,-36.55,37.2,18],[3,-14.47,30.85,12],[5,-2.32,28.3,11],[10,-1.36,19.05,5],[15,4.19,18.8,0],[20,5.57,17.7,0],[30,9.55,13.62,0]];
+function planHist(y){const H=PLAN_HIST;if(y<=H[0][0])return H[0];if(y>=H.at(-1)[0])return H.at(-1);const i=H.findIndex(r=>r[0]>=y),a=H[i-1],b=H[i],f=(y-a[0])/(b[0]-a[0]);
+  return [y,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f]}
+function planOpt(amt,y,dep,tax,sc,lim){const D=planEnd(1,y,dep,tax,0,0).total,B=planEnd(1,y,dep,tax,100,sc[0]).total,A=planEnd(1,y,dep,tax,100,sc[2]).total,fl=1-lim/100;
+  if(A<=D)return {s:0,why:'In your Average scenario the deposit ends ahead of the market, so more market adds risk without adding expected return.'};
+  if(B>=fl)return {s:100,why:'Even the worst scenario for these years stays inside your limit, so nothing caps the market share.'};
+  if(D<=fl)return {s:100,why:'Your limit is wider than the worst scenario allows for.'};
+  return {s:Math.max(0,Math.min(100,Math.floor(100*(D-fl)/(D-B)+1e-9))),why:''}}
 const PLAN_SC=['Bad (like 2000–02)','Flat','Average','Strong (like 2024–26)'];
 const PLAN_Q=['Could I watch the market part fall by a third and not sell?','Do I need all of it back on a fixed date, or could I wait longer?','Is my emergency money kept separate from this?','Does my money count as "new money" for the promotional deposit?','Have I confirmed today\'s rates in the bank app?'];
 function planS(){S.plan=Object.assign({},PLAN_DEF,S.plan||{});S.plan.sc=(S.plan.sc||PLAN_DEF.sc).slice(0,4);S.plan.q=S.plan.q||{};return S.plan}
@@ -235,32 +244,43 @@ function planEnd(amt,years,dep,tax,share,m){const t=tax/100,mk=amt*share/100,dp=
   const d=dp*Math.pow(1+dep/100*(dep>0?1-t:1),years),g=mk*Math.pow(1+m/100,years),gn=g>mk?g-(g-mk)*t:g;return {d,m:gn,total:d+gn}}
 function renderPlan(){if(!$('#p-amt'))return;const P=planS(),foc=document.activeElement;
   [['#p-amt','amt'],['#p-years','years'],['#p-dep','dep'],['#p-tax','tax'],['#p-share','share']].forEach(([s,k])=>{if($(s)!==foc)$(s).value=P[k]});
-  const y=Math.max(1,Math.min(30,+P.years||1)),amt=Math.max(0,+P.amt||0);
+  const y=Math.max(1,Math.min(30,+P.years||1)),amt=Math.max(0,+P.amt||0),H=planHist(y);
+  if(P.auto){P.sc[0]=+H[1].toFixed(2);P.sc[3]=+H[2].toFixed(2)}
+  const SC=P.auto?[`Worst ${y}-yr stretch`,'Flat','Average',`Best ${y}-yr stretch`]:PLAN_SC;
+  $('#p-auto').checked=!!P.auto;if($('#p-lim')!==foc)$('#p-lim').value=P.lim;
+  $('#p-hist').textContent=`History for ${y} year${y>1?'s':''} (S&P 500, 1975–2025${PLAN_HIST.some(r=>r[0]===y)?'':', interpolated'}): worst ${H[1].toFixed(1)}%/yr, best +${H[2].toFixed(1)}%/yr, about ${Math.round(H[3])}% of periods ended with a loss.`;
   $('#p-yl').textContent=y;$('#p-share-l').textContent=`${P.share}% · ${eur(amt*P.share/100)} market, ${eur(amt*(100-P.share)/100)} deposit`;
-  if(!$('#p-scen').children.length)$('#p-scen').innerHTML=PLAN_SC.map((n,i)=>`<label>${n}<input data-sc="${i}" type="number" step="0.5"></label>`).join('');
-  $('#p-scen').querySelectorAll('input').forEach(e=>{if(e!==foc)e.value=P.sc[+e.dataset.sc]});
+  if(!$('#p-scen').children.length)$('#p-scen').innerHTML=PLAN_SC.map((n,i)=>`<label><span></span><input data-sc="${i}" type="number" step="0.5"></label>`).join('');
+  $('#p-scen').querySelectorAll('input').forEach(e=>{const i=+e.dataset.sc;if(e!==foc)e.value=P.sc[i];e.disabled=!!P.auto&&(i===0||i===3);e.previousElementSibling.textContent=SC[i]});
   const run=sh=>P.sc.map(m=>planEnd(amt,y,+P.dep||0,+P.tax||0,sh,+m||0));
   const mine=run(P.share),dep0=run(0),mk100=run(100);
-  $('#p-kpis').innerHTML=[['Bad',0],['Average',2],['Strong',3]].map(([n,i])=>{const g=mine[i].total-amt;return `<div><b class="${g>=0?'pos':'neg'}">${g>=0?'+':''}${eur(g)}</b><span>${n}</span></div>`}).join('');
-  chart('#c-plan',{type:'bar',data:{labels:PLAN_SC.map((n,i)=>n.replace(/ \(.*/,'')+' '+(P.sc[i]>0?'+':'')+P.sc[i]+'%'),datasets:[
+  $('#p-kpis').innerHTML=[[P.auto?'Worst':'Bad',0],['Average',2],[P.auto?'Best':'Strong',3]].map(([n,i])=>{const g=mine[i].total-amt;return `<div><b class="${g>=0?'pos':'neg'}">${g>=0?'+':''}${eur(g)}</b><span>${n}</span></div>`}).join('');
+  chart('#c-plan',{type:'bar',data:{labels:SC.map((n,i)=>n.replace(/ \(.*/,'')+' '+(P.sc[i]>0?'+':'')+P.sc[i]+'%'),datasets:[
     {label:'All deposit',data:dep0.map(r=>r.total),backgroundColor:'#7d97ab'},
     {label:`Your split (${P.share}% market)`,data:mine.map(r=>r.total),backgroundColor:'#3fd8ff'},
     {label:'All market',data:mk100.map(r=>r.total),backgroundColor:'#ffc24a'},
     {type:'line',label:'Put in',data:P.sc.map(()=>amt),borderColor:'#d8ecf7',borderDash:[4,4],pointRadius:0}]},
     options:{plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}},scales:{y:{beginAtZero:false,ticks:{callback:v=>'€'+(v/1000).toFixed(0)+'k'}},x:{ticks:{font:{size:10}}}}}});
   const cell=r=>{const g=r.total-amt;return `<span class="${g>=0?'pos':'neg'}">${eur(r.total)}<small>${g>=0?'+':''}${eur(g)} · ${(100*(Math.pow(r.total/(amt||1),1/y)-1)).toFixed(1)}%/yr</small></span>`};
-  $('#p-out').innerHTML=PLAN_SC.map((n,i)=>`<div class="item"><span><b>${n}</b><small>market ${P.sc[i]>0?'+':''}${P.sc[i]}%/yr · deposit part ${eur(mine[i].d)} · market part ${eur(mine[i].m)}</small></span>${cell(mine[i])}</div>`).join('')+
+  $('#p-out').innerHTML=SC.map((n,i)=>`<div class="item"><span><b>${n}</b><small>market ${P.sc[i]>0?'+':''}${P.sc[i]}%/yr · deposit part ${eur(mine[i].d)} · market part ${eur(mine[i].m)}</small></span>${cell(mine[i])}</div>`).join('')+
     `<div class="item"><span>All in the deposit<small>same in every scenario</small></span>${cell(dep0[0])}</div>`+
     `<div class="item"><span>All in the market<small>bad → strong</small></span><span>${eur(mk100[0].total)} → ${eur(mk100[3].total)}</span></div>`;
   const inf=+($('#i-infl')?.value||2),need=amt*Math.pow(1+inf/100,y);
   $('#p-infl').textContent=`at ${inf}% a year (set in the Invest tab), ${eur(amt)} today needs to be ${eur(need)} in ${y} years just to buy the same.`;
+  const dep=+P.dep||0,tax=+P.tax||0,sc=P.sc.map(v=>+v||0),lim=Math.max(0,Math.min(100,+P.lim||0)),O=planOpt(amt,y,dep,tax,sc,lim),r=sc.map(m=>planEnd(amt,y,dep,tax,O.s,m));
+  window._planOpt=O.s;
+  $('#p-opt-k').innerHTML=`<div><b>${O.s}%</b><span>market · ${eur(amt*O.s/100)}</span></div><div><b>${100-O.s}%</b><span>deposit · ${eur(amt*(100-O.s)/100)}</span></div>`;
+  $('#p-opt').innerHTML=(O.why?`<p class="hint" style="margin:0 0 6px">${O.why}</p>`:'')+SC.map((n,i)=>`<div class="item"><span>${n}<small>market ${sc[i]>0?'+':''}${sc[i]}%/yr</small></span>${cell(r[i])}</div>`).join('');
+  $('#p-opt-t').innerHTML=[0,5,10,20,30].map(L=>{const o=planOpt(amt,y,dep,tax,sc,L),w=planEnd(amt,y,dep,tax,o.s,sc[0]).total,av=planEnd(amt,y,dep,tax,o.s,sc[2]).total;
+    return `<div class="item"><span>Lose at most ${L}%<small>${o.s}% market · worst ${eur(w)}</small></span><span class="${av>=amt?'pos':'neg'}">${eur(av)}<small>in Average</small></span></div>`}).join('');
   $('#p-q').innerHTML=PLAN_Q.map((q,i)=>`<label class="check item" style="justify-content:flex-start"><input type="checkbox" data-q="${i}" ${P.q[i]?'checked':''}> ${q}</label>`).join('');
 }
 (()=>{if(!$('#tab-plan'))return;const t=$('#tab-plan');
   t.addEventListener('input',e=>{const P=planS(),id=e.target.id,d=e.target.dataset;
     const k={'p-amt':'amt','p-years':'years','p-dep':'dep','p-tax':'tax','p-share':'share'}[id];
-    if(k)P[k]=+e.target.value;else if(d.sc!=null)P.sc[+d.sc]=+e.target.value;else if(d.q!=null)P.q[d.q]=e.target.checked;else return;
+    if(k)P[k]=+e.target.value;else if(id==='p-lim')P.lim=+e.target.value;else if(id==='p-auto')P.auto=e.target.checked;else if(d.sc!=null)P.sc[+d.sc]=+e.target.value;else if(d.q!=null)P.q[d.q]=e.target.checked;else return;
     save();renderPlan()});
+  $('#p-use').onclick=()=>{planS().share=window._planOpt||0;save();renderPlan();t.scrollIntoView({behavior:'smooth'})};
   $('#p-reset').onclick=()=>{S.plan=null;save();renderPlan()};
   $('#i-infl')?.addEventListener('change',renderPlan)})();
 
