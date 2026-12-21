@@ -28,10 +28,19 @@
       <h2 id="cr-count" role="status">Loading goals…</h2>
       <div id="cr-list"></div>
       <button class="btn small" id="cr-more" style="width:100%;margin-top:10px" hidden>Show more</button>
-      <p class="hint">▶ Video opens a YouTube video for that goal. Where it says ≈, the start time is an estimate and can land on a neighbouring goal. Match highlights play from the start. Goal page opens 1000cristiano.com, a fan site. Goal data: <a href="https://ronaldogoalstotal.com" target="_blank" rel="noopener" style="color:var(--cyan)">ronaldogoalstotal.com</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" style="color:var(--cyan)">CC BY-SA 4.0</a>, up to 16 Dec 2026.</p>
+      <div class="row"><button class="btn small ghost" id="cr-copy" style="color:var(--text)">Copy my starts</button><span class="hint" id="cr-copy-msg" role="status" style="margin:0;overflow-wrap:anywhere"></span></div>
+      <p class="hint">▶ Video opens a YouTube video for that goal. Where it says ≈, the start time is an estimate and can land on a neighbouring goal. Match highlights play from the start. Tap <b>Set start</b> to mark the exact moment; each mark also corrects the ≈ goals around it. Marks are saved on this device. Goal data: <a href="https://ronaldogoalstotal.com" target="_blank" rel="noopener" style="color:var(--cyan)">ronaldogoalstotal.com</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" style="color:var(--cyan)">CC BY-SA 4.0</a>, up to 16 Dec 2026.</p>
     </div>
   </section>
 </main>
-<script src="ronaldo.js?v=1.2.0"></script>
+<div id="cr-set" class="cr-set-bg" role="dialog" aria-modal="true" aria-labelledby="cr-set-title" hidden><div class="card">
+  <h2 id="cr-set-title"></h2>
+  <div id="cr-player" class="cr-player"></div>
+  <div class="row"><button class="btn small ghost" id="cr-set-back">−10 s</button><button class="btn" id="cr-set-here" style="flex:1">⚽ Goal is here</button><button class="btn small ghost" id="cr-set-fwd">+10 s</button></div>
+  <p class="hint" id="cr-set-msg" role="status"></p>
+  <div class="row"><input id="cr-set-time" placeholder="Or type the time, e.g. 5:09" aria-label="Time of the goal"><button class="btn small" id="cr-set-save">Save</button></div>
+  <div class="row"><a class="btn small ghost" id="cr-set-yt" target="_blank" rel="noopener">Open in YouTube</a><button class="btn small ghost" id="cr-set-undo" hidden>Remove mark</button><button class="btn small ghost" id="cr-set-close">Close</button></div>
+</div></div>
+<script src="ronaldo.js?v=1.3.0"></script>
 </body>
 </html>
