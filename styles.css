@@ -276,3 +276,4 @@ details.card summary{cursor:pointer;list-style:none}
 .cr-l{flex:none;display:flex;flex-direction:column;gap:6px;width:78px}
 .cr-l a{display:block;text-align:center;padding:7px 4px;border-radius:8px;background:var(--cyan2);color:#fff;font-size:12px;font-weight:600;text-decoration:none}
 .cr-l a.alt{background:none;border:1px solid var(--line);color:var(--text)}
+.cr-i .cr-est{color:var(--amber);font-size:11px}
