@@ -61,7 +61,7 @@ const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
     el.innerHTML=`<b>${b.childNodes[0].textContent.trim()}</b>${b.querySelector('span').textContent}`;o.appendChild(el)});
   o.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t)show(t.dataset.go)})})();
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{window._finClick=!!b.dataset.group;show(b.dataset.tab)});
-const FINT=['spend','port','goals','invest'];let lastFin='spend';
+const FINT=['spend','port','goals','invest','plan'];let lastFin='spend';
 document.querySelectorAll('#finnav button').forEach(b=>b.onclick=()=>show(b.dataset.f));
 function show(t){
   if(t==='spend'&&FINT.includes(lastFin)&&window._finClick){t=lastFin}window._finClick=false;
@@ -226,6 +226,44 @@ $('#options').addEventListener('change',e=>{const d=e.target.dataset;
 $('#i-reset').onclick=()=>{S.rates={};S.inv={};save();renderInvest()};
 ['#i-start','#i-month','#i-years','#i-infl','#i-tax','#i-region'].forEach(s=>$(s).oninput=$(s).onchange=renderInvest);
 
+/* ---------- investment plan (what-if planner; shows outcomes, recommends nothing) ---------- */
+const PLAN_DEF={amt:30000,years:3,dep:2.5,tax:28,share:33,sc:[-14.5,0,10,15],q:{}};
+const PLAN_SC=['Bad (like 2000–02)','Flat','Average','Strong (like 2024–26)'];
+const PLAN_Q=['Could I watch the market part fall by a third and not sell?','Do I need all of it back on a fixed date, or could I wait longer?','Is my emergency money kept separate from this?','Does my money count as "new money" for the promotional deposit?','Have I confirmed today\'s rates in the bank app?'];
+function planS(){S.plan=Object.assign({},PLAN_DEF,S.plan||{});S.plan.sc=(S.plan.sc||PLAN_DEF.sc).slice(0,4);S.plan.q=S.plan.q||{};return S.plan}
+function planEnd(amt,years,dep,tax,share,m){const t=tax/100,mk=amt*share/100,dp=amt-mk;
+  const d=dp*Math.pow(1+dep/100*(dep>0?1-t:1),years),g=mk*Math.pow(1+m/100,years),gn=g>mk?g-(g-mk)*t:g;return {d,m:gn,total:d+gn}}
+function renderPlan(){if(!$('#p-amt'))return;const P=planS(),foc=document.activeElement;
+  [['#p-amt','amt'],['#p-years','years'],['#p-dep','dep'],['#p-tax','tax'],['#p-share','share']].forEach(([s,k])=>{if($(s)!==foc)$(s).value=P[k]});
+  const y=Math.max(1,Math.min(30,+P.years||1)),amt=Math.max(0,+P.amt||0);
+  $('#p-yl').textContent=y;$('#p-share-l').textContent=`${P.share}% · ${eur(amt*P.share/100)} market, ${eur(amt*(100-P.share)/100)} deposit`;
+  if(!$('#p-scen').children.length)$('#p-scen').innerHTML=PLAN_SC.map((n,i)=>`<label>${n}<input data-sc="${i}" type="number" step="0.5"></label>`).join('');
+  $('#p-scen').querySelectorAll('input').forEach(e=>{if(e!==foc)e.value=P.sc[+e.dataset.sc]});
+  const run=sh=>P.sc.map(m=>planEnd(amt,y,+P.dep||0,+P.tax||0,sh,+m||0));
+  const mine=run(P.share),dep0=run(0),mk100=run(100);
+  $('#p-kpis').innerHTML=[['Bad',0],['Average',2],['Strong',3]].map(([n,i])=>{const g=mine[i].total-amt;return `<div><b class="${g>=0?'pos':'neg'}">${g>=0?'+':''}${eur(g)}</b><span>${n}</span></div>`}).join('');
+  chart('#c-plan',{type:'bar',data:{labels:PLAN_SC.map((n,i)=>n.replace(/ \(.*/,'')+' '+(P.sc[i]>0?'+':'')+P.sc[i]+'%'),datasets:[
+    {label:'All deposit',data:dep0.map(r=>r.total),backgroundColor:'#7d97ab'},
+    {label:`Your split (${P.share}% market)`,data:mine.map(r=>r.total),backgroundColor:'#3fd8ff'},
+    {label:'All market',data:mk100.map(r=>r.total),backgroundColor:'#ffc24a'},
+    {type:'line',label:'Put in',data:P.sc.map(()=>amt),borderColor:'#d8ecf7',borderDash:[4,4],pointRadius:0}]},
+    options:{plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}},scales:{y:{beginAtZero:false,ticks:{callback:v=>'€'+(v/1000).toFixed(0)+'k'}},x:{ticks:{font:{size:10}}}}}});
+  const cell=r=>{const g=r.total-amt;return `<span class="${g>=0?'pos':'neg'}">${eur(r.total)}<small>${g>=0?'+':''}${eur(g)} · ${(100*(Math.pow(r.total/(amt||1),1/y)-1)).toFixed(1)}%/yr</small></span>`};
+  $('#p-out').innerHTML=PLAN_SC.map((n,i)=>`<div class="item"><span><b>${n}</b><small>market ${P.sc[i]>0?'+':''}${P.sc[i]}%/yr · deposit part ${eur(mine[i].d)} · market part ${eur(mine[i].m)}</small></span>${cell(mine[i])}</div>`).join('')+
+    `<div class="item"><span>All in the deposit<small>same in every scenario</small></span>${cell(dep0[0])}</div>`+
+    `<div class="item"><span>All in the market<small>bad → strong</small></span><span>${eur(mk100[0].total)} → ${eur(mk100[3].total)}</span></div>`;
+  const inf=+($('#i-infl')?.value||2),need=amt*Math.pow(1+inf/100,y);
+  $('#p-infl').textContent=`at ${inf}% a year (set in the Invest tab), ${eur(amt)} today needs to be ${eur(need)} in ${y} years just to buy the same.`;
+  $('#p-q').innerHTML=PLAN_Q.map((q,i)=>`<label class="check item" style="justify-content:flex-start"><input type="checkbox" data-q="${i}" ${P.q[i]?'checked':''}> ${q}</label>`).join('');
+}
+(()=>{if(!$('#tab-plan'))return;const t=$('#tab-plan');
+  t.addEventListener('input',e=>{const P=planS(),id=e.target.id,d=e.target.dataset;
+    const k={'p-amt':'amt','p-years':'years','p-dep':'dep','p-tax':'tax','p-share':'share'}[id];
+    if(k)P[k]=+e.target.value;else if(d.sc!=null)P.sc[+d.sc]=+e.target.value;else if(d.q!=null)P.q[d.q]=e.target.checked;else return;
+    save();renderPlan()});
+  $('#p-reset').onclick=()=>{S.plan=null;save();renderPlan()};
+  $('#i-infl')?.addEventListener('change',renderPlan)})();
+
 /* ---------- settings ---------- */
 $('#s-key').value=S.settings.key;if(S.settings.voice===undefined)S.settings.voice=true;$('#s-voice').checked=S.settings.voice;
 $('#s-key').onchange=e=>{S.settings.key=e.target.value.trim();save();render()};
@@ -368,7 +406,7 @@ async function aiStorage(){try{const e=await navigator.storage.estimate();return
   h.split(';').map(x=>x.split(',')).filter(a=>a[0]&&+a[1]).forEach(([sym,qty,cost,price])=>{sym=sym.toUpperCase();
     S.holdings=S.holdings.filter(x=>x.sym!==sym);S.holdings.push({sym,qty:+qty,cost:+cost||0,price:+price||0})});
   save();history.replaceState(null,'',location.pathname);setTimeout(()=>say('Holdings imported, my lord.',true),600)})();
-function render(){renderSpend();renderPort();renderGoals();renderInvest()}
+function render(){renderSpend();renderPort();renderGoals();renderInvest();renderPlan()}
 render();
 const h=new Date().getHours();
 say(`Good ${h<12?'morning':h<18?'afternoon':'evening'}, my lord. Perry online.`+(S.tx.length?'':' No data yet — load demo data in Settings or import a bank CSV.'),true);

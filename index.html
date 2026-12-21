@@ -18,7 +18,7 @@
   <div class="core" id="core" title="Talk to Perry"><img src="perry-head.png" alt="Perry"></div>
   <div>
     <h1>PERRY</h1>
-    <button id="ver" class="ver" title="Click to check for updates">v106 · 19 Dec 2026</button>
+    <button id="ver" class="ver" title="Click to check for updates">v107 · 21 Dec 2026</button>
     <p class="sub" id="status">Online. All systems nominal.</p>
   </div>
   <a class="dl" id="dl" href="https://github.com/basgoncalves/perry/releases/latest/download/PerrySetup.exe" title="Get Perry for Windows"><span class="ico">⬇</span><span><span id="dl-l">Download for Windows</span><small id="dl-s">desktop assistant</small></span></a>
@@ -26,7 +26,7 @@
 </header>
 
 <main>
-  <div id="finnav" class="finnav" hidden><button data-f="spend">€ Spending</button><button data-f="port">▲ Portfolio</button><button data-f="goals">◆ Goals</button><button data-f="invest">% Invest</button></div>
+  <div id="finnav" class="finnav" hidden><button data-f="spend">€ Spending</button><button data-f="port">▲ Portfolio</button><button data-f="goals">◆ Goals</button><button data-f="invest">% Invest</button><button data-f="plan">☰ Investment plan</button></div>
   <!-- PERRY CHAT -->
   <!-- HOME -->
   <section id="tab-home" class="tab active">
@@ -147,6 +147,47 @@
       <div id="options"></div>
       <p class="hint">Rates checked 30 Oct 2026 from public comparison sites; banks change them often, so confirm before subscribing. Deposit rates are fixed only for their term and are assumed to renew at the same rate. Market figures are last-12-month returns, which don't predict next year. Gross rates; tax applied using your tax residence. General information, not financial advice.</p>
       <button id="i-reset" class="btn small ghost">Reset rates to defaults</button>
+    </div>
+  </section>
+
+  <!-- INVESTMENT PLAN -->
+  <section id="tab-plan" class="tab cols">
+    <div class="card">
+      <h2>Investment plan</h2>
+      <p class="hint" style="margin:0 0 10px">A what-if planner for a lump sum: how much goes in a fixed-rate deposit, how much in a stock-market fund, and what each split would be worth in a bad, flat, average and strong market. It shows outcomes; the split is your call.</p>
+      <div class="grid">
+        <label>Amount €<input id="p-amt" type="number" min="0" step="500"></label>
+        <label>Years<input id="p-years" type="number" min="1" max="30"></label>
+        <label>Deposit rate (gross %/yr)<input id="p-dep" type="number" step="0.05"></label>
+        <label>Tax on gains %<input id="p-tax" type="number" step="0.5"></label>
+      </div>
+      <label style="margin-top:10px">In the stock-market fund: <b id="p-share-l"></b><input id="p-share" type="range" min="0" max="100" step="1" style="width:100%"></label>
+      <div class="kpis" id="p-kpis"></div>
+      <canvas id="c-plan" height="240"></canvas>
+      <p class="hint">Bars: value after tax at the end, for all-deposit, your split and all-market. Dashed line: what you put in.</p>
+    </div>
+    <div class="card">
+      <h2>Outcomes after <span id="p-yl"></span> years</h2>
+      <div id="p-out" class="list"></div>
+      <h3 style="margin-top:14px">Market scenarios (%/yr, editable)</h3>
+      <div class="grid" id="p-scen"></div>
+      <p class="hint">Deposit: interest taxed each year and reinvested at the same rate (a rate is only fixed for its term). Market: sold at the end, tax on the gain only, no tax on a loss; fund fees, trading costs and the euro/dollar rate are not modelled. Inflation: <span id="p-infl"></span></p>
+      <button id="p-reset" class="btn small ghost">Reset to defaults</button>
+    </div>
+    <div class="card">
+      <h2>Facts checked · 21 Dec 2026</h2>
+      <div class="opt"><b>ActivoBank Dinheiro Novo AB — 3.00% TANB, 90 days</b><p>€5,000 to €125,000. Only for <b>new money</b> that arrived from another bank in the last 30 days, so a balance already sitting in the account may not qualify. Withdrawing early loses all the interest. It then renews at the lower standard rate. €30,000 for 90 days = €221.92 gross, €159.78 after 28% tax.</p></div>
+      <div class="opt"><b>Certificados de Aforro, Série F — 2.50% gross</b><p>1.80% after tax. State-backed, rate reset every quarter (capped at 2.5%), no withdrawal in the first 3 months.</p></div>
+      <div class="opt"><b>S&amp;P 500 over 3 years</b><p>A 15%/yr run like 2024–2026 is the past, not a forecast. Since 1926 about 15% of 3-year periods ended lower than they started; the worst recent one (2000–2002) lost about 14.5% a year, turning €10,000 into roughly €6,300. A euro investor also carries the dollar rate.</p></div>
+      <div class="opt"><b>Tax in Portugal</b><p>28% on deposit interest (withheld) and on gains when a fund or share is sold. Dividends from US shares: 15% withheld in the US, the rest settled in the IRS return.</p></div>
+      <div class="opt"><b>Safety net</b><p>Deposits are covered up to €100,000 per bank by the Fundo de Garantia de Depósitos. Market funds have no guarantee.</p></div>
+      <div class="opt"><b>Not confirmed</b><p>The "2.8% for 3 years" and "Depósito Crescente 2.42%" figures from the Gemini chat: check them in the ActivoBank app before relying on them.</p></div>
+      <p class="hint">Sources: activobank.pt, IGCP via Deco Proteste, A Wealth of Common Sense, Clark.com. Rates change often. General information, not financial advice — a licensed advisor can look at your whole situation.</p>
+    </div>
+    <div class="card">
+      <h2>Questions only you can answer</h2>
+      <div id="p-q" class="list"></div>
+      <p class="hint">Your ticks are saved on this device only.</p>
     </div>
   </section>
 
@@ -400,7 +441,7 @@
 <nav class="tabs">
   <button data-tab="home" class="on">◉<span>Home</span></button>
   <button data-tab="perry">◎<span>Chat</span></button>
-  <button data-tab="spend" data-group="spend port goals invest">€<span>Finance</span></button>
+  <button data-tab="spend" data-group="spend port goals invest plan">€<span>Finance</span></button>
   <button data-tab="market">▦<span>Market</span></button>
   <button data-tab="biz">✚<span>Biz</span></button>
   <button data-tab="office">⌂<span>Office</span></button>

@@ -10,6 +10,7 @@ Jarvis-style personal finance assistant that runs in your phone's browser.
 - **Market** — heatmap of the ~60 biggest US companies (size = value, colour = today's move) and the total market value over time. Data refreshed hourly by a GitHub Action (`market/build.py`).
 - **Goals** — savings targets with projected finish dates
 - **Invest** — growth calculator and comparison of investment options (education, not advice)
+- **Investment plan** — what-if planner for a lump sum: deposit vs market split across bad/flat/average/strong scenarios, after tax
 
 Privacy: all financial data is stored only in your browser (localStorage). Nothing is uploaded. Use Settings → Export backup to move data between devices.
 
