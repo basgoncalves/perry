@@ -1,4 +1,4 @@
-/* Ronaldo goals tab: every senior career goal, filterable, with video links.
+/* Ronaldo sheet (Games tab, ronaldo.html): every senior career goal, filterable, with video links.
    Data: ronaldo/goals.json, rows of [n, date, team, opponent, competition, venue, score after goal, result, minute, type]. */
 (()=>{
   const tab=document.getElementById('tab-ronaldo');if(!tab)return;
@@ -33,7 +33,7 @@
       opts('cr-team',[...new Set(G.map(g=>g[2]))]);opts('cr-year',[...new Set(G.map(g=>g[1].slice(0,4)))].reverse());opts('cr-comp',[...new Set(G.map(g=>g[4]))].sort());
       const last=G[G.length-1];$('cr-total').textContent=G.length;$('cr-left').textContent=Math.max(0,1000-G.length);$('cr-last').textContent=day(last[1]).replace(/ \d{4}$/,'');
       $('cr-bar').style.width=Math.min(100,G.length/10)+'%';filter();
-    }catch(e){$('cr-count').textContent='Could not load the goals. Check the connection and open this tab again.'}
+    }catch(e){$('cr-count').textContent='Could not load the goals. Check the connection and open it again.'}
     busy=false;
   }
   $('cr-q').addEventListener('input',filter);

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ronaldo sheet · Perry</title>
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="stylesheet" href="styles.css">
+<style>body{padding-bottom:16px}main{padding:12px}</style>
+</head>
+<body>
+<main>
+  <section id="tab-ronaldo" class="tab active">
+    <div class="card">
+      <h2>Ronaldo · every goal</h2>
+      <div class="kpis"><div><b id="cr-total">–</b><span>Goals</span></div><div><b id="cr-left">–</b><span>To 1,000</span></div><div><b id="cr-last">–</b><span>Latest</span></div></div>
+      <div class="bar"><i id="cr-bar" style="width:0"></i></div>
+      <input id="cr-q" type="search" placeholder="Opponent, year or goal number" aria-label="Search goals">
+      <div class="grid" style="margin-top:8px">
+        <select id="cr-team" aria-label="Team"><option value="">All teams</option></select>
+        <select id="cr-year" aria-label="Year"><option value="">All years</option></select>
+        <select id="cr-comp" aria-label="Competition"><option value="">All competitions</option></select>
+        <select id="cr-sort" aria-label="Order"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+      </div>
+      <div class="row"><a class="btn small" href="ronaldo/ronaldo-goals.xlsx" download style="text-decoration:none">⬇ Spreadsheet</a><button class="btn small ghost" id="cr-rand" style="color:var(--text)">Random goal</button><button class="btn small ghost" id="cr-clear" style="color:var(--text)">Clear</button></div>
+    </div>
+    <div class="card">
+      <h2 id="cr-count" role="status">Loading goals…</h2>
+      <div id="cr-list"></div>
+      <button class="btn small" id="cr-more" style="width:100%;margin-top:10px" hidden>Show more</button>
+      <p class="hint">▶ Goal opens that goal's page on 1000cristiano.com, a fan site; about two in three have a verified clip. YouTube searches for that exact goal. Goal data: <a href="https://ronaldogoalstotal.com" target="_blank" rel="noopener" style="color:var(--cyan)">ronaldogoalstotal.com</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" style="color:var(--cyan)">CC BY-SA 4.0</a>, up to 16 Dec 2026.</p>
+    </div>
+  </section>
+</main>
+<script src="ronaldo.js"></script>
+</body>
+</html>
