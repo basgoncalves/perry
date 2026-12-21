@@ -268,3 +268,11 @@ details.card summary{cursor:pointer;list-style:none}
 
 /* the manuscript review (Science) gets the whole phone screen above the menu */
 @media (max-width:899px){.roomy-science:has(#tab-opensci.active) header.top{display:none}.roomy-science:has(#tab-opensci.active) main{padding-top:6px;padding-bottom:0}.roomy-science #tab-opensci iframe{height:calc(100dvh - 78px - env(safe-area-inset-bottom) - env(safe-area-inset-top))!important}}
+
+/* ---- Ronaldo goals ---- */
+.cr-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #12233a}
+.cr-n{flex:none;width:36px;color:var(--cyan);font-size:15px;font-variant-numeric:tabular-nums}
+.cr-i{flex:1;min-width:0;font-size:14px}.cr-i small{display:block;color:var(--mut);font-size:12px}
+.cr-l{flex:none;display:flex;flex-direction:column;gap:6px;width:78px}
+.cr-l a{display:block;text-align:center;padding:7px 4px;border-radius:8px;background:var(--cyan2);color:#fff;font-size:12px;font-weight:600;text-decoration:none}
+.cr-l a.alt{background:none;border:1px solid var(--line);color:var(--text)}
