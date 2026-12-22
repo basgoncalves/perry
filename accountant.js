@@ -162,7 +162,7 @@
   function init() {
     if (!$('tab-biz') || !window.supabase) return;
     db = window.supabase.createClient(SB, KEY);
-    const views = ['book', 'acc', 'plan'];
+    const views = ['book', 'acc', 'plan', 'test'];
     const pick = v => { views.forEach(x => { $('biz-' + x).hidden = x !== v; }); document.querySelectorAll('#biznav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); try { localStorage.setItem('perry.biz', v); } catch (e) {} if (v === 'acc') render(); };
     document.querySelectorAll('#biznav button').forEach(b => b.onclick = () => {
       const cur = views.find(x => !$('biz-' + x).hidden), v = b.dataset.v;

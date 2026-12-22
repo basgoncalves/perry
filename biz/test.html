@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Test</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0}
+/* Same look as plan.html */
+
+:root{--bg:#f6f8f5;--card:#ffffff;--fg:#1c2620;--muted:#5d6b62;--line:#dbe3dc;--accent:#2f7a55;--cost:#c0663e;--neg:#b23a3a;
+--display:"Fraunces",Georgia,serif;--body:"Work Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--card:#1a221e;--fg:#e4ece6;--muted:#93a39a;--line:#2b3731;--accent:#5fbf8c;--cost:#e08b62;--neg:#ec7a7a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121815;--card:#1a221e;--fg:#e4ece6;--muted:#93a39a;--line:#2b3731;--accent:#5fbf8c;--cost:#e08b62;--neg:#ec7a7a;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-family:var(--display);font-size:2rem;margin:0 0 4px;text-wrap:balance}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px}
+.lede{color:var(--muted);max-width:65ch;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:24px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.inputs{display:flex;flex-direction:column;gap:18px}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+label{display:grid;grid-template-columns:1fr 88px;align-items:center;gap:8px;font-size:.9rem}
+input[type=number]{font-family:var(--mono);font-size:.9rem;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box;text-align:right}
+input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi .v{font-family:var(--mono);font-size:1.25rem;font-weight:500;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:.78rem;color:var(--muted)}
+.chart{width:100%;height:auto;display:block;margin-bottom:16px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:.8rem;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-family:var(--body)}
+td:first-child,th:first-child{text-align:left}
+.neg{color:var(--neg)}
+.note{font-size:.82rem;color:var(--muted);max-width:75ch;margin-top:20px}
+.legend{display:flex;gap:16px;font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.scen{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 6px}
+@media(max-width:560px){.scen{grid-template-columns:repeat(2,1fr)}}
+.scen button{font:600 .9rem var(--body);padding:10px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.scen button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+.scen button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scen-note{font-size:.85rem;color:var(--muted);margin:0 0 18px;min-height:1.3em}
+
+.scen{grid-template-columns:repeat(3,1fr)}
+@media(max-width:560px){.scen{grid-template-columns:repeat(3,1fr)}}
+.panel{margin-bottom:18px}.grid .panel{margin-bottom:0}
+.grid>div{min-width:0}
+select{font:.9rem var(--body);padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
+label.sel{grid-template-columns:1fr 150px}
+label.chk{grid-template-columns:22px 1fr;min-height:32px;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.go,.ghost{font:600 .95rem var(--body);padding:12px 16px;border-radius:999px;cursor:pointer;width:100%}
+.go{border:0;background:var(--accent);color:var(--bg)}
+.ghost{border:1.5px solid var(--accent);background:none;color:var(--accent)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kpis{grid-template-columns:repeat(3,1fr)!important}
+.kpi .v{font-size:1.6rem}
+.crowd{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:460px;margin-bottom:10px}
+.crowd button{aspect-ratio:1;border:1.5px solid var(--line);border-radius:7px;background:none;color:var(--muted);font:600 .85rem var(--mono);padding:0;cursor:pointer}
+.crowd .buy{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.crowd .fence{border-color:var(--cost);color:var(--cost)}
+.crowd [aria-pressed=true]{outline:3px solid var(--fg);outline-offset:1px}
+.card{border-top:1px solid var(--line);padding-top:12px;min-height:118px}
+.card b{font-size:1rem}.card q{display:block;margin:6px 0;font-family:var(--display);font-size:1.05rem}
+.card p{margin:0;font-size:.88rem;color:var(--muted)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:2px 8px;font-size:.88rem;margin-bottom:10px}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--cost);grid-column:1/-1}
+.bar span:nth-child(2){text-align:right;font-family:var(--mono)}
+.up{color:var(--accent)}
+.warn{border-left:3px solid var(--cost);padding-left:12px;margin:0 0 20px;font-size:.88rem;max-width:65ch}
+#copied{font-size:.85rem;color:var(--muted);min-height:1.4em;margin:8px 0 0}
+</style></head><body>
+<div class="wrap">
+<h1>Customer Test</h1>
+<p class="lede">Pitch an RGB Health offer to 100 invented people and see who buys, who passes and why. Results update when you change the offer.</p>
+<p class="warn">These people and their scores were made up by Claude. Use this to compare offers and spot objections, not to forecast sales.</p>
+<div class="scen" id="scen" role="group" aria-label="Prices from the financial plan">
+<button data-i="120" data-m="150">€120 + €150</button><button data-i="140" data-m="190">€140 + €190</button><button data-i="160" data-m="220">€160 + €220</button>
+</div>
+<p class="scen-note">Assessment + monthly prices from the pessimistic, realistic and optimistic plans.</p>
+<div class="grid">
+<div class="panel inputs">
+<fieldset><h2>Offer</h2>
+<label class="sel" for="fmt">Format <select id="fmt"><option value="m">Monthly 1:1</option><option value="g">Small group</option><option value="o">Assessment only</option></select></label>
+<label for="init">Initial assessment (€) <input id="init" type="number" min="0" value="120"></label>
+<label for="month">Monthly price (€) <input id="month" type="number" min="0" value="150"></label>
+<label class="sel" for="com">Minimum stay <select id="com"><option value="1">Cancel monthly</option><option value="3">3 months</option><option value="6">6 months</option></select></label>
+</fieldset>
+<fieldset><h2>Included</h2>
+<label class="chk" for="t"><input type="checkbox" id="t" checked> Training</label>
+<label class="chk" for="n"><input type="checkbox" id="n" checked> Nutrition</label>
+<label class="chk" for="s"><input type="checkbox" id="s"> Sleep</label>
+</fieldset>
+<fieldset><h2>Reassurance</h2>
+<label class="chk" for="call"><input type="checkbox" id="call"> Free 15-minute intro call</label>
+<label class="chk" for="guar"><input type="checkbox" id="guar"> Money back after first month</label>
+<label class="chk" for="flex"><input type="checkbox" id="flex"> Short sessions, easy to move</label>
+</fieldset>
+<fieldset><h2>Who to pitch</h2>
+<label class="sel" for="aud">Audience <select id="aud"><option value="">All 100</option><option value="B">Busy adults (50)</option><option value="W">Women 35+ (30)</option><option value="A">Athletes (20)</option></select></label>
+</fieldset>
+<button class="go" id="go">Pitch it again</button>
+</div>
+<div>
+<div class="panel" style="margin-bottom:18px">
+<div class="kpis"><div class="kpi"><div class="v" id="kB">–</div><div class="l">✓ Buy</div></div><div class="kpi"><div class="v" id="kF">–</div><div class="l">? Undecided</div></div><div class="kpi"><div class="v" id="kP">–</div><div class="l">× Pass</div></div></div>
+<div class="crowd" id="crowd"></div>
+<div class="card" id="card" aria-live="polite"></div>
+</div>
+<div class="panel" style="margin-bottom:18px"><h2>Why they didn't buy</h2><div id="why"></div></div>
+<div class="panel" style="margin-bottom:18px"><h2>What would change their minds</h2><div class="tbl"><table><thead><tr><th>One change</th><th>Buyers</th></tr></thead><tbody id="lev"></tbody></table></div></div>
+<div class="panel" style="margin-bottom:18px"><h2>By audience</h2><div class="tbl"><table><thead><tr><th>Group</th><th>Buy</th><th>Undecided</th><th>Pass</th></tr></thead><tbody id="grp"></tbody></table></div></div>
+<div class="panel" style="margin-bottom:18px" id="priceBox"><h2 id="priceH">Buyers at each monthly price</h2><div class="tbl"><table><thead><tr><th>Price</th><th>Buyers</th><th id="revH">Per month</th></tr></thead><tbody id="pr"></tbody></table></div></div>
+<div class="panel"><h2>Second opinion</h2><p style="margin:0 0 12px;font-size:.9rem">Copy this offer as a prompt and paste it into Claude. It will invent 100 new people and argue it out from scratch.</p><button class="ghost" id="copy">Copy prompt for Claude</button><p id="copied" role="status"></p></div>
+</div>
+</div>
+<p class="note">How it works: each person has a monthly budget, a level of need, and set levels of doubt, busyness and attachment to what they already do. A fixed formula weighs these against your offer, so the same offer always gives the same result. The weights are guesses, not market data. The next step is asking 10 to 15 real people, ideally for a paid pilot booking.</p>
+</div>
+<script>
+const G={B:"Busy adults",W:"Women 35+",A:"Athletes"},N={t:"training",n:"nutrition",s:"sleep"};
+// name|age|job|city|group|budget €/month|need|doubt|busy|already covered|wants|format|quote (0-10 scales)
+const P=`Anna|38|project manager|Vienna|B|140|8|4|7|3|tn|m|I sit nine hours a day and my back tells me about it.
+Markus|45|IT consultant|Graz|B|220|7|3|6|3|tn|m|I've put on 8 kilos since the kids and I want a plan, not another app.
+Lena|31|junior lawyer|Vienna|B|120|6|4|9|4|ns|m|I eat dinner at my desk at 22:00 most nights.
+Thomas|52|sales director|Linz|B|300|8|5|7|2|tns|m|My doctor told me to move more. I'd pay to have it organised for me.
+Sofia|34|product designer|Lisbon|B|90|6|3|4|5|tn|m|I like training, I just never keep it going past week three.
+Jakob|29|software developer|Vienna|B|110|5|5|3|8|t|o|I already log every lift in an app. What would you add?
+Marta|41|school teacher|Porto|B|60|7|3|6|3|tn|g|I need this, but my salary doesn't.
+Stefan|48|architect|Salzburg|B|200|6|6|7|4|t|m|I've had two personal trainers and both ignored my knee.
+Julia|36|HR manager|Munich|B|170|7|4|6|3|tns|m|I'm tired all day and awake all night.
+Pedro|39|restaurant owner|Lisbon|B|130|6|5|10|2|n|o|My day off is when the fridge breaks.
+Katharina|44|accountant|Vienna|B|130|5|7|5|4|n|o|Show me what I get for each euro first.
+Daniel|33|management consultant|Frankfurt|B|250|7|4|9|4|ts|m|I live in hotels four nights a week.
+Eva|50|nurse|St. Pölten|B|70|7|3|8|2|ns|g|I work shifts, so every plan falls apart by Thursday.
+Lukas|27|PhD student|Innsbruck|B|35|5|2|3|7|t|g|I love that it's evidence based. I can't afford it.
+Miguel|46|civil engineer|Porto|B|120|6|6|5|4|tn|o|Online? I'd rather meet someone in person.
+Hannah|35|marketing lead|Berlin|B|160|7|5|6|6|tn|m|I follow twelve fitness accounts and still don't know what to eat.
+Peter|57|bank manager|Vienna|B|260|7|7|4|3|t|m|I want to keep skiing until I'm 75.
+Inês|32|freelance translator|Coimbra|B|55|5|4|2|5|tn|o|My income changes every month, so I avoid subscriptions.
+Georg|42|electrician|Wels|B|90|4|7|7|3|t|o|I'm on my feet all day. Isn't that training?
+Claudia|47|clinic administrator|Graz|B|110|7|5|5|4|n|m|I've done every diet. I don't want another diet.
+Felix|30|start-up founder|Vienna|B|180|6|4|9|6|ts|o|Give me the 20% that gets 80% of the result.
+Beatriz|37|pharmacist|Braga|B|85|6|6|6|3|ns|m|I read the evidence, so you'd have to convince me.
+Martin|54|lorry fleet manager|Linz|B|100|7|7|6|2|n|m|My wife sent me the link.
+Nina|28|social worker|Vienna|B|40|5|3|4|5|t|g|My gym costs me 25 euros a month.
+Andreas|40|university lecturer|Innsbruck|B|130|6|3|5|5|t|o|A PhD in biomechanics? Now I'm listening.
+Carla|43|hotel manager|Faro|B|110|7|4|9|2|tns|m|In summer I don't have a life, in winter I have no energy.
+Paul|36|policeman|Vienna|B|80|5|5|6|6|t|o|I train at work for free.
+Simone|49|tax adviser|Salzburg|B|240|6|6|8|3|tn|m|From January to April, don't even call me.
+Oliver|34|data analyst|Zurich|B|230|6|3|4|7|tns|o|I have a watch, a ring and a scale. I need someone to read them.
+Teresa|53|office manager|Lisbon|B|65|7|6|4|3|tn|g|I'd be embarrassed to film myself exercising.
+Bernhard|59|factory planner|Steyr|B|150|6|8|3|3|t|o|I'd want to talk to somebody before I pay anything.
+Sarah|33|journalist|Hamburg|B|95|5|7|7|5|n|o|Everyone online is a coach these days.
+David|38|dentist|Vienna|B|280|7|5|8|3|t|m|My neck and shoulders are finished by Friday.
+Rita|45|estate agent|Porto|B|120|6|4|8|4|n|m|I live on coffee and client lunches.
+Florian|31|video editor|Vienna|B|70|6|4|3|5|ts|g|I went a full week without leaving my flat.
+Monika|56|librarian|Klagenfurt|B|60|5|6|2|4|t|g|I already have my Tuesday gymnastics group.
+Alexander|44|insurance broker|Vienna|B|190|5|7|7|4|n|m|I'll start after the holidays. Honestly.
+Joana|29|UX researcher|Lisbon|B|75|6|3|4|6|tn|g|I'd join if a friend joined with me.
+Wolfgang|51|warehouse supervisor|Wiener Neustadt|B|65|6|7|6|2|tn|o|150 a month is my electricity bill.
+Elena|39|EU policy officer|Brussels|B|210|7|4|7|4|tns|m|I need appointments in my calendar or it doesn't happen.
+Manuel|35|chef|Vienna|B|80|5|5|9|2|ts|o|I cook for 200 people and eat crisps for dinner.
+Birgit|48|notary clerk|Eisenstadt|B|95|6|5|4|4|n|m|I want someone to tell me what's enough.
+Tiago|42|airline cabin crew|Lisbon|B|110|7|4|6|3|ns|m|I had breakfast in three time zones this week.
+Verena|33|kindergarten teacher|Graz|B|45|6|3|5|4|tn|g|After 25 children I have no patience left for a workout.
+Robert|55|company owner|Vienna|B|400|8|5|8|4|tns|m|I pay people to solve problems. This is one.
+Isabel|40|graphic designer|Madrid|B|90|5|5|5|5|tn|o|I'd do the assessment and then decide.
+Christoph|37|physics teacher|Bregenz|B|85|4|4|4|6|t|o|I'm doing fine with running twice a week.
+Laura|30|recruiter|Dublin|B|130|6|5|6|7|n|m|ChatGPT already writes my meal plans.
+Heinz|60|retiring engineer|Vienna|B|170|7|6|1|2|t|m|I finally have time to look after myself.
+Patrícia|36|logistics coordinator|Setúbal|B|70|6|5|7|3|tn|m|I have two small kids and forty minutes a day.
+Gabriele|46|physiotherapy receptionist|Vienna|W|90|7|3|5|4|t|g|I see what happens to women who never lifted a weight.
+Susana|51|finance director|Lisbon|W|260|8|4|8|2|tns|m|My body changed and nobody explained the new rules.
+Doris|49|teacher|Graz|W|100|8|5|4|3|tn|m|What worked at 35 doesn't work any more.
+Helena|42|biologist|Porto|W|95|6|6|4|4|tn|o|Is there proper research behind the women's programme?
+Petra|55|shop owner|Krems|W|110|8|6|7|2|ts|m|I wake up at three every single night.
+Cristina|38|new mother, on leave|Lisbon|W|70|7|5|9|3|tn|g|I'd need sessions that fit between naps.
+Michaela|47|physician|Vienna|W|250|7|7|9|3|t|m|I know exactly what I should do. I don't do it.
+Ulrike|58|civil servant|Vienna|W|140|7|5|2|4|t|g|My mother broke her hip at 70. I don't want that.
+Sandra|44|cleaning company owner|Linz|W|90|6|6|8|2|n|m|Show me women like me, not models.
+Raquel|40|psychologist|Madrid|W|130|7|4|5|4|ns|m|I want to stop fighting with food.
+Barbara|53|event manager|Vienna|W|200|7|4|8|4|tns|m|I can do anything if someone holds me to it.
+Ingrid|61|retired nurse|Villach|W|75|6|7|1|4|t|g|I'm not good with video calls.
+Ana|36|architect|Porto|W|100|6|4|6|5|t|m|I'm scared of lifting heavy and I know that's silly.
+Elisabeth|45|violinist|Vienna|W|110|7|5|4|3|t|o|My shoulder is my income.
+Karin|50|supermarket manager|Amstetten|W|65|7|6|6|3|n|g|I've paid for weight-loss programmes before and gained it back.
+Filipa|41|lawyer|Lisbon|W|230|7|4|9|4|tn|m|Two sessions a week, 30 minutes, no discussions. Then yes.
+Renate|57|farm owner|Zwettl|W|60|5|7|8|1|t|o|My internet is as reliable as my tractor.
+Nadia|39|translator|Vienna|W|80|6|4|3|5|tn|g|I'd love a small group of women my age.
+Christine|48|pharma manager|Basel|W|320|8|4|7|4|tns|m|Training, food and sleep with one team is what I've been looking for.
+Mónica|46|hairdresser|Faro|W|50|7|4|7|2|t|g|I stand all day and my feet and back are killing me.
+Angelika|52|yoga teacher|Salzburg|W|70|5|5|3|7|t|o|I already move every day, just not with weights.
+Marlene|37|startup operations lead|Berlin|W|150|6|5|7|5|ns|m|I fall asleep with my laptop.
+Fátima|54|kitchen manager|Setúbal|W|45|6|6|7|2|n|g|It sounds expensive before I even see the price.
+Eva-Maria|43|veterinarian|St. Pölten|W|140|6|5|9|3|t|m|If a cow calves, I miss my session.
+Catarina|35|bank analyst|Porto|W|120|6|4|6|7|t|m|My gym offers a women's class for less.
+Brigitte|59|language teacher|Vienna|W|95|7|5|2|3|tn|m|I want to travel without my knees deciding the route.
+Silvia|49|interior designer|Milan|W|170|6|6|5|4|n|m|I'd like to see who you are first.
+Theresa|40|midwife|Innsbruck|W|75|6|3|9|3|s|o|Sleep is my real problem, not sport.
+Olga|45|IT project lead|Prague|W|130|7|5|6|4|tn|m|I started five programmes. I finished none.
+Leonor|56|museum curator|Lisbon|W|85|6|5|3|3|tn|g|I feel too old for the gym and too young to give up.
+Matthias|34|amateur triathlete|Vienna|A|200|8|4|5|6|tn|m|I want to break five hours at the half distance.
+João|26|futsal player|Lisbon|A|50|7|3|3|6|t|g|My club has a coach, but he doesn't know my ankle.
+Clara|29|trail runner|Innsbruck|A|110|8|3|3|5|tn|m|I bonk at kilometre 30 every time.
+Simon|41|marathon runner|Graz|A|140|7|4|6|6|t|o|Analyse my running form and I'm in. I don't need the rest.
+Rui|23|sport science student|Porto|A|25|6|2|2|7|t|g|I'd rather work for you than pay you.
+Lisa|32|handball player|St. Pölten|A|80|7|4|5|6|t|m|I came back from a knee operation and I don't trust the leg.
+Dominik|37|cyclist|Salzburg|A|220|7|5|5|8|n|m|I have a cycling coach. Fuelling is where I'm guessing.
+Mariana|30|CrossFit athlete|Lisbon|A|110|6|5|4|8|n|o|My box already programmes everything.
+Gerald|50|masters rower|Vienna|A|180|7|6|4|5|ts|m|I recover like a 50-year-old because I am one.
+Vera|27|volleyball player|Graz|A|60|6|3|4|6|t|g|The whole team would come if there was a team price.
+Tobias|33|climber|Innsbruck|A|90|5|5|3|7|n|o|Do you actually know climbing?
+Sara|35|runner, first marathon|Munich|A|130|8|4|6|4|tn|m|I signed up for a marathon and I have no idea what I'm doing.
+Benedikt|19|football academy player|Vienna|A|30|7|4|3|8|t|m|My parents would have to pay.
+Carolina|38|swimmer|Coimbra|A|75|6|5|5|5|n|o|I train at six in the morning and never know what to eat.
+Philipp|44|ski mountaineer|Bischofshofen|A|170|7|4|5|4|t|m|I need stronger legs before February.
+Marie|31|tennis player|Paris|A|160|6|6|5|6|t|o|Can you really see technique through a phone?
+Nuno|40|padel player|Lisbon|A|140|6|4|6|4|t|o|My elbow hurts and I won't stop playing.
+Johanna|28|duathlete|Linz|A|100|7|3|4|7|tns|m|My training app is 20 euros, so you must be a lot better.
+Kurt|63|senior track athlete|Vienna|A|120|8|5|1|3|tn|m|There's a masters championship in the summer.
+Diana|34|dancer|Vienna|A|60|7|5|5|4|tn|g|I'd do it for my hips, if it fits around rehearsals.`.split("\n").map(l=>{const a=l.split("|");return{name:a[0],age:a[1],job:a[2],city:a[3],g:a[4],bud:+a[5],need:+a[6],doubt:+a[7],busy:+a[8],alt:+a[9],wants:[...a[10]],fmt:a[11],q:a[12]}});
+const $=i=>document.getElementById(i),eur=n=>"€"+Math.round(n).toLocaleString("de-AT");
+const WHY={price:"Too expensive",time:"No time for it",doubt:"Not convinced or no trust yet",alt:"Happy with what they have",fit:"Offer misses what they want",lock:"Doesn't want to be tied in",need:"Not a priority right now"};
+function judge(p,o){
+ const c={},one=o.fmt==="o";
+ // a one-off is weighed against one month of budget; a package against its average over three months
+ const r=one?o.init/p.bud:(o.month+o.init/3)/p.bud;
+ c.price=Math.min(7,Math.max(0,(r-.75)*4.5));
+ c.time=p.busy*(o.flex?.18:.32)*(one?.5:1);
+ c.doubt=p.doubt*.36*(o.call?.65:1)*(o.guar?.75:1);
+ c.alt=p.alt*.3;
+ const miss=p.wants.filter(w=>!o[w]).length/p.wants.length;
+ c.fit=miss*4+(p.fmt===o.fmt?0:p.fmt==="g"||o.fmt==="g"?1.2:.8)+(one?1:0); // a one-off leaves the follow-up to them
+ c.lock=one?0:({1:0,3:.8,6:2})[o.com]*(p.fmt==="o"?1.5:1);
+ c.need=(10-p.need)*.35;
+ const s=7-Object.values(c).reduce((a,b)=>a+b,0);
+ const why=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];
+ return{v:s>=0?"buy":s>=-1.5?"fence":"pass",why,miss:p.wants.filter(w=>!o[w])};
+}
+function offer(){const o={fmt:$("fmt").value,init:Math.max(0,+$("init").value||0),month:Math.max(0,+$("month").value||0),com:+$("com").value,aud:$("aud").value};["t","n","s","call","guar","flex"].forEach(k=>o[k]=$(k).checked);return o}
+const pool=o=>P.filter(p=>!o.aud||p.g===o.aud),buyers=o=>pool(o).filter(p=>judge(p,o).v==="buy").length;
+const MARK={buy:"✓",fence:"?",pass:"×"},SAY={buy:"Buys",fence:"Undecided",pass:"Passes"};
+let sel=null,timer=null;
+function card(){
+ const p=sel,o=offer();if(!p){$("card").innerHTML="<p>Tap a person to hear what they think.</p>";return}
+ const j=judge(p,o);
+ const more=j.why==="fit"&&j.miss.length?" (wants "+j.miss.map(x=>N[x]).join(" and ")+")":j.why==="fit"?" (prefers "+({m:"monthly 1:1",g:"a small group",o:"a one-off assessment"})[p.fmt]+")":"";
+ $("card").innerHTML=`<b>${p.name}, ${p.age}</b><p>${p.job}, ${p.city} · ${G[p.g]} · about ${eur(p.bud)} a month to spend</p><q>${p.q}</q><p><strong>${SAY[j.v]}.</strong> ${j.v==="buy"?"Biggest hesitation":"Main reason"}: ${WHY[j.why].toLowerCase()}${more}.</p>`;
+}
+function run(animate){
+ clearInterval(timer);
+ const o=offer(),L=pool(o),R=L.map(p=>judge(p,o)),one=o.fmt==="o";
+ $("month").disabled=$("com").disabled=one;
+ if(sel&&!L.includes(sel))sel=null;
+ document.querySelectorAll("#scen button").forEach(b=>b.setAttribute("aria-pressed",!one&&+b.dataset.i===o.init&&+b.dataset.m===o.month));
+ $("crowd").innerHTML=L.map((p,i)=>`<button data-k="${i}" aria-pressed="${p===sel}"></button>`).join("");
+ const B=[...$("crowd").children],n={buy:0,fence:0,pass:0};
+ const show=i=>{const v=R[i].v;n[v]++;B[i].className=v;B[i].textContent=MARK[v];B[i].setAttribute("aria-label",L[i].name+": "+SAY[v])};
+ const kp=()=>{$("kB").textContent=n.buy;$("kF").textContent=n.fence;$("kP").textContent=n.pass};
+ if(animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches){let i=0;kp();timer=setInterval(()=>{if(i>=L.length)return clearInterval(timer);show(i++);kp()},22)}else{L.forEach((_,i)=>show(i));kp()}
+ card();
+ const no=R.filter(r=>r.v!=="buy"),cnt={};no.forEach(r=>cnt[r.why]=(cnt[r.why]||0)+1);
+ const W=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+ $("why").innerHTML=W.map(([k,c])=>`<div class="bar"><span>${WHY[k]}</span><span>${c}</span><i style="width:${100*c/W[0][1]}%"></i></div>`).join("")||"Everyone bought.";
+ const base=buyers(o),T=[];const add=(t,x)=>T.push([t,buyers({...o,...x})-base]);
+ if(!o.call)add("Offer a free intro call",{call:true});
+ if(!o.guar)add("Money back after first month",{guar:true});
+ if(!o.flex)add("Short sessions, easy to move",{flex:true});
+ ["t","n","s"].forEach(k=>{if(!o[k])add("Include "+N[k],{[k]:true})});
+ if(!one&&o.com>1)add("Let people cancel monthly",{com:1});
+ if(one)add("Cut the price by 20%",{init:o.init*.8});else{add("Cut the monthly price by 20%",{month:o.month*.8});if(o.init)add("Make the assessment free",{init:0});
+  if(o.fmt==="m")add("Small group at half the monthly price",{fmt:"g",month:o.month/2});}
+ if(!one)add("Sell only the assessment",{fmt:"o"});
+ T.sort((a,b)=>b[1]-a[1]);
+ $("lev").innerHTML=T.map(([t,d])=>`<tr><td style="white-space:normal;font-family:var(--body)">${t}</td><td class="${d>0?"up":d<0?"neg":""}">${d>0?"+":d<0?"−":"±"}${Math.abs(d)}</td></tr>`).join("");
+ $("grp").innerHTML=Object.keys(G).filter(g=>!o.aud||g===o.aud).map(g=>{const r=R.filter((_,i)=>L[i].g===g),c=v=>r.filter(x=>x.v===v).length;return`<tr><td style="font-family:var(--body)">${G[g]} (${r.length})</td><td>${c("buy")}</td><td>${c("fence")}</td><td>${c("pass")}</td></tr>`}).join("");
+ $("priceH").textContent=one?"Buyers at each assessment price":"Buyers at each monthly price";$("revH").textContent=one?"One-off total":"Per month";
+ const PR=[50,80,110,150,190,220,260].map(x=>({x,b:buyers({...o,[one?"init":"month"]:x})}));
+ const best=Math.max(...PR.map(r=>r.x*r.b));
+ $("pr").innerHTML=PR.map(r=>`<tr><td>${eur(r.x)}</td><td>${r.b}</td><td class="${best&&r.x*r.b===best?"up":""}">${eur(r.x*r.b)}${best&&r.x*r.b===best?" ★":""}</td></tr>`).join("");
+}
+function prompt_(){const o=offer(),inc=["t","n","s"].filter(k=>o[k]).map(k=>N[k]).join(", ")||"nothing specified";
+ const ex=[o.call&&"free 15-minute intro call",o.guar&&"money back after the first month",o.flex&&"short sessions that are easy to move"].filter(Boolean).join(", ")||"none";
+ return`Test this offer on 100 invented customers.
+
+Business: RGB Health, online coaching from Vienna for clients across Europe, run by a PhD biomechanist, a nutrition scientist and a sleep scientist.
+Offer: ${({m:"monthly 1:1 coaching",g:"small-group coaching",o:"a one-off assessment"})[o.fmt]}. Initial assessment €${o.init}.${o.fmt==="o"?"":` Then €${o.month} a month, minimum stay ${o.com} month${o.com>1?"s":""}.`}
+Included: ${inc}. Extras: ${ex}.
+Audience: ${o.aud?G[o.aud]:"50 busy working adults, 30 women 35+, 20 athletes"}.
+
+1. Invent 100 varied people with a job, city, budget, habits, what they use today and a real reason to say no. Fix these before you judge the offer.
+2. Decide for each: buy, undecided or pass, with the main reason. Be sceptical: most people say no to most offers.
+3. Show the totals, the top reasons to pass, results per audience, and who is the best fit.
+4. Suggest the two strongest changes to the offer, and five questions I should ask real people to check this.
+Say clearly which parts are guesses.`}
+$("crowd").onclick=e=>{const b=e.target.closest("button");if(!b)return;sel=pool(offer())[b.dataset.k];[...$("crowd").children].forEach(x=>x.setAttribute("aria-pressed",x===b));card()};
+$("scen").onclick=e=>{const b=e.target.closest("button");if(!b)return;if($("fmt").value==="o")$("fmt").value="m";$("init").value=b.dataset.i;$("month").value=b.dataset.m;run()};
+document.querySelectorAll(".inputs input,.inputs select").forEach(e=>e.addEventListener("input",()=>run()));
+$("go").onclick=()=>{$("crowd").scrollIntoView({block:"center"});run(true)};
+$("copy").onclick=async()=>{const t=prompt_();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}
+ $("copied").textContent=ok?"Copied. Paste it into Claude.":"Couldn't copy on this device."};
+run();
+</script>
+</body></html>
