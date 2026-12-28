@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Marketing strategy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Same look as plan.html */
+:root{--bg:#f6f8f5;--card:#fff;--fg:#1c2620;--muted:#5d6b62;--line:#dbe3dc;--accent:#2f7a55;--on:#fff;--cost:#b4552d;--R:#d0382c;--G:#14774b;--B:#224fc6;
+--display:"Fraunces",Georgia,serif;--body:"Work Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#121815;--card:#1a221e;--fg:#e4ece6;--muted:#9dada4;--line:#2b3731;--accent:#5fbf8c;--on:#0d1611;--cost:#e89a73;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.5 var(--body)}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 48px}
+h1{font:600 1.9rem/1.15 var(--display);margin:0 0 6px}h2{font:600 1.35rem/1.25 var(--display);margin:28px 0 8px;text-wrap:balance}h3{font:600 1rem/1.35 var(--body);margin:0 0 4px}
+p{margin:0 0 10px;max-width:68ch}.mut{color:var(--muted)}.sm{font-size:.86rem}a{color:var(--accent)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:16px -16px 0;padding:6px 16px;position:sticky;top:0;background:var(--bg);z-index:3;scrollbar-width:none}
+.tabs button,.pick button,.b{font:600 .9rem var(--body);min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;white-space:nowrap}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--on)!important}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.fix{margin:6px 0 0}.fix b{color:var(--accent)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.87rem}th,td{padding:8px 10px 8px 0;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:500}td.num{white-space:nowrap}
+.bar{display:grid;grid-template-columns:minmax(108px,190px) 1fr 74px;gap:8px;align-items:center;font-size:.84rem;margin:7px 0}.bar i{display:block;height:14px;border-radius:0 3px 3px 0;background:var(--muted)}.bar.us i{background:var(--cost)}.bar.us{font-weight:600}@media(max-width:560px){.bar{grid-template-columns:1fr 60px;gap:2px 8px;margin:10px 0}.bar span:first-child{grid-column:1/-1}}
+label.in{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center;margin:0 0 8px;font-size:.9rem}
+input[type=number]{font:400 16px var(--mono);width:100%;min-height:44px;padding:6px 8px;text-align:right;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.out{font:500 1.5rem var(--mono)}
+.pick{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0 20px}.pick button{white-space:normal;text-align:left;line-height:1.25}
+@media(max-width:700px){.pick{grid-template-columns:1fr}}
+.strat{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;align-items:start}@media(max-width:760px){.strat{grid-template-columns:minmax(0,1fr)}}
+.facts{display:grid;grid-template-columns:92px 1fr;gap:6px 12px;margin:0 0 16px;font-size:.92rem}.facts dt{color:var(--muted)}.facts dd{margin:0}
+/* landing page template, drawn as a phone */
+.ph{width:270px;max-width:100%;margin:0 auto;border:7px solid #23272b;border-radius:28px;overflow:hidden;background:#fff;color:#15171b;font:400 13px/1.4 Archivo,var(--body)}
+.ph .top{display:flex;justify-content:space-between;padding:10px 14px;font-weight:600;font-size:12px}
+.ph .hero{padding:20px 14px;color:#fff}.ph .hero b{display:block;font-size:22px;line-height:1.1;margin-bottom:8px}
+.ph .cta{display:inline-block;margin-top:12px;padding:9px 13px;background:#fff;color:#15171b;font-weight:600}
+.ph .sec{padding:12px 14px;border-top:1px solid #e3e5e8}.ph .sec b{display:block}.ph .sec span{color:#50565e}
+.ph .rgb{display:flex;height:8px}.ph .rgb i{flex:1}
+.msg{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0;font-size:.92rem;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+ol.wk{padding-left:0;list-style:none;margin:0}ol.wk li{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}ol.wk b{font-weight:500;color:var(--muted)}
+.ck{display:grid;grid-template-columns:26px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.ck input{width:20px;height:20px;margin:1px 0;accent-color:var(--accent)}.ck:has(:checked) span{color:var(--muted);text-decoration:line-through}
+</style></head><body><div class="wrap">
+<h1>Marketing strategy</h1>
+<p class="mut">A critical look at RGB Health, checked on 28 Dec 2026.</p>
+<div class="tabs" role="tablist" id="tabs"><button role="tab" data-v="verdict">Verdict</button><button role="tab" data-v="comp">Competitors</button><button role="tab" data-v="strat">5 strategies</button><button role="tab" data-v="exp">Client experience</button><button role="tab" data-v="days">90 days</button></div>
+
+<section id="verdict">
+<h2>The team is credible, but the offer isn't ready to sell</h2>
+<p>A sleep scientist, a nutrition scientist and a biomechanist working on one plan is hard to copy. Today a visitor can't buy that, and the prices can't pay for it.</p>
+<div class="g2" id="probs"></div>
+<h2>Your plan and your website use different prices</h2>
+<p>These are the Financial plan's own scenarios, run again with the prices on the website: €50 for the first session and €63 a month.</p>
+<div class="tw"><table><thead><tr><th>Scenario</th><th>Year 1 revenue in the plan</th><th>At website prices</th><th>Month 24 profit after SVS, website prices</th></tr></thead><tbody class="num"><tr><td>Worst case</td><td>€2,826</td><td>€1,517</td><td>−€263</td></tr><tr><td>Pessimistic</td><td>€19,373</td><td>€8,120</td><td>€913</td></tr><tr><td>Realistic</td><td>€45,663</td><td>€15,377</td><td>€1,920</td></tr><tr><td>Optimistic</td><td>€69,926</td><td>€20,350</td><td>€2,691</td></tr></tbody></table></div>
+<p class="sm mut">Profit is before income tax and is shared by three people. The plan still says two.</p>
+<h2>What does an hour of your work earn?</h2>
+<div class="card g2"><div>
+<label class="in" for="c1">First session price (€)<input id="c1" type="number" min="0" value="50"></label>
+<label class="in" for="c2">Team hours per first session<input id="c2" type="number" min="0" step=".5" value="4"></label>
+<label class="in" for="c3">Monthly coaching price (€)<input id="c3" type="number" min="0" value="63"></label>
+<label class="in" for="c4">Team hours per client a month<input id="c4" type="number" min="0" step=".25" value="2.25"></label></div>
+<div><div class="out" id="o1"></div><p class="sm mut">per hour, first session</p><div class="out" id="o2"></div><p class="sm mut">per hour, coaching, before costs and SVS</p>
+<p class="sm mut">The hours are my estimate. First session: two people on a 42-minute call, plus screening and the written report. Coaching: two 30-minute calls, plan updates and chat. Change them once you've timed a real client.</p></div></div>
+<h2>Prices I would test</h2>
+<div class="tw"><table><thead><tr><th>Offer</th><th>Now</th><th>Test</th><th>Why</th></tr></thead><tbody>
+<tr><td>RGB Check: all three areas and a written plan</td><td class="num">€50</td><td class="num">€149</td><td>One first session in Vienna for food or sleep alone costs €100 to €190.</td></tr>
+<tr><td>Monthly coaching</td><td class="num">€63</td><td class="num">€149</td><td>Local online coaches charge €129 to €249 for training alone or with food.</td></tr>
+<tr><td>Running video check</td><td class="num">€40</td><td class="num">€79</td><td>In-person analysis in Vienna costs €110 to €199.</td></tr>
+<tr><td>First 10 clients</td><td class="num">none</td><td class="num">€79</td><td>For an RGB Check, in exchange for a feedback call. End the offer after ten.</td></tr></tbody></table></div>
+</section>
+
+<section id="comp" hidden>
+<h2>You charge about half the local rate, and that hurts you</h2>
+<p>Monthly price of online coaching sold in Austria. One basic plan is cheaper, at €49 for training only. A low price suggests a beginner, which is the opposite of what your CVs say.</p>
+<div class="card" id="bars" role="img" aria-label="Monthly prices: RGB Health 63 euros, Coach Hightower Starter 49, Coach Hightower Performance 129, MyPersonalTrainer Basic 149, Jana Glanninger 156, Renade Sports 190, MyPersonalTrainer Online Coaching 249"></div>
+<h2>Who a client compares you with</h2>
+<div id="comps"></div>
+<p class="sm mut">Prices were read from public pages and search results on 28 Dec 2026 and can change. "Your opening" is my judgement.</p>
+<h2>Where the gap is</h2>
+<p>I found specialists in each area and generalists who mention all three. I didn't find an Austrian offer where a sleep scientist, a nutritionist and a biomechanist write one plan together. My search was short, so check it by asking your first ten clients what else they looked at.</p>
+<p>Don't compete with apps on tracking or price. They sell data. You can sell a decision: what to change first, and what to leave alone.</p>
+</section>
+
+<section id="strat" hidden>
+<h2>Start with company talks and let the colour test do the follow-up</h2>
+<p>One talk puts 20 to 50 working adults, your first audience, in one room and is paid from day one. The test then gives each of them a reason to come back. Run one more strategy beside it, not all five.</p>
+<div class="tw"><table><thead><tr><th>Strategy</th><th>First income</th><th>Hard to copy</th><th>Weekly effort</th><th>Start</th></tr></thead><tbody id="cmp"></tbody></table></div>
+<div class="pick" id="pick" role="group" aria-label="Choose a strategy"></div>
+<div id="one"></div>
+</section>
+
+<section id="exp" hidden>
+<h2>From stranger to regular client</h2>
+<p>The colour test is a good first step. The gaps come after it.</p>
+<div class="tw"><table><thead><tr><th>Moment</th><th>Now</th><th>Change</th></tr></thead><tbody>
+<tr><td>Arrives</td><td>"What colour are you?" is playful, but doesn't say who it's for.</td><td>Add one line: "For busy people who want to sleep, eat and move better."</td></tr>
+<tr><td>Finishes the test</td><td>A colour and a free seven-day plan.</td><td>Offer an optional reminder: "Want tomorrow's step by email?" Keep the test free without it.</td></tr>
+<tr><td>Days 1 to 7</td><td>They must remember to come back.</td><td>One short email a day. On day 7, invite them to repeat the test.</td></tr>
+<tr><td>Wants help</td><td>Six services, none of them with Rui.</td><td>One main button: the RGB Check. Put the other services below it.</td></tr>
+<tr><td>Hesitates</td><td>No sample report and no way to ask a question.</td><td>Show one anonymised sample plan and offer a free 15-minute call.</td></tr>
+<tr><td>Books</td><td>Confirmation email and video link are not live.</td><td>Send both at once, with the intake form and what to prepare.</td></tr>
+<tr><td>After the call</td><td>Report in one day to one week.</td><td>Promise 48 hours. One page first, details behind it.</td></tr>
+<tr><td>Weeks 1 to 12</td><td>Good process on paper, not built yet.</td><td>Message in week 1, short check every two weeks, same tests in week 12.</td></tr>
+<tr><td>Finishes</td><td>Nothing planned.</td><td>Show the before and after colour. Ask for a review and one introduction.</td></tr></tbody></table></div>
+<h2>Talk to ten people before you build more</h2>
+<p>Choose working adults who are not close friends. Ask about what they did, not whether they like your idea.</p>
+<div class="msg" id="iv">1. When did you last try to sleep, eat or move better? What happened?
+2. What did you use or pay for? How much?
+3. What made you stop?
+4. Which of the three bothers you most on a normal Tuesday?
+5. (Show the site for 10 seconds, then hide it.) What does this company do? Who is it for?
+6. (Show the RGB Check at €149.) What would you want to know before paying?
+7. Who else should I talk to?</div>
+<button class="b" data-copy="iv">Copy questions</button>
+<p class="sm mut" style="margin-top:12px">If fewer than 7 of 10 can say what you do after question 5, rewrite the first screen before spending on marketing.</p>
+</section>
+
+<section id="days" hidden>
+<h2>The next 90 days</h2>
+<p class="mut" id="prog" role="status"></p>
+<div id="todo"></div>
+<h2>Decide on day 90</h2>
+<div class="tw"><table><thead><tr><th>Number</th><th>Keep going</th><th>Change something</th></tr></thead><tbody>
+<tr><td>Paid RGB Checks</td><td>15 or more</td><td>Under 5: change the offer or audience</td></tr>
+<tr><td>Clients who continue to coaching</td><td>5 or more</td><td>Under 2: ask each one why</td></tr>
+<tr><td>Test finishers who ask for emails</td><td>25% or more</td><td>Under 10%: rewrite the invitation</td></tr>
+<tr><td>Paid company talks</td><td>3 or more</td><td>0 after 30 contacts: try the self-employed instead</td></tr></tbody></table></div>
+<p class="sm mut">These targets are starting guesses, not industry benchmarks. Replace them with your own numbers after the first month.</p>
+</section>
+</div>
+<script>
+const $=i=>document.getElementById(i),store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const a=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+$("probs").innerHTML=[
+["Nobody can book Rui","The site promises sleep, food and movement. All six bookable services are with Basílio, Gwen or both.","Make one product, the RGB Check, with all three."],
+["It speaks to everyone","You chose working adults first, then women 35+, then athletes. The home page names none of them.","Name working adults on the first screen. Give the others their own page."],
+["Visitors disappear","Test answers stay on the device, which is good for privacy. But you have no way to reach anyone again.","Add an optional email reminder, with clear consent."],
+["Nothing proves it works","There are no clients, reviews or results yet, and no sample plan on the new site.","Show a sample plan now. Add real reviews as they come, never invented ones."],
+["The basics to trade are missing","The imprint, privacy policy, payment and confirmation email are not live, yet the form already saves names and emails.","Finish these before inviting strangers."],
+["Permission to give advice","Nutrition and sport-science advice are regulated trades in Austria. The rules name Austrian degrees, and others may need individual recognition.",`Check each person's route with the WKO first: ${a("https://www.wko.at/noe/gewerbe-handwerk/personenberatung-betreuung/ernaehrungsberatung-noe","nutrition")}, ${a("https://www.wko.at/vlbg/gewerbe-handwerk/personenberatung-betreuung/sportwissenschaftliche-beratung","sport science")}. Ask about sleep too.`]
+].map(p=>`<div class="card"><h3>${p[0]}</h3><p class="sm">${p[1]}</p><p class="sm fix"><b>Fix:</b> ${p[2]}</p></div>`).join("");
+function calc(){const v=i=>parseFloat($(i).value)||0,f=(p,h)=>h>0?"€"+(p/h).toFixed(0):"–";$("o1").textContent=f(v("c1"),v("c2"));$("o2").textContent=f(v("c3"),v("c4"))}
+["c1","c2","c3","c4"].forEach(i=>$(i).oninput=calc);calc();
+$("bars").innerHTML=[["RGB Health",63,1],["Coach Hightower, Starter",49],["Coach Hightower, Performance",129],["MyPersonalTrainer, Basic",149],["Jana Glanninger (4 weeks)",156],["Renade Sports",190],["MyPersonalTrainer, Coaching",249]].map(b=>`<div class="bar${b[2]?" us":""}"><span>${b[0]}</span><i style="width:${b[1]/249*100}%"></i><span class="num">€${b[1]}</span></div>`).join("");
+const C=[
+["Online coaches",[["MyPersonalTrainer, Vienna","https://www.mypersonaltrainer.at/online-personal-training/","€149, €249 or €399 a month","Three clear levels and weekly check-ins","Sleep and food science, not only training"],
+["Coach Hightower, DE and AT","https://coach-hightower.com/online-coaching-kosten","€49, €129 or €199 a month (launch prices to 31 Dec 2026)","Free first call and an app","Three specialists instead of one coach"]]],
+["Nutrition in Vienna",[["Satt & Fit","https://www.sattundfit.at/","€160 for the first 50 minutes","A registered dietitian, so can treat illness","Healthy, busy adults who don't need therapy"],
+["resize","https://resize.at/sporternaehrung/","€240 to €290 for four appointments","Free first talk, several practices, body measurements","Fully online, with training and sleep"]]],
+["Sleep",[["die Ichwerkstatt, Vienna","https://www.die-ichwerkstatt.at/besser-schlafen","€190 first session, €120 after","Clear focus on one problem","Rui's research and elite-sport background"],
+["Die Schlafcoachin, Vienna","https://www.dieschlafcoachin.at/service-page/schlafcoaching-einzelsetting","€150 an hour","Simple single offer","Sleep advice that fits training and meals"]]],
+["Running analysis",[["Sportmotorik, Vienna","https://www.sportmotorik.com/en/prices/","€145 to €199","Treadmill lab and high-speed cameras","No travel, outdoors, repeatable every month"],
+["Ausdauercoach","https://ausdauercoach.at/lauftechnik/","€110 for one hour","Films real outdoor running","Software-based tracking and a strength plan"]]],
+["Women 40+",[["FitCoder, Germany","https://fitcoder-coaching.de/index.html","€249 for 6 weeks, €590 for 12","Speaks to one woman with one problem","Small group, plus a sleep specialist"],
+["Bernifitness, Austria","https://www.bernifitness.at/leistungen/","From €349","Named menopause programme","Stronger evidence and strength testing"]]],
+["Apps",[["Freeletics","https://apps.apple.com/lt/app/id654810212?l=en-gb","About €35 to €40 for 3 months","Cheap, instant, always there","A person who notices when life gets in the way"],
+["WHOOP","https://flintband.com/en/whoop-cost/","€199 to €399 a year, band included","Daily sleep and recovery data","Explain the data and pick one change"],
+["Oviva, Germany","https://oviva.com/global/wp-content/uploads/2022/08/Oviva_Factsheet.pdf","Free for many insured patients","Paid by health insurers","Prevention for healthy adults, not treatment"]]]];
+$("comps").innerHTML=C.map(g=>`<h3 style="margin-top:18px">${g[0]}</h3><div class="g2">${g[1].map(c=>`<div class="card"><h3>${a(c[1],c[0])}</h3><p class="num sm">${c[2]}</p><p class="sm"><span class="mut">Does better:</span> ${c[3]}</p><p class="sm fix"><b>Your opening:</b> ${c[4]}</p></div>`).join("")}</div>`).join("");
+const S=[
+{n:"Company talks",r:["Weeks","Medium","4 to 6 h","First"],c:"#15171b",
+f:[["For","Offices of 20 to 200 people in and around Vienna"],["Promise","One hour, three scientists, one change each person can make tomorrow"],["Offer","60-minute talk or online lunch session, €390. Then RGB Checks the employer pays for."],["Reach them","HR contacts you already know, LinkedIn, co-working spaces"],["Cost","About €50 a month"],["Success","3 paid talks and 10 RGB Checks from them"],["Stop if","No paid talk after 30 personal contacts"]],
+w:`Similar talks and sessions start at ${a("https://www.mypersonaltrainer.at/betriebliche-gesundheitsfoerderung-fuer-unternehmen/","€299")} to ${a("https://onehabit.de/firmen.html","€350")}. Employers can fund nutrition, movement and mental-health measures tax-free ${a("https://www.wko.at/plattform-gesundheitswirtschaft/rechtliche-fragen","under set conditions")}. Sleep is not a category of its own, so ask a tax adviser how to describe it.`,
+p:["Tired teams don't need another app.","One hour. Three scientists. One change each.","Plan a talk",[["What your team gets","The colour test, live. Three short talks. A free week each."],["Topics","Sleep before big days · Lunch that lasts · Strength at a desk"],["Who comes","Rui, Gwen and Basílio"]]],
+en:`Hi [name],
+
+I saw that [company] is [something real: growing, moving, hiring]. That is often when sleep and lunch breaks go first.
+
+I run RGB Health with a sleep scientist and a nutrition scientist. We give a one-hour session where each person finds the one change that would help them most. It costs €390, online or at your office.
+
+Would a lunch slot in [month] suit your team? I can send the outline first.
+
+Best wishes,
+Basílio`,
+de:`Hallo [Name],
+
+ich habe gesehen, dass [Firma] gerade [etwas Konkretes: wächst, umzieht, einstellt]. Oft leiden dann Schlaf und Mittagspause zuerst.
+
+Ich leite RGB Health gemeinsam mit einem Schlafforscher und einer Ernährungswissenschaftlerin. In einer Stunde findet jede Person die eine Änderung, die ihr am meisten bringt. Das kostet 390 €, online oder bei Ihnen im Büro.
+
+Würde Ihrem Team ein Mittagstermin im [Monat] passen? Den Ablauf schicke ich gerne vorab.
+
+Liebe Grüße
+Basílio`,
+wk:["Write the talk and one-page outline. Practise on friends.","Give one free talk. Time it and collect three quotes with permission.","Write to 15 people personally.","Follow up once. Hold the first paid talk."]},
+{n:"The colour test",r:["Months","Medium","3 to 4 h","First, beside talks"],c:"linear-gradient(90deg,#d0382c 0 33%,#14774b 33% 66%,#224fc6 66%)",
+f:[["For","Working adults who feel tired but don't want a programme"],["Promise","Two minutes to see what to fix first"],["Offer","Free test and week. Then the RGB Check."],["Reach them","People sharing their colour, short videos, every talk"],["Cost","€0 to €30 a month for email"],["Success","300 finished tests, 75 email sign-ups, 5 RGB Checks"],["Stop if","Under 10% of finishers want the emails after two rewrites"]],
+w:"This builds on the site you already have. It needs two additions: a voluntary email sign-up and a count of finished tests. Ask for explicit consent, because sleep and eating answers can count as health data.",
+p:["What colour are you?","Nine questions. One thing to change this week.","Find my colour",[["Your colour: orange","Sleep is bright. Turn up movement next."],["Tomorrow's step by email?","Seven short emails, then we stop."],["Send it to a friend","\"I'm orange. What are you?\""]]],
+en:`I'm a biomechanist and my colour is [your real colour].
+
+[One honest line: your brightest light and the one you need to turn up.]
+
+We made a two-minute test that shows which one to fix first. It's free and gives you one small step a day for a week.
+
+What colour are you? [link]`,
+de:`Ich bin Biomechaniker und meine Farbe ist [Ihre echte Farbe].
+
+[Ein ehrlicher Satz: Ihr hellstes Licht und jenes, das Sie aufdrehen sollten.]
+
+Unser Test zeigt in zwei Minuten, wo Sie anfangen sollten. Er ist gratis, und danach gibt es eine Woche lang jeden Tag einen kleinen Schritt.
+
+Welche Farbe haben Sie? [Link]`,
+wk:["Add email sign-up, consent text and a finish counter.","Write the seven emails, one specialist per area.","Post your three real colours, one a day.","Compare finishes and sign-ups. Rewrite the weakest screen."]},
+{n:"Self-employed in Austria",r:["1 to 2 months","Low","3 to 4 h","After licences"],c:"#14774b",
+f:[["For","Freelancers and small-business owners insured with SVS"],["Promise","If you stop, the business stops. Look after the one employee you can't replace."],["Offer","RGB Check at €149. Clients may get up to €100 back."],["Reach them","Tax advisers, co-working spaces, freelancer groups, WKO events"],["Cost","About €50 a month"],["Success","10 RGB Checks and 3 partners who recommend you"],["Stop if","SVS doesn't accept your qualifications"]],
+w:`The ${a("https://www.svs.at/cdscontent/?contentid=10007.817066&portal=svsportal","SVS Gesundheitshunderter")} supports nutrition, movement and mental health. The client needs a recent health check and a qualified provider, and applies afterwards. Get SVS to confirm in writing that you qualify before you advertise it. Sleep isn't listed by name.`,
+p:["Your business has one employee it can't replace.","A check-up for how you sleep, eat and move.","Book the RGB Check",[["€149","SVS members may claim up to €100 back. We show you how."],["In 48 hours","One page: what to change first, and what can wait."],["Fits your day","45 minutes by video, evenings too"]]],
+en:`Hi [name],
+
+You see many self-employed people when the numbers get tight, and often they are worn out too.
+
+We offer a 45-minute check of sleep, food and movement, with a one-page plan. SVS members may be able to claim up to €100 back.
+
+Could I send you a short note to share with clients? I'd also be glad to do the check with you first, free, so you know what you're passing on.
+
+Best wishes,
+Basílio`,
+de:`Hallo [Name],
+
+Sie erleben viele Selbständige, wenn es finanziell eng wird. Oft sind sie dann auch erschöpft.
+
+Wir bieten einen 45-minütigen Check zu Schlaf, Ernährung und Bewegung mit einem Plan auf einer Seite. SVS-Versicherte können bis zu 100 € zurückbekommen, wenn sie die Voraussetzungen erfüllen.
+
+Darf ich Ihnen einen kurzen Text für Ihre Klient:innen schicken? Gerne machen wir den Check vorher gratis mit Ihnen, damit Sie wissen, was Sie weitergeben.
+
+Liebe Grüße
+Basílio`,
+wk:["Ask SVS and WKO about your qualifications.","Build the page and a guide to claiming.","Offer a free check to five possible partners.","Hold one evening session at a co-working space."]},
+{n:"Running video check",r:["Weeks","High","3 h","Second test"],c:"#224fc6",
+f:[["For","Hobby runners training for a spring race"],["Promise","Film ten seconds. Get your two drills."],["Offer","€79 video check. Add a 12-week strength and food plan."],["Reach them","Running clubs, parkrun-style meetups, race groups, physios"],["Cost","About €30 a month"],["Success","20 checks, 5 of whom buy more"],["Stop if","Under 5 checks after three club visits"]],
+w:"This is Basílio's strongest proof: his research and the software are hard to copy. It isn't your first audience, so treat it as a quick test of whether expertise sells. Don't promise to prevent or treat injury. Send people in pain to a physio or doctor.",
+p:["Ten seconds of running. Two drills that fit you.","Checked by a biomechanist, not just an app.","Send my video",[["1 · Film","Phone on a bench, side and back"],["2 · We measure","Step rate, landing, hip and knee angles"],["3 · You train","Two drills and what to check in four weeks"]]],
+en:`Hi [name],
+
+I'm a biomechanist at the University of Vienna. I'd like to offer your club a free evening: I film everyone who wants to for ten seconds and show what I look for.
+
+No sales talk. Anyone who wants a full written check can book one afterwards for €79.
+
+Would a training evening in [month] work?
+
+Best wishes,
+Basílio`,
+de:`Hallo [Name],
+
+ich bin Biomechaniker an der Universität Wien. Ich würde eurem Verein gerne einen Gratisabend anbieten: Ich filme alle, die möchten, zehn Sekunden lang und zeige, worauf ich achte.
+
+Ohne Verkaufsgespräch. Wer danach eine schriftliche Analyse möchte, kann sie um 79 € buchen.
+
+Würde ein Trainingsabend im [Monat] passen?
+
+Liebe Grüße
+Basílio`,
+wk:["Make one sample report from your own running video.","Visit the first club.","Deliver five checks. Time each one.","Post one before-and-after with permission."]},
+{n:"Strong from 35",r:["2 to 3 months","Medium","6 to 8 h","From month 4"],c:"#d0382c",
+f:[["For","Women 35+ who are new to strength training"],["Promise","Twelve weeks to feel strong, sleep better and eat enough"],["Offer","Small online group of 8 to 10, €299. Founder group €199."],["Reach them","Gynaecology and physio practices, women's networks, company talks"],["Cost","About €100 per group"],["Success","8 paid places, and 6 women who finish"],["Stop if","Under 5 places sold in four weeks"]],
+w:"A group brings in about €2,400 to €3,000 at full price and shares your time between everyone. Let Gwen lead it and be its public voice. Avoid medical promises about menopause symptoms, and keep the screening you already wrote.",
+p:["Stronger at 45 than at 35.","Twelve weeks. Ten women. Two sessions a week.","Join the first group",[["Each week","Two 40-minute strength sessions, one live call"],["With Gwen, Rui and Basílio","Food, sleep and safe technique"],["€199 founder price","One group only, then €299"]]],
+en:`Most training plans weren't written for a woman of 45 with a job, bad sleep and no barbell.
+
+So we're starting a small group: twelve weeks, two short strength sessions a week, one live call. I'll cover food, Rui covers sleep and Basílio checks your technique.
+
+Ten places, €199 for the first group. Reply "strong" and I'll send you the details.
+
+Gwen`,
+de:`Die meisten Trainingspläne wurden nicht für eine Frau mit 45 geschrieben, die arbeitet, schlecht schläft und keine Langhantel hat.
+
+Deshalb starten wir eine kleine Gruppe: zwölf Wochen, zwei kurze Krafteinheiten pro Woche, ein Live-Termin. Ich übernehme die Ernährung, Rui den Schlaf und Basílio schaut auf die Technik.
+
+Zehn Plätze, 199 € für die erste Gruppe. Antworten Sie mit „stark“, dann schicke ich Ihnen die Details.
+
+Gwen`,
+wk:["Interview five women. Use their words on the page.","Publish the page and open a waiting list.","Visit two practices and one women's network.","Open sales for the founder group."]}];
+$("cmp").innerHTML=S.map(s=>`<tr><td>${s.n}</td>${s.r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("");
+let cur=0,lg="de";
+function draw(){const s=S[cur];$("pick").innerHTML=S.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===cur}">${i+1}. ${x.n}</button>`).join("");
+$("one").innerHTML=`<div class="strat"><div><div class="ph"><div class="top"><span>RGB Health</span><span>Menu</span></div><div class="hero" style="background:${s.c}"><b>${s.p[0]}</b>${s.p[1]}<br><span class="cta">${s.p[2]}</span></div>${s.p[3].map(x=>`<div class="sec"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}<div class="rgb"><i style="background:var(--R)"></i><i style="background:var(--G)"></i><i style="background:var(--B)"></i></div></div><p class="sm mut" style="text-align:center;margin:8px auto">Landing page template</p></div>
+<div><h2 style="margin-top:0">${s.n}</h2><dl class="facts">${s.f.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("")}</dl><p>${s.w}</p>
+<h3 style="margin-top:18px">First four weeks</h3><ol class="wk">${s.wk.map((x,i)=>`<li><b>Week ${i+1}</b><span>${x}</span></li>`).join("")}</ol>
+<h3 style="margin-top:18px">Message template</h3><div class="row"><button class="b" data-l="de" aria-pressed="${lg==="de"}">Deutsch</button><button class="b" data-l="en" aria-pressed="${lg==="en"}">English</button><button class="b" data-copy="msg">Copy</button></div><div class="msg" id="msg" lang="${lg}">${s[lg]}</div></div></div>`}
+$("pick").onclick=e=>{const b=e.target.closest("button");if(b){cur=+b.dataset.i;draw();$("pick").children[cur].focus({preventScroll:true});$("one").scrollIntoView({block:"start",behavior:"auto"})}};
+$("one").onclick=e=>{const b=e.target.closest("[data-l]");if(b){lg=b.dataset.l;draw();$("one").querySelector(`[data-l=${lg}]`).focus()}};draw();
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;const el=$(b.dataset.copy),t=b.textContent;try{await navigator.clipboard.writeText(el.textContent);b.textContent="Copied"}catch(x){const r=document.createRange();r.selectNodeContents(el);const q=getSelection();q.removeAllRanges();q.addRange(r);b.textContent="Selected, now copy"}setTimeout(()=>b.textContent=t,1800)});
+const T=[["Days 1 to 30: make it sellable",["Ask WKO which trade licence each of you needs","Check side-job rules with your employers, and whether you may name them","Publish the imprint and privacy policy","Interview ten working adults","Create one RGB Check that includes Rui","Choose one set of prices and update the Financial plan","Put one sample plan on the site","Make confirmation emails and payment work"]],["Days 31 to 60: first ten clients",["Offer ten founder places at €79","Time every session and report","Give one free and one paid company talk","Add the voluntary email sign-up to the colour test","Ask each client what nearly stopped them from booking"]],["Days 61 to 90: repeat what worked",["Move the RGB Check to €149","Contact 30 companies in total","Test the running video check at one club","Publish three real reviews with permission","Do the first 12-week tests as they come due","Fill in the day-90 table and drop the weakest strategy"]]];
+let done={};try{done=JSON.parse(store.get("rgb.mkt.todo"))||{}}catch(e){}
+$("todo").innerHTML=T.map((g,i)=>`<h3 style="margin-top:20px">${g[0]}</h3>${g[1].map((t,j)=>`<label class="ck"><input type="checkbox" data-k="${i}-${j}"${done[i+"-"+j]?" checked":""}><span>${t}</span></label>`).join("")}`).join("");
+function prog(){const x=[...document.querySelectorAll(".ck input")];$("prog").textContent=`${x.filter(c=>c.checked).length} of ${x.length} done. Ticks are saved on this device.`}
+$("todo").onchange=e=>{done[e.target.dataset.k]=e.target.checked;store.set("rgb.mkt.todo",JSON.stringify(done));prog()};prog();
+const V=["verdict","comp","strat","exp","days"];
+function show(v,top){if(!V.includes(v))v="verdict";V.forEach(x=>$(x).hidden=x!==v);document.querySelectorAll("#tabs button").forEach(b=>{b.setAttribute("aria-selected",b.dataset.v===v);b.setAttribute("aria-controls",b.dataset.v)});store.set("rgb.mkt.tab",v);if(top)scrollTo(0,0)}
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){show(b.dataset.v,1);b.scrollIntoView({inline:"center",block:"nearest"})}};show(store.get("rgb.mkt.tab")||"verdict");
+</script></body></html>
