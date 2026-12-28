@@ -162,8 +162,13 @@
   // tabs of this site take turns signing in; a tab that Android froze must not block the others, so wait 2.5 s at most
   function tabLock(name,_t,fn){if(!navigator.locks)return fn();const c=new AbortController(),t=setTimeout(()=>c.abort(),2500);let on=false;
    return navigator.locks.request(name,{signal:c.signal},()=>{on=true;clearTimeout(t);return fn()}).catch(e=>{if(on)throw e;return fn()})}
+  // an address left over from an earlier attempt must not touch the shared sign-in: only the tab that started signing in may finish it
+  function cleanUrl(){let mine=false;try{mine=sessionStorage.getItem("rgb_oauth")==="1";sessionStorage.removeItem("rgb_oauth")}catch(e){}
+   const u=new URL(location.href);let hit=false;if(/(^#|&)(access_token|error_description)=/.test(u.hash)){u.hash="";hit=true}
+   if(!mine&&u.searchParams.has("code")){u.searchParams.delete("code");hit=true}if(hit)history.replaceState(history.state,"",u.pathname+u.search+u.hash)}
   function init() {
     if (!$('tab-biz') || !window.supabase) return;
+    cleanUrl();
     db = window.supabase.createClient(SB, KEY, {auth:{flowType:"pkce",lock:tabLock}});
     const views = ['book', 'acc', 'plan', 'tm', 'mkt', 'test'];
     const pick = v => { views.forEach(x => { $('biz-' + x).hidden = x !== v; }); document.querySelectorAll('#biznav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); try { localStorage.setItem('perry.biz', v); } catch (e) {} if (v === 'acc') render(); };
@@ -177,6 +182,7 @@
     const qs = new URLSearchParams(location.search); if (qs.get('biz')) { start = qs.get('biz') === 'acc' ? 'acc' : 'book'; }
     pick(start);
     $('acc-google').onclick = async () => {
+      try{sessionStorage.setItem("rgb_oauth","1")}catch(e){}
       const { error } = await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname + '?biz=acc' } });
       if (error) $('acc-note').textContent = error.message;
     };
