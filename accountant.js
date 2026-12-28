@@ -159,9 +159,12 @@
   }
 
   // ---------- wiring ----------
+  // tabs of this site take turns signing in; a tab that Android froze must not block the others, so wait 2.5 s at most
+  function tabLock(name,_t,fn){if(!navigator.locks)return fn();const c=new AbortController(),t=setTimeout(()=>c.abort(),2500);let on=false;
+   return navigator.locks.request(name,{signal:c.signal},()=>{on=true;clearTimeout(t);return fn()}).catch(e=>{if(on)throw e;return fn()})}
   function init() {
     if (!$('tab-biz') || !window.supabase) return;
-    db = window.supabase.createClient(SB, KEY);
+    db = window.supabase.createClient(SB, KEY, {auth:{flowType:"pkce",lock:tabLock}});
     const views = ['book', 'acc', 'plan', 'tm', 'mkt', 'test'];
     const pick = v => { views.forEach(x => { $('biz-' + x).hidden = x !== v; }); document.querySelectorAll('#biznav button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); try { localStorage.setItem('perry.biz', v); } catch (e) {} if (v === 'acc') render(); };
     document.querySelectorAll('#biznav button').forEach(b => b.onclick = () => {
