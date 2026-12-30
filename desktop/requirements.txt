@@ -18,5 +18,7 @@ Pillow==10.4.0
 pywin32==306
 # Screen recording: bundles its own ffmpeg binary, nothing else to install.
 imageio-ffmpeg==0.5.1
+# Perry's own windows for his web pages (WebView2, part of Windows).
+pywebview==6.2.1; sys_platform == "win32"
 # Hand control (webcam -> mouse). MediaPipe brings its own OpenCV.
 mediapipe==0.10.21

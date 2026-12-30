@@ -20,8 +20,11 @@ LAUNCHER_ROOT = os.path.dirname(PERRY_ROOT)
 APPS = {
     "openscience": os.path.join("openscience", "run.py"),
     "meeting": os.path.join("meeting", "__main__.py"),
-    "dogs": None,                      # a window inside the perry package
+    "dogs": None,                      # windows inside the perry package
+    "web": None,
 }
+
+MODULES = {"dogs": "perry.dog_breeds", "web": "perry.webwin"}
 
 
 def frozen() -> bool:
@@ -46,7 +49,7 @@ def python() -> str:
 def command(name: str) -> list[str] | None:
     """The command line that starts an app, or None when it isn't here."""
     if APPS[name] is None:
-        return [sys.executable, "--app", name] if frozen() else [python(), "-m", "perry.dog_breeds"]
+        return [sys.executable, "--app", name] if frozen() else [python(), "-m", MODULES[name]]
     path = script(name)
     if path is None:
         return None
@@ -63,6 +66,9 @@ def run_app(args: list[str]) -> int:
         from perry.dog_breeds import _run_window
         _run_window()
         return 0
+    if name == "web":
+        from perry.webwin import main
+        return main(args[1:])
     path = script(name)
     if path is None:
         print(f"[Perry] {name} is not installed here.")
@@ -71,6 +77,10 @@ def run_app(args: list[str]) -> int:
         # keep papers and accounts outside the program folder, so updates don't touch them
         base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
         os.environ.setdefault("OPENSCI_DATA", os.path.join(base, "Perry", "openscience"))
+    import webbrowser
+    from perry import web, webwin
+    real_open = webbrowser.open       # the app opens its page: show it in a Perry window
+    webbrowser.open = lambda url, *a, **k: (web.open_window(url) or True) if webwin.key_for(url) else real_open(url, *a, **k)
     sys.argv = [path, *args[1:]]
     sys.path.insert(0, os.path.dirname(path))
     runpy.run_path(path, run_name="__main__")

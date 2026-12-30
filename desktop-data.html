@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Perry - your data</title><link rel="icon" href="favicon.png">
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#05080f;color:#cfefff;font:16px/1.5 system-ui,Segoe UI,sans-serif}
+main{width:min(520px,90vw)}img{width:96px;display:block;margin:0 0 12px}h1{font-size:24px;margin:0 0 8px}p{color:#9fb8c6;margin:0 0 14px}
+button{display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px 16px;border-radius:10px;border:1px solid #22d3ee55;background:#0a1420;color:#cfefff;font:inherit;cursor:pointer}
+button.go{background:#0e7490;border-color:#22d3ee;color:#fff;font-weight:600}button:hover{border-color:#22d3ee}</style></head>
+<body><main><img src="perry-head.png" alt="">
+<section id="ask" hidden><h1>Bring your boards and data here?</h1><p>Perry now has his own window. Your whiteboards, finance data and game progress are still stored in the browser where you used them.</p><div id="from"></div>
+<button id="later">Not now, ask me next time</button><button id="fresh">Start empty and don't ask again</button><p id="st"></p></section>
+<section id="send" hidden><h1>Move this browser's Perry data?</h1><p id="what"></p><p>It goes straight to the Perry app on this computer and nowhere else. That includes keys you typed into Perry's settings. A copy stays here. You may need to sign in to Biz again in the app.</p><button class="go" id="move">Move it to the Perry app</button></section>
+<section id="none" hidden><h1>Nothing to do here</h1><p>This page is used by the Perry app on Windows.</p></section></main>
+<script>
+(()=>{const $=i=>document.getElementById(i),show=i=>['ask','send','none'].forEach(x=>$(x).hidden=x!==i);
+const q=new URLSearchParams(location.hash.slice(1)),port=+q.get('port'),key=q.get('key');
+if(port>1023&&port<65536&&key){history.replaceState(null,'',location.pathname);const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith('sb-'))d[k]=localStorage.getItem(k)}
+  const b=Object.keys(d).filter(k=>k.startsWith('pwb.b:')).map(k=>k.slice(6));
+  $('what').textContent=Object.keys(d).length?`Found in this browser: ${b.length} whiteboard${b.length===1?'':'s'}${b.length?' ('+b.slice(0,4).join(', ')+(b.length>4?', …':'')+')':''} and Perry's other saved data.`:'This browser has no Perry data. Go back to the Perry window and choose the other browser.';
+  $('move').hidden=!Object.keys(d).length;$('move').onclick=()=>{const f=document.createElement('form');f.method='POST';f.action=`http://127.0.0.1:${port}/`;for(const [n,v] of [['key',key],['data',JSON.stringify(d)]]){const i=document.createElement('input');i.type='hidden';i.name=n;i.value=v;f.append(i)}document.body.append(f);f.submit()};show('send');return}
+const ask=async()=>{const api=window.pywebview.api,st=t=>$('st').textContent=t;$('from').innerHTML='';
+  for(const n of await api.browsers()){const b=document.createElement('button');b.className='go';b.textContent='Bring them from '+n;b.onclick=async()=>st(await api.bring(n)?`${n} is opening. Click "Move it to the Perry app" there.`:`${n} didn't open.`);$('from').append(b)}
+  $('later').onclick=()=>api.later();$('fresh').onclick=()=>api.fresh();window.perryImportFailed=()=>st('Some of it could not be stored. Nothing was removed from your browser; please try again.');show('ask')};
+if(window.pywebview&&window.pywebview.api&&window.pywebview.api.browsers)ask();else{addEventListener('pywebviewready',ask);setTimeout(()=>{if($('ask').hidden)show('none')},2500)}})();
+</script></body></html>

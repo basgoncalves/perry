@@ -86,6 +86,7 @@ class Perry:
         self.arm_window = float(cfg.get("arm_window_seconds", 8))
         self.require_claps = bool(cfg.get("require_claps", True))
         self._armed_until = 0.0
+        self._page_ear = None         # a Perry window waiting for one phrase
 
         # --- ears -----------------------------------------------------------
         # mic_device_index=None lets Windows pick. If that picks a dead device
@@ -170,8 +171,27 @@ class Perry:
         self.speaker.say_async(f"{self.name} online.")
 
     # ------------------------------------------------------------------- voice
+    def hear_for_page(self, timeout: float = 12) -> dict:
+        """The next phrase, for a page in Perry's window (chat, live conversation)."""
+        import queue
+        if not self.config.get("voice_enabled", True):
+            return {"error": "perry-off"}
+        ear = self._page_ear = queue.Queue(1)
+        try:
+            return {"text": ear.get(timeout=timeout)}
+        except queue.Empty:
+            return {"text": ""}
+        finally:
+            if self._page_ear is ear:
+                self._page_ear = None
+
     def on_phrase(self, text: str) -> None:
         self.hud.set_heard(f"heard: {text}")
+        ear = self._page_ear
+        if ear is not None:
+            self._page_ear = None
+            ear.put(text)
+            return
 
         if phrase_matches(text, self.always_on_phrases):
             self.wake()
@@ -387,15 +407,25 @@ class Perry:
         except OSError:
             return
 
+        def answer(conn):
+            import json
+            try:
+                with conn:
+                    asked = conn.recv(16)
+                    if asked.startswith(b"show"):
+                        self.hud.show()
+                    elif asked.startswith(b"hear"):
+                        conn.sendall(json.dumps(self.hear_for_page()).encode() + b"\n")
+            except OSError:
+                pass
+
         def loop():
             while True:
                 try:
                     conn, _ = srv.accept()
-                    with conn:
-                        if conn.recv(16).startswith(b"show"):
-                            self.hud.show()
                 except OSError:
                     return
+                threading.Thread(target=answer, args=(conn,), daemon=True).start()
 
         threading.Thread(target=loop, daemon=True, name="perry-instance").start()
 

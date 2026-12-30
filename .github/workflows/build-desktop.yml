@@ -43,6 +43,10 @@ jobs:
           --collect-all speech_recognition
           --collect-all imageio_ffmpeg
           --collect-all mediapipe
+          --collect-all webview
+          --collect-all clr_loader
+          --collect-all pythonnet
+          --collect-all bottle
           --collect-submodules pyttsx3
           --hidden-import comtypes.stream
           --hidden-import win32timezone
@@ -87,6 +91,34 @@ jobs:
           Start-Sleep 6
           if ($dogs.HasExited) { throw "Dog breed picker closed by itself" }
           Get-Process Perry -ErrorAction SilentlyContinue | Stop-Process -Force
+
+      - name: Window test (pages open in Perry's own window and keep their data)
+        shell: pwsh
+        run: |
+          # the page the window needs must be online first
+          foreach ($i in 1..40) { try { Invoke-WebRequest https://basgoncalves.github.io/perry/desktop-data.html -UseBasicParsing | Out-Null; break } catch { Start-Sleep 10 } }
+          foreach ($run in 1, 2) {
+            $env:PERRY_WEB_SELFTEST = "$env:RUNNER_TEMP\web$run.json"
+            $p = Start-Process dist\Perry\Perry.exe -ArgumentList "--app web https://basgoncalves.github.io/perry/#board" -PassThru
+            foreach ($i in 1..100) { if (Test-Path $env:PERRY_WEB_SELFTEST) { break }; Start-Sleep 2 }
+            if (!(Test-Path $env:PERRY_WEB_SELFTEST)) { throw "the window never reported (run $run)" }
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
+            [Drawing.Graphics]::FromImage($bmp).CopyFromScreen(0, 0, 0, 0, $bmp.Size); $bmp.Save("$env:RUNNER_TEMP\web$run.png")
+            $r = Get-Content $env:PERRY_WEB_SELFTEST -Raw; Write-Host "run $run $r"; $r = $r | ConvertFrom-Json
+            if ($r.error -or !$r.board -or $r.kept -ne 900000 -or $r.session_copied -or !$r.voice -or !$r.reused) { throw "window test failed" }
+            if ($run -eq 1 -and !$r.asks_first) { throw "did not offer to bring the data over" }
+            $p.WaitForExit(20000) | Out-Null
+          }
+          Remove-Item Env:PERRY_WEB_SELFTEST
+          Remove-Item -Recurse -Force "$env:LOCALAPPDATA\Perry\web" -ErrorAction SilentlyContinue
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: window-screenshots
+          path: ${{ runner.temp }}/web*.png
+          retention-days: 3
 
       - name: Build installer (Inno Setup)
         shell: pwsh

@@ -452,6 +452,11 @@ class PerryHUD:
 
     def _on_right_click(self, e):
         i = self._bubble_at(e.x, e.y)
+        if i >= 0 and self.items()[i][0].startswith("web:"):     # the page in a real browser
+            from perry import web
+            self._menu_target = 0.0
+            web.open_in_browser(web.url_for(self.items()[i][0][4:]))
+            return self.set_status("Opened in the browser")
         if i >= 0 and self.items()[i][0].startswith("custom:"):
             self._add_dialog(edit=int(self.items()[i][0].split(":")[1]))
 

@@ -15,7 +15,8 @@ set "auto_update": false in config.json.
 Using Perry
 - Ctrl + Alt + P summons him (bottom-right corner).
 - Click Perry for the same ring as the website: Chat, Finance, Market, Biz,
-  Office, Games... each opens in its own app window. The ring follows the
+  Office, Games... each opens in Perry's
+  own window (right-click a balloon for the browser instead). The ring follows the
   website's menu, so new pages appear by themselves.
 - "This PC" in that ring holds what only the desktop can do: restore session,
   VS Code, scripts, hand mouse, screenshots, Task Manager, your own balloons.

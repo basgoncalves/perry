@@ -1,10 +1,8 @@
 """
 web.py — Perry Online (https://basgoncalves.github.io/perry/) inside desktop Perry.
 
-Each section of the web app opens in its own chromeless app window (Edge or
-Chrome --app mode), so it looks like part of Perry rather than a browser tab.
-Your finance data stays in that browser profile's localStorage, exactly as on
-the website. Falls back to the default browser if neither is found.
+Each section opens in Perry's own window (webwin.py), not in a browser. The
+pages keep their data in that window's own storage, %LOCALAPPDATA%\\Perry\\web.
 """
 
 from __future__ import annotations
@@ -91,33 +89,49 @@ def url_for(section: str = "perry") -> str:
     return BASE_URL + ("#" + section if label_for(section) else "")
 
 
-def _app_browser() -> str | None:
-    for name in ("msedge", "chrome"):
-        p = shutil.which(name)
-        if p:
-            return p
+def browsers() -> list[tuple[str, str]]:
+    """(name, path) of Edge and Chrome, whichever are installed."""
     roots = [os.environ.get(k, "") for k in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA")]
-    for r in roots:
-        for sub in (r"Microsoft\Edge\Application\msedge.exe", r"Google\Chrome\Application\chrome.exe"):
-            p = os.path.join(r, sub)
-            if r and os.path.exists(p):
-                return p
-    return None
+    out = []
+    for name, cmd, sub in (("Edge", "msedge", r"Microsoft\Edge\Application\msedge.exe"),
+                           ("Chrome", "chrome", r"Google\Chrome\Application\chrome.exe")):
+        p = shutil.which(cmd) or next((q for q in (os.path.join(r, sub) for r in roots if r)
+                                       if os.path.exists(q)), None)
+        if p:
+            out.append((name, p))
+    return out
+
+
+def open_in_browser(url: str) -> None:
+    """The way out: right-click a balloon, or a PC without WebView2."""
+    found = browsers()
+    try:
+        if found:
+            subprocess.Popen([found[0][1], f"--app={url}", "--window-size=1280,860"],
+                             creationflags=_NO_WINDOW,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return
+    except OSError:
+        pass
+    webbrowser.open(url)
+
+
+def open_window(url: str) -> None:
+    """Show a page in Perry's own window (perry/webwin.py)."""
+    from perry import bundled, webwin
+    if webwin.ask_running(url):
+        return
+    try:
+        subprocess.Popen(bundled.command("web") + [url], creationflags=_NO_WINDOW,
+                         cwd=bundled.PERRY_ROOT,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        open_in_browser(url)
 
 
 def open_section(section: str = "perry") -> str:
-    url = url_for(section)
-    exe = _app_browser()
-    try:
-        if exe:
-            subprocess.Popen([exe, f"--app={url}", "--window-size=1280,860"],
-                             creationflags=_NO_WINDOW,
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        else:
-            webbrowser.open(url)
-    except Exception:
-        webbrowser.open(url)
-    return f"Opening Perry Online — {label_for(section) or 'Home'}."
+    open_window(url_for(section))
+    return f"Opening {label_for(section) or 'Home'}."
 
 
 def _opener(section):
