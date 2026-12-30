@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--ui);color:var(--tx);font:14px system-ui,Segoe UI,sans-serif;-webkit-user-select:none;user-select:none}
 #menu{position:fixed;left:0;right:0;top:0;height:30px;display:flex;align-items:center;background:#252838;border-bottom:1px solid #11131c;z-index:7;padding:0 4px;gap:2px}
-.mi{position:relative;padding:0 10px;height:26px;line-height:26px;border-radius:4px;cursor:default;font-size:13px}
+.mi{position:relative;white-space:nowrap;padding:0 10px;height:26px;line-height:26px;border-radius:4px;cursor:default;font-size:13px}
 .mi:hover,.mi.open{background:#3a3f5a}
 .dd{display:none;position:absolute;left:0;top:27px;min-width:240px;background:#262a3c;border:1px solid #11131c;border-radius:6px;box-shadow:0 8px 24px #000a;padding:4px 0}
 .mi.open .dd{display:block}
@@ -68,6 +68,19 @@ input[type=color]{width:30px;height:24px;padding:0;border:0;background:none}
 .card .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .card p{color:var(--mut);margin:6px 0;line-height:1.4}
 .list button{display:block;width:100%;text-align:left;margin:4px 0}
+#slides{position:fixed;left:44px;top:70px;bottom:52px;width:176px;background:#191c2a;border-right:1px solid #11131c;display:none;flex-direction:column;z-index:5}
+body.slides #slides{display:flex}
+body.slides #cv{left:220px;width:calc(100% - 220px)}
+#slides .bar{display:flex;gap:4px;padding:6px;flex:none}#slides .bar button{flex:1 1 auto;height:30px;border-radius:5px;font-size:11px;padding:0 3px;white-space:nowrap}
+#slides .bar .go{background:#2d4a42;border-color:var(--acc);color:#7ff0c6}
+#slList{flex:1;overflow:auto;padding:2px 8px 8px}
+.sl{position:relative;margin:0 0 8px;cursor:pointer;flex:none}.sl canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:4px;outline:1px solid #3a3f5a}
+.sl.on canvas{outline:2px solid var(--acc)}.sl i{position:absolute;left:4px;top:4px;font:600 11px system-ui;background:#000a;color:#fff;border-radius:3px;padding:1px 5px}
+.sl .tl{display:none;gap:2px;margin-top:4px}.sl.on .tl{display:flex}.sl .tl button{flex:1;height:26px;border-radius:4px;font-size:12px;padding:0}
+#slMenu{display:none;grid-template-columns:1fr 1fr;gap:4px;padding:0 6px 6px;flex:none}#slMenu.show{display:grid}#slMenu button{height:28px;font-size:12px;border-radius:4px;padding:0 2px}
+#show{position:fixed;inset:0;background:#000;z-index:40;display:none;cursor:none;touch-action:none}#show.on{display:block}#show canvas{position:absolute;inset:0;margin:auto}
+@media(max-width:760px){#slides{right:0;top:auto;width:auto;height:142px;border-right:0;border-top:1px solid #11131c}body.slides #cv{left:44px;width:calc(100% - 44px);height:calc(100% - 264px)}
+ #slList{display:flex;gap:8px;overflow:auto hidden;padding:2px 8px}.sl{width:112px}.sl .tl button{height:24px}#slMenu{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -75,7 +88,7 @@ input[type=color]{width:30px;height:24px;padding:0;border:0;background:none}
   <div class="mi" id="home" title="Back to Perry">⌂</div>
   <div class="mi" data-m="file">File<div class="dd">
     <a data-c="new">New board<kbd>Ctrl+Alt+N</kbd></a><a data-c="boards">Open board…<kbd>Ctrl+O</kbd></a><a data-c="openFile">Open .json file…</a><hr>
-    <a data-c="ghSaveNow">Save to GitHub<kbd>Ctrl+S</kbd></a><a data-c="saveFile">Download .json</a><a data-c="png">Export PNG…<kbd>Ctrl+E</kbd></a><hr>
+    <a data-c="ghSaveNow">Save to GitHub<kbd>Ctrl+S</kbd></a><a data-c="saveFile">Download .json</a><a data-c="png">Export PNG…<kbd>Ctrl+E</kbd></a><a data-c="pptx">Export PowerPoint (.pptx)<kbd>Ctrl+Shift+E</kbd></a><hr>
     <a data-c="gh">GitHub sync settings…</a></div></div>
   <div class="mi" data-m="edit">Edit<div class="dd">
     <a data-c="undo">Undo<kbd>Ctrl+Z</kbd></a><a data-c="redo">Redo<kbd>Ctrl+Y</kbd></a><hr>
@@ -84,6 +97,9 @@ input[type=color]{width:30px;height:24px;padding:0;border:0;background:none}
     <a data-c="zi">Zoom in<kbd>+</kbd></a><a data-c="zo">Zoom out<kbd>−</kbd></a><a data-c="z100">Zoom 100%<kbd>1</kbd></a><a data-c="fit">Fit to content<kbd>5</kbd></a><hr>
     <a data-c="bg:dark">Background: dark</a><a data-c="bg:light">Background: white</a><a data-c="bg:grid">Background: grid</a><a data-c="bg:dots">Background: dots</a><hr>
     <a data-c="finger">Fingers draw too (toggle)</a><hr><a data-c="fs">Full screen<kbd>F11</kbd></a></div></div>
+  <div class="mi" data-m="slides">Slides<div class="dd">
+    <a data-c="slides">Slide mode (on / off)<kbd>S</kbd></a><a data-c="slPresent">Present<kbd>F5</kbd></a><a data-c="pptx">Export PowerPoint (.pptx)<kbd>Ctrl+Shift+E</kbd></a><hr>
+    <a data-c="sl:title">New title slide</a><a data-c="sl:content">New slide: title + text</a><a data-c="sl:two">New slide: two columns</a><a data-c="sl:blank">New blank slide</a><a data-c="slWrap">Make a slide from the selection</a></div></div>
   <div class="mi" data-m="ins">＋ Insert<div class="dd">
     <a data-c="ins3d">3D model / STL…<kbd>Ctrl+Shift+3</kbd></a><a data-c="insImg">Picture…</a><hr><a data-c="tool:node">Mind-map node<kbd>N</kbd></a><a data-c="tool:link">Connector<kbd>L</kbd></a></div></div>
   <div class="mi" data-m="obj">Object<div class="dd">
@@ -122,7 +138,12 @@ input[type=color]{width:30px;height:24px;padding:0;border:0;background:none}
   <button data-t="link" title="Connector (L)">⤳</button>
   <hr>
   <button data-t="pan" title="Pan (Space)">✋</button>
+  <hr>
+  <button id="slBtn" title="Slide mode (S)">▤</button>
 </div>
+<div id="slides"><div class="bar"><button id="slAdd" title="Add a slide">＋ Slide</button><button id="slPlay" title="Present (F5)">▶ Show</button><button id="slOut" class="go" title="Export PowerPoint">⤓ PPTX</button></div>
+  <div id="slMenu"><button data-k="title">Title</button><button data-k="content">Text</button><button data-k="two">2 columns</button><button data-k="blank">Blank</button></div><div id="slList"></div></div>
+<div id="show"><canvas></canvas></div>
 <canvas id="cv"></canvas>
 <div id="palette"><div id="colors"></div></div>
 <div id="status"><span id="hint"></span><span class="sp"></span><button id="qc" title="Quick circle">◎</button><button id="zo">−</button><span id="zl">100%</span><button id="zi">+</button><button id="fit" title="Fit to content">⤢</button></div>
@@ -137,6 +158,7 @@ input[type=color]{width:30px;height:24px;padding:0;border:0;background:none}
 <p><b>Mind map:</b> Tab add child · Enter edit / finish · Shift+Enter new line · Del delete</p>
 <p><b>File:</b> Ctrl+S save to GitHub · Ctrl+O open · Ctrl+E export PNG · Ctrl+Alt+N new</p>
 <p><b>View:</b> + / − zoom · 1 = 100% · 5 = fit · Ctrl+wheel or pinch to zoom</p>
+<p><b>Slides:</b> S slide mode · Page Up / Page Down previous or next slide · F5 present · Ctrl+Shift+E export .pptx · in a text box, start a line with "- " for a bullet</p>
 <p><b>Stylus:</b> pressure sets width · eraser end erases · quick circle: hold the pen or a finger still ½ s, press the side button while touching, or double-press it while hovering · fingers pan unless ☝ is on</p>
 <div class="row"><button class="close">Close</button></div></div></div>
 <div class="sheet" id="penSheet"><div class="card"><h3>Pen button test</h3>
@@ -175,6 +197,7 @@ input[type=color]{width:30px;height:24px;padding:0;border:0;background:none}
   <p id="ghSt"></p>
 </div></div>
 
+<script src="whiteboard-pptx.js?v=1.0.0"></script>
 <script>
 (()=>{
 'use strict';
@@ -191,12 +214,12 @@ let tool=LS.get('tool','pen'),color=LS.get('color','#ffffff'),width=LS.get('w',3
 let fingerDraws=LS.get('finger',false),penSeen=false,arrow=LS.get('arrow',true);
 let sel=null; // {kind,id}
 let undoS=[],redoS=[];
-function blank(name){return{name,bg:'dark',lstyle:'curve',nodes:[],edges:[],strokes:[],images:[],imgData:{},updated:Date.now()}}
-const snap=()=>JSON.stringify({nodes:B.nodes,edges:B.edges,strokes:B.strokes,images:B.images});
+function blank(name){return{name,bg:'dark',lstyle:'curve',nodes:[],edges:[],strokes:[],images:[],slides:[],imgData:{},updated:Date.now()}}
+const snap=()=>JSON.stringify({nodes:B.nodes,edges:B.edges,strokes:B.strokes,images:B.images,slides:B.slides});
 function commit(){undoS.push(lastSnap);if(undoS.length>200)undoS.shift();redoS=[];lastSnap=snap();changed()}
 let lastSnap=snap();
-function restore(s){const o=JSON.parse(s);B.nodes=o.nodes;B.edges=o.edges;B.strokes=o.strokes;B.images=o.images||[];lastSnap=s;sel=null;msel=null;changed()}
-function changed(){B.updated=Date.now();saveLocal();scheduleGH();draw();$('undo').disabled=!undoS.length;$('redo').disabled=!redoS.length}
+function restore(s){const o=JSON.parse(s);B.nodes=o.nodes;B.edges=o.edges;B.strokes=o.strokes;B.images=o.images||[];B.slides=o.slides||[];lastSnap=s;sel=null;msel=null;changed()}
+function changed(){B.updated=Date.now();saveLocal();scheduleGH();draw();slRefresh();$('undo').disabled=!undoS.length;$('redo').disabled=!redoS.length}
 
 /* ---------- canvas sizing ---------- */
 let W=0,H=0,DPR=1;
@@ -207,7 +230,18 @@ function evPt(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.cl
 
 /* ---------- geometry ---------- */
 const FONT='system-ui,Segoe UI,sans-serif';
+const padB=n=>n.fs*.35,BUL=/^\s*[-•*]\s+/;
+// a text box (n.bw = its width) wraps; other nodes grow with their text
+function textLines(n,text=n.text){if(!n.bw)return(text||'').split('\n').map(t=>({t}));
+  cx.save();cx.font=`${n.bold?'600 ':''}${n.fs}px ${FONT}`;const out=[];
+  for(let para of(text||'').split('\n')){const b=BUL.exec(para),ind=b?n.fs*1.1:0,max=n.bw-padB(n)*2-ind;if(b)para=para.slice(b[0].length);let line='',first=true;
+    const push=()=>{out.push({t:line,ind,b:!!b&&first});first=false};
+    for(let w of para.split(' ')){const t=line?line+' '+w:w;if(cx.measureText(t).width<=max||!line&&cx.measureText(w).width<=max){line=t;continue}if(line)push();
+      while(cx.measureText(w).width>max&&w.length>1){let i=w.length-1;while(i>1&&cx.measureText(w.slice(0,i)).width>max)i--;line=w.slice(0,i);push();w=w.slice(i)}line=w}
+    push()}
+  cx.restore();return out}
 function measure(n){
+  if(n.bw){const top=n.h?n.y-n.h/2:null;n.w=n.bw;n.h=Math.max(1,textLines(n).length)*n.fs*1.25+n.fs*.3;if(top!=null)n.y=top+n.h/2;return} // grows downwards
   const lines=(n.text||' ').split('\n');cx.save();cx.font=`${n.bold?'600 ':''}${n.fs}px ${FONT}`;
   let mw=0;for(const l of lines)mw=Math.max(mw,cx.measureText(l||' ').width);cx.restore();
   const pad=n.shape==='none'?4:n.shape==='ellipse'?n.fs*1.4:n.fs*0.9;
@@ -248,18 +282,22 @@ function drawNode(c,n,hi){const x=n.x-n.w/2,y=n.y-n.h/2,col=inkFor(n.color);c.sa
     c.fillStyle=col;c.globalAlpha=B.bg==='dark'?.22:.16;c.fill();c.globalAlpha=1;c.lineWidth=2.2;c.strokeStyle=col;c.stroke()}
   if(hi){c.setLineDash([6,4]);c.strokeStyle='#38d39f';c.lineWidth=2/view.s;rr(c,x-6,y-6,n.w+12,n.h+12,10);c.stroke();c.setLineDash([])}
   if(n!==editing){c.fillStyle=B.bg==='dark'?'#f2f3fa':'#16182a';if(n.shape==='none')c.fillStyle=col;c.font=`${n.bold?'600 ':''}${n.fs}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';
-    const lines=(n.text||'').split('\n'),lh=n.fs*1.25;lines.forEach((l,i)=>c.fillText(l,n.x,n.y+(i-(lines.length-1)/2)*lh))}
+    const hint=!n.text&&n.ph&&c===cx;if(hint)c.globalAlpha=.4;const lines=textLines(n,hint?n.ph:n.text),lh=n.fs*1.25,L=n.align==='left';c.textAlign=L?'left':'center';
+    lines.forEach((l,i)=>{const y=n.y+(i-(lines.length-1)/2)*lh,x=L?n.x-n.w/2+padB(n)+(l.ind||0):n.x+(l.ind||0)/2;c.fillText(l.t,x,y);if(l.b)c.fillText('•',L?x-n.fs*.8:x-c.measureText(l.t).width/2-n.fs*.6,y)});
+    if(n.bw&&c===cx){c.globalAlpha=.35;c.setLineDash([4,4]);c.lineWidth=1/view.s;c.strokeStyle=c.fillStyle;c.strokeRect(n.x-n.w/2,n.y-n.h/2,n.w,n.h)}}
   c.restore()}
 function drawEdge(c,e,hi){const P=edgePath(e);if(!P)return;const col=inkFor(e.color);c.save();c.strokeStyle=hi?'#38d39f':col;c.lineWidth=e.w||2.2;c.lineCap='round';c.lineJoin='round';c.beginPath();
   if(P.t==='l'){c.moveTo(...P.p1);c.lineTo(...P.p2)}else if(P.t==='e'){c.moveTo(...P.pts[0]);for(const q of P.pts.slice(1))c.lineTo(...q)}else{c.moveTo(...P.p1);c.bezierCurveTo(...P.c1,...P.c2,...P.p2)}c.stroke();
   if(e.arrow){const S=edgeSamples(P),a=S[S.length-2],b=S[S.length-1],an=Math.atan2(b[1]-a[1],b[0]-a[0]),L=8+(e.w||2)*2.2;c.fillStyle=c.strokeStyle;c.beginPath();c.moveTo(...b);c.lineTo(b[0]-L*Math.cos(an-.42),b[1]-L*Math.sin(an-.42));c.lineTo(b[0]-L*Math.cos(an+.42),b[1]-L*Math.sin(an+.42));c.closePath();c.fill()}
   c.restore()}
+let plainBg=false;
 function drawBg(c,vx,vy,vw,vh,s,transparent){if(!transparent){c.fillStyle=BG[B.bg];c.fillRect(vx,vy,vw,vh)}
-  if(B.bg==='grid'||B.bg==='dots'){const g=32;let step=g;while(step*s<14)step*=2;c.save();c.fillStyle=c.strokeStyle=B.bg==='grid'?'#e3e6ef':'#c9ccd8';c.lineWidth=1/s;
+  if(!plainBg&&(B.bg==='grid'||B.bg==='dots')){const g=32;let step=g;while(step*s<14)step*=2;c.save();c.fillStyle=c.strokeStyle=B.bg==='grid'?'#e3e6ef':'#c9ccd8';c.lineWidth=1/s;
     const x0=Math.floor(vx/step)*step,y0=Math.floor(vy/step)*step;
     if(B.bg==='grid'){c.beginPath();for(let x=x0;x<vx+vw;x+=step){c.moveTo(x,vy);c.lineTo(x,vy+vh)}for(let y=y0;y<vy+vh;y+=step){c.moveTo(vx,y);c.lineTo(vx+vw,y)}c.stroke()}
     else{const r=1.4/s;for(let x=x0;x<vx+vw;x+=step)for(let y=y0;y<vy+vh;y+=step){c.fillRect(x-r,y-r,r*2,r*2)}}c.restore()}}
 function scene(c,s,vx,vy,vw,vh,transparent,ui){drawBg(c,vx,vy,vw,vh,s,transparent);
+  if(ui)drawFrames(c,s);
   for(const im of B.images)drawImage(c,im);
   for(const st of B.strokes)if(st.under)drawStroke(c,st);
   for(const e of B.edges)drawEdge(c,e,ui&&sel&&sel.kind==='edge'&&sel.id===e.id);
@@ -267,6 +305,7 @@ function scene(c,s,vx,vy,vw,vh,transparent,ui){drawBg(c,vx,vy,vw,vh,s,transparen
   for(const n of B.nodes)drawNode(c,n,ui&&sel&&sel.kind==='node'&&sel.id===n.id);
   for(const st of B.strokes)if(!st.under)drawStroke(c,st);
   if(cur)drawStroke(c,cur);
+  if(ui&&slideMode&&B.slides[curSl]){const f=B.slides[curSl];c.save();c.fillStyle='#0b0d16b8';c.beginPath();c.rect(vx,vy,vw,vh);c.rect(f.x,f.y,f.w,f.h);c.fill('evenodd');c.restore()}
   if(ui&&sel&&sel.kind==='stroke'){const st=B.strokes.find(q=>q.id===sel.id);if(st){const b=bbox(st.pts,st.w);c.save();c.setLineDash([6,4]);c.strokeStyle='#38d39f';c.lineWidth=1.5/s;c.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);c.restore()}}
   if(ui&&msel){c.save();c.setLineDash([6,4]);c.strokeStyle='#38d39f';c.lineWidth=1.5/s;for(const n of msel.nodes)c.strokeRect(n.x-n.w/2-6,n.y-n.h/2-6,n.w+12,n.h+12);for(const st of msel.strokes){const b=bbox(st.pts,st.w);c.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1])}
     for(const im of msel.images){const q=imgCorners(im);c.beginPath();c.moveTo(...q[0]);for(const p of q.slice(1))c.lineTo(...p);c.closePath();c.stroke()}
@@ -277,7 +316,7 @@ function scene(c,s,vx,vy,vw,vh,transparent,ui){drawBg(c,vx,vy,vw,vh,s,transparen
   if(ui&&marq){c.save();c.fillStyle='#38d39f22';c.strokeStyle='#38d39f';c.lineWidth=1/s;c.setLineDash([5,4]);const x=Math.min(marq[0],marq[2]),y=Math.min(marq[1],marq[3]),w=Math.abs(marq[2]-marq[0]),h=Math.abs(marq[3]-marq[1]);c.fillRect(x,y,w,h);c.strokeRect(x,y,w,h);c.restore()}
   if(ui&&eraserPos){c.save();c.strokeStyle='#ff5c5c';c.lineWidth=1.5/s;c.beginPath();c.arc(eraserPos[0],eraserPos[1],eraseR(),0,7);c.stroke();c.restore()}}
 const imgCache=new Map();
-function imgOf(im){const src=B.imgData[im.key];if(!src)return null;let el=imgCache.get(im.key);if(!el){el=new Image();el.onload=()=>draw();el.src=src;imgCache.set(im.key,el)}return el.complete&&el.naturalWidth?el:null}
+function imgOf(im){const src=B.imgData[im.key];if(!src)return null;let el=imgCache.get(im.key);if(!el){el=new Image();el.onload=()=>{draw();slRefresh()};el.src=src;imgCache.set(im.key,el)}return el.complete&&el.naturalWidth?el:null}
 function drawImage(c,im){const el=imgOf(im);c.save();c.translate(im.x,im.y);c.rotate(im.rot||0);c.scale(im.fx?-1:1,im.fy?-1:1);
   if(el)c.drawImage(el,-im.w/2,-im.h/2,im.w,im.h);else{c.strokeStyle='#888';c.setLineDash([6,4]);c.strokeRect(-im.w/2,-im.h/2,im.w,im.h)}
   c.restore();if(im.scene&&c===cx){c.save();c.font='600 12px system-ui';c.fillStyle='#38d39f';c.fillText('3D',im.x-im.w/2+4,im.y-im.h/2+14);c.restore()}}
@@ -292,7 +331,7 @@ function contentBox(){let bb=null;const add=r=>{bb=bb?[Math.min(bb[0],r[0]),Math
 /* ---------- input ---------- */
 const pointers=new Map();let gesture=null,cur=null,act=null,linkDrag=null,eraserPos=null,editing=null,spaceDown=false;
 const eraseR=()=>Math.max(8,width*2.5)/view.s;
-function setTool(t){if(t!=='sel')msel=null;tool=t;LS.set('tool',t);document.querySelectorAll('#tools button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));cv.style.cursor=t==='pan'?'grab':t==='sel'?'default':'crosshair';if(t!=='sel'&&t!=='node'&&t!=='link'){sel=null;draw()}}
+function setTool(t){if(t!=='sel')msel=null;tool=t;LS.set('tool',t);document.querySelectorAll('#tools button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));cv.style.cursor=t==='pan'?'grab':t==='sel'?'default':'crosshair';if(t!=='sel'&&t!=='node'&&t!=='link'){sel=null;draw()}}
 cv.addEventListener('pointerdown',e=>{
   if(e.pointerType==='pen'&&(e.buttons&2||e.button===2)){barrelDown=true;openRadialAt(e);return}
   if(trackBarrel(e)||e.button===2)return;
@@ -334,7 +373,7 @@ const snapM=m=>JSON.parse(JSON.stringify({nodes:m.nodes,strokes:m.strokes,images
 function restoreM(m,o){m.nodes.forEach((n,i)=>Object.assign(n,o.nodes[i]));m.strokes.forEach((st,i)=>Object.assign(st,o.strokes[i]));m.images.forEach((im,i)=>Object.assign(im,o.images[i]))}
 // geometric transform about centre c: matrix [a,b,c,d] applied to offsets; f = uniform scale for sizes; ang = rotation for images
 function xformM(m,c,a,b,cc,d,f,ang,flipX,flipY){const T=(x,y)=>{const dx=x-c[0],dy=y-c[1];return[c[0]+a*dx+b*dy,c[1]+cc*dx+d*dy]};
-  for(const n of m.nodes){[n.x,n.y]=T(n.x,n.y);if(f!==1){n.fs=Math.max(6,Math.round(n.fs*f*10)/10);measure(n)}}
+  for(const n of m.nodes){[n.x,n.y]=T(n.x,n.y);if(f!==1){n.fs=Math.max(6,Math.round(n.fs*f*10)/10);if(n.bw){n.bw*=f;n.h*=f}measure(n)}}
   for(const st of m.strokes){st.pts=st.pts.map(q=>{const [x,y]=T(q[0],q[1]);return[x,y,q[2]]});if(f!==1)st.w=Math.max(.5,st.w*f)}
   for(const im of m.images){[im.x,im.y]=T(im.x,im.y);im.w*=f;im.h*=f;im.rot=(im.rot||0)+(ang||0);if(flipX)im.fx=!im.fx;if(flipY)im.fy=!im.fy}}
 const rotM=(m,c,t)=>xformM(m,c,Math.cos(t),-Math.sin(t),Math.sin(t),Math.cos(t),1,t);
@@ -424,9 +463,9 @@ function mkEdge(a,b){return{id:uid(),a,b,color:B.nodes.find(n=>n.id===a)?.color|
 let editIsNew=false;
 function startEdit(n,isNew){editing=n;editIsNew=!!isNew;sel={kind:'node',id:n.id};placeEd();ed.value=n.text;ed.style.display='block';ed.focus();ed.select();draw()}
 function placeEd(){const n=editing;if(!n)return;const r=cv.getBoundingClientRect(),w=Math.max(n.w,140)*view.s,h=Math.max(n.h,n.fs*2.4)*view.s;
-  Object.assign(ed.style,{left:r.left+view.x+n.x*view.s-w/2+'px',top:r.top+view.y+n.y*view.s-h/2+'px',width:w+'px',height:h+'px',fontSize:n.fs*view.s+'px',fontWeight:n.bold?600:400})}
+  Object.assign(ed.style,{left:r.left+view.x+n.x*view.s-w/2+'px',top:r.top+view.y+n.y*view.s-h/2+'px',width:w+'px',height:h+'px',fontSize:n.fs*view.s+'px',fontWeight:n.bold?600:400,textAlign:n.align==='left'?'left':'center'})}
 ed.addEventListener('input',()=>{editing.text=ed.value;measure(editing);placeEd();draw()});
-ed.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();finishEdit()}else if(e.key==='Escape'){finishEdit()}else if(e.key==='Tab'){e.preventDefault();const n=editing;finishEdit();child(n)}});
+ed.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!(editing.role==='body')){e.preventDefault();finishEdit()}else if(e.key==='Escape'){finishEdit()}else if(e.key==='Tab'){e.preventDefault();const n=editing;finishEdit();child(n)}});
 ed.addEventListener('blur',()=>setTimeout(()=>{if(editing&&document.activeElement!==ed)finishEdit()},50));
 function finishEdit(){const n=editing;if(!n)return;editing=null;ed.style.display='none';n.text=ed.value.replace(/\s+$/,'');
   if(!n.text.trim()&&editIsNew){B.nodes=B.nodes.filter(q=>q!==n);B.edges=B.edges.filter(q=>q.a!==n.id&&q.b!==n.id);sel=null;draw();if(snap()!==lastSnap)commit();return}
@@ -440,7 +479,7 @@ const ci=document.createElement('input');ci.type='color';ci.title='Custom colour
 function setColor(c){color=c;LS.set('color',c);cg.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',b.dataset.c===c));applyToSel(o=>o.color=c)}
 cg.addEventListener('click',e=>{const b=e.target.closest('.sw');if(b)setColor(b.dataset.c)});ci.addEventListener('input',()=>setColor(ci.value));
 function applyToSel(f){if(msel){msel.nodes.forEach(n=>{f(n,'node');measure(n)});msel.strokes.forEach(st=>f(st,'stroke'));commit();return}if(!sel)return;const o=sel.kind==='node'?B.nodes.find(n=>n.id===sel.id):sel.kind==='edge'?B.edges.find(n=>n.id===sel.id):B.strokes.find(n=>n.id===sel.id);if(o){f(o,sel.kind);if(sel.kind==='node')measure(o);commit()}}
-$('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.t)});
+$('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t)setTool(b.dataset.t)});
 $('w').value=width;$('w').addEventListener('input',()=>{width=+$('w').value;LS.set('w',width)});$('w').addEventListener('change',()=>applyToSel((o,k)=>{if(k!=='node')o.w=k==='stroke'&&o.hl?width*4:width}));
 $('shape').addEventListener('change',()=>applyToSel((o,k)=>{if(k==='node')o.shape=$('shape').value}));
 $('fs').addEventListener('change',()=>applyToSel((o,k)=>{if(k==='node')o.fs=+$('fs').value}));
@@ -455,9 +494,9 @@ function redo(){if(!redoS.length)return;undoS.push(lastSnap);restore(redoS.pop()
 function delSel(){if(msel){const ids=new Set(msel.nodes.map(n=>n.id));B.nodes=B.nodes.filter(n=>!ids.has(n.id));B.edges=B.edges.filter(e=>!ids.has(e.a)&&!ids.has(e.b));B.strokes=B.strokes.filter(st=>!msel.strokes.includes(st));B.images=B.images.filter(im=>!msel.images.includes(im));msel=null;commit();return}if(!sel)return;if(sel.kind==='node'){B.nodes=B.nodes.filter(n=>n.id!==sel.id);B.edges=B.edges.filter(e=>e.a!==sel.id&&e.b!==sel.id)}else if(sel.kind==='edge')B.edges=B.edges.filter(e=>e.id!==sel.id);else B.strokes=B.strokes.filter(s=>s.id!==sel.id);sel=null;commit()}
 $('del').onclick=delSel;
 $('zi').onclick=()=>zoomAt(W/2,H/2,1.25);$('zo').onclick=()=>zoomAt(W/2,H/2,.8);$('fit').onclick=fit;
-function fit(){const b=contentBox();if(!b){view={x:W/2,y:H/2,s:1};draw();return}const s=clampS(Math.min((W-60)/(b[2]-b[0]),(H-60)/(b[3]-b[1]),2));view.s=s;view.x=W/2-(b[0]+b[2])/2*s;view.y=H/2-(b[1]+b[3])/2*s;draw()}
+function fit(){if(slideMode&&B.slides[curSl]){goSlide(curSl);return}const b=contentBox();if(!b){view={x:W/2,y:H/2,s:1};draw();return}const s=clampS(Math.min((W-60)/(b[2]-b[0]),(H-60)/(b[3]-b[1]),2));view.s=s;view.x=W/2-(b[0]+b[2])/2*s;view.y=H/2-(b[1]+b[3])/2*s;draw()}
 addEventListener('keydown',e=>{if(editing||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;const k=e.key.toLowerCase();
-  if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if((e.ctrlKey||e.metaKey)&&k==='a'){e.preventDefault();msel={nodes:B.nodes.slice(),strokes:B.strokes.slice(),images:B.images.slice()};setTool('sel');draw();return}
+  if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if((e.ctrlKey||e.metaKey)&&k==='a'){e.preventDefault();msel=allItems();setTool('sel');draw();return}
   if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redo();return}
   if((e.ctrlKey||e.metaKey)&&k==='d'){e.preventDefault();objOp('dup');return}
   if((e.ctrlKey||e.metaKey)&&e.key==='['){e.preventDefault();objOp('rotL');return}if((e.ctrlKey||e.metaKey)&&e.key===']'){e.preventDefault();objOp('rotR');return}
@@ -475,6 +514,67 @@ addEventListener('keyup',e=>{if(e.key===' '){spaceDown=false;setTool(tool)}});
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
 document.querySelectorAll('.sheet').forEach(s=>{s.addEventListener('click',e=>{if(e.target===s||e.target.classList.contains('close'))s.classList.remove('show')})});
 
+/* ---------- slides ----------
+   A slide is a 16:9 frame on the board: {id,kind,x,y,w,h}. Whatever lies in the frame is on the slide,
+   so every tool works on slides, and a drawing becomes a slide by putting a frame round it. */
+let slideMode=false,curSl=0;const SW=1280,SH=720,GAP=200;
+function drawFrames(c,s){B.slides.forEach((f,i)=>{if(slideMode&&i!==curSl)return;c.save();c.strokeStyle='#38d39f';c.globalAlpha=slideMode?1:.6;c.lineWidth=1.5/s;c.strokeRect(f.x,f.y,f.w,f.h);
+  if(!slideMode){c.fillStyle='#38d39f';c.font=`600 ${13/s}px system-ui`;c.textAlign='left';c.fillText('Slide '+(i+1),f.x,f.y-6/s)}c.restore()})}
+const inF=(f,x,y)=>x>=f.x&&x<=f.x+f.w&&y>=f.y&&y<=f.y+f.h,mid=b=>[(b[0]+b[2])/2,(b[1]+b[3])/2],nBox=n=>[n.x-n.w/2,n.y-n.h/2,n.x+n.w/2,n.y+n.h/2],hits=(f,b)=>b[2]>f.x&&b[0]<f.x+f.w&&b[3]>f.y&&b[1]<f.y+f.h;
+function itemsOf(f){return{nodes:B.nodes.filter(n=>inF(f,n.x,n.y)),strokes:B.strokes.filter(s=>inF(f,...mid(bbox(s.pts,0)))),images:B.images.filter(im=>inF(f,im.x,im.y))}}
+function allItems(){return slideMode&&B.slides[curSl]?itemsOf(B.slides[curSl]):{nodes:B.nodes.slice(),strokes:B.strokes.slice(),images:B.images.slice()}}
+// free space for a new frame: right of everything, level with the last slide
+function freeSpot(){let x=null;const b=contentBox();if(b)x=b[2];B.slides.forEach(f=>x=Math.max(x==null?-1e9:x,f.x+f.w));const L=B.slides[B.slides.length-1];return[x==null?0:x+GAP,L?L.y:b?b[1]:0]}
+function textBox(x,y,w,fs,o){const n=Object.assign({id:uid(),x:x+w/2,y:0,text:'',color:'#ffffff',shape:'none',fs,bw:w,align:'left'},o);measure(n);n.y=y+n.h/2;B.nodes.push(n);return n}
+function addSlide(kind){if(editing)finishEdit();const [x,y]=freeSpot(),f={id:uid(),kind,x,y,w:SW,h:SH};
+  if(kind==='title'){textBox(x+140,y+230,1000,56,{role:'title',bold:true,align:'center',ph:'Title'});textBox(x+240,y+380,800,28,{role:'body',align:'center',ph:'Subtitle'})}
+  if(kind==='content'||kind==='two')textBox(x+80,y+56,1120,44,{role:'title',bold:true,ph:'Title'});
+  if(kind==='content')textBox(x+80,y+180,1120,28,{role:'body',ph:'Text (start a line with "- " for a bullet)'});
+  if(kind==='two'){textBox(x+80,y+180,540,28,{role:'body',ph:'Left text'});textBox(x+660,y+180,540,28,{role:'body',ph:'Right text'})}
+  const at=B.slides.length?curSl+1:0;B.slides.splice(at,0,f);commit();goSlide(at);if(kind!=='blank')setTool('node')}
+function frameAround(b){const m=48,w=Math.max(SW,b[2]-b[0]+m*2,(b[3]-b[1]+m*2)*16/9),h=w*9/16,[x,y]=mid(b);return{id:uid(),kind:'blank',x:x-w/2,y:y-h/2,w,h}}
+function wrapSlide(){const m=curSel();if(!m){toast('Select what should be on the slide first');return}B.slides.push(frameAround(selBox(m)));commit();msel=null;setSlideMode(true);goSlide(B.slides.length-1)}
+function dupSlide(){const f=B.slides[curSl],m=itemsOf(f),[x,y]=freeSpot(),dx=x-f.x,dy=y-f.y,map={},cp=o=>JSON.parse(JSON.stringify(o));
+  m.nodes.forEach(n=>{const q=cp(n);map[n.id]=q.id=uid();q.x+=dx;q.y+=dy;B.nodes.push(q)});m.strokes.forEach(s=>{const q=cp(s);q.id=uid();q.pts=q.pts.map(p=>[p[0]+dx,p[1]+dy,p[2]]);B.strokes.push(q)});
+  m.images.forEach(i=>{const q=cp(i);q.id=uid();q.x+=dx;q.y+=dy;B.images.push(q)});B.edges.filter(e=>map[e.a]&&map[e.b]).forEach(e=>B.edges.push(Object.assign(cp(e),{id:uid(),a:map[e.a],b:map[e.b]})));
+  B.slides.splice(curSl+1,0,Object.assign(cp(f),{id:uid(),x,y}));commit();goSlide(curSl+1)}
+function delSlide(){const m=itemsOf(B.slides[curSl]),ids=new Set(m.nodes.map(n=>n.id));B.nodes=B.nodes.filter(n=>!ids.has(n.id));B.edges=B.edges.filter(e=>!ids.has(e.a)&&!ids.has(e.b));B.strokes=B.strokes.filter(s=>!m.strokes.includes(s));B.images=B.images.filter(i=>!m.images.includes(i));
+  B.slides.splice(curSl,1);msel=null;sel=null;commit();toast('Slide deleted — Undo brings it back');if(B.slides.length)goSlide(Math.min(curSl,B.slides.length-1));else{curSl=0;draw()}}
+function moveSlide(d){const j=curSl+d;if(j<0||j>=B.slides.length)return;const [f]=B.slides.splice(curSl,1);B.slides.splice(j,0,f);curSl=j;commit();goSlide(j)}
+function goSlide(i){const f=B.slides[i];if(!f)return;if(editing)finishEdit();if(i!==curSl){msel=null;sel=null}curSl=i;const s=clampS(Math.min((W-32)/f.w,(H-32)/f.h));view.s=s;view.x=W/2-(f.x+f.w/2)*s;view.y=H/2-(f.y+f.h/2)*s;draw();slRefresh();requestAnimationFrame(()=>document.querySelector('.sl.on')?.scrollIntoView({block:'nearest',inline:'nearest'}))}
+function setSlideMode(on,adding){if(on===slideMode)return;if(editing)finishEdit();slideMode=on;document.body.classList.toggle('slides',on);$('slBtn').classList.toggle('on',on);$('slMenu').classList.remove('show');resize();
+  if(!on){fit();return}if(B.slides.length){goSlide(Math.min(curSl,B.slides.length-1));return}
+  const b=contentBox();if(b){B.slides.push(frameAround(b));commit();toast('Your board is slide 1 — add more with ＋ Slide')}
+  if(B.slides.length)goSlide(0);else if(!adding)addSlide('title')}
+// one slide as a picture (thumbnails and presenting): plain background, no hints or handles
+function paintSlide(cv2,f,pxw){const s=pxw/f.w;cv2.width=Math.round(pxw);cv2.height=Math.round(pxw*f.h/f.w);const g=cv2.getContext('2d');g.setTransform(s,0,0,s,-f.x*s,-f.y*s);plainBg=true;try{scene(g,s,f.x,f.y,f.w,f.h,false,false)}finally{plainBg=false}}
+let slT=0;function slRefresh(){if(!slideMode)return;clearTimeout(slT);slT=setTimeout(()=>{const L=$('slList');if(curSl>=B.slides.length)curSl=Math.max(0,B.slides.length-1);
+  while(L.children.length>B.slides.length)L.lastChild.remove();while(L.children.length<B.slides.length){const d=document.createElement('div');d.className='sl';d.innerHTML='<canvas></canvas><i></i><div class="tl"><button data-a="up" title="Move earlier">↑</button><button data-a="down" title="Move later">↓</button><button data-a="dup" title="Duplicate slide">⧉</button><button data-a="del" title="Delete slide">🗑</button></div>';L.appendChild(d)}
+  B.slides.forEach((f,i)=>{const d=L.children[i];d.classList.toggle('on',i===curSl);d.children[1].textContent=i+1;paintSlide(d.firstChild,f,320)})},120)}
+$('slList').addEventListener('click',e=>{const d=e.target.closest('.sl');if(!d)return;const i=[...$('slList').children].indexOf(d),a=e.target.dataset.a;if(!a){goSlide(i);return}if(a==='up')moveSlide(-1);else if(a==='down')moveSlide(1);else if(a==='dup')dupSlide();else delSlide()});
+$('slBtn').onclick=()=>setSlideMode(!slideMode);$('slAdd').onclick=()=>$('slMenu').classList.toggle('show');$('slPlay').onclick=()=>present();$('slOut').onclick=()=>exportPptx();
+$('slMenu').addEventListener('click',e=>{const k=e.target.dataset.k;if(k){$('slMenu').classList.remove('show');addSlide(k)}});
+/* presenting */
+let showing=-1;const showEl=$('show');
+function paintShow(){const f=B.slides[showing];if(!f)return;const c=showEl.firstChild,w=Math.min(innerWidth,innerHeight*f.w/f.h),d=Math.min(devicePixelRatio||1,2);paintSlide(c,f,w*d);c.style.width=w+'px';c.style.height=w*f.h/f.w+'px'}
+let ownFS=false;
+function present(){if(editing)finishEdit();if(!B.slides.length){toast('No slides yet — turn on slide mode first');return}showing=slideMode?curSl:0;showEl.classList.add('on');paintShow();ownFS=!document.fullscreenElement;if(ownFS)try{const p=document.documentElement.requestFullscreen?.();p&&p.catch(()=>{ownFS=false})}catch(e){ownFS=false}}
+function endShow(){if(showing<0)return;const i=showing;showing=-1;showEl.classList.remove('on');if(ownFS&&document.fullscreenElement)document.exitFullscreen?.();ownFS=false;if(slideMode)goSlide(i)}
+function step(d){const n=showing+d;if(n>=B.slides.length){endShow();return}if(n>=0){showing=n;paintShow()}}
+showEl.addEventListener('click',e=>step(e.clientX<innerWidth*.25?-1:1));addEventListener('resize',()=>{if(showing>=0)paintShow()});
+document.addEventListener('fullscreenchange',()=>{if(showing>=0&&ownFS&&!document.fullscreenElement)endShow()});
+addEventListener('keydown',e=>{if(showing>=0){e.stopImmediatePropagation();const k=e.key;if(k==='Escape')endShow();else if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k))step(1);else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k))step(-1);else return;e.preventDefault();return}
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='F5'&&slideMode){e.preventDefault();present()}else if(e.key.toLowerCase()==='s')setSlideMode(!slideMode);else if(slideMode&&(e.key==='PageDown'||e.key==='PageUp')){e.preventDefault();goSlide(curSl+(e.key==='PageDown'?1:-1))}},true);
+/* PowerPoint export */
+async function exportPptx(){if(editing)finishEdit();let list=B.slides;if(!list.length){const b=contentBox();if(!b){toast('The board is empty');return}list=[frameAround(b)]}
+  const slides=list.map(f=>{const nodes=B.nodes.filter(n=>hits(f,nBox(n))),nm=new Map(nodes.map(n=>[n.id,n]));
+    return{kind:f.kind,x:f.x,y:f.y,w:f.w,h:f.h,images:B.images.filter(im=>hits(f,bbox(imgCorners(im),0))).map(im=>({...im,src:B.imgData[im.key]})),strokes:B.strokes.filter(s=>hits(f,bbox(s.pts,0))).map(s=>({...s,color:inkFor(s.color)})),
+      nodes:nodes.map(n=>({...n,color:inkFor(n.color),ink:n.shape==='none'?inkFor(n.color):B.bg==='dark'?'#f2f3fa':'#16182a'})),
+      edges:B.edges.map(e=>({...e,color:inkFor(e.color),path:edgePath(e),na:nm.get(e.a),nb:nm.get(e.b)})).filter(e=>e.path&&hits(f,bbox(edgeSamples(e.path),0))).map(e=>{const a=B.nodes.find(n=>n.id===e.a),b=B.nodes.find(n=>n.id===e.b);return{...e,horiz:Math.abs(b.x-a.x)>=Math.abs(b.y-a.y)}})}});
+  try{const bl=await PerryPptx.build({name:B.name,bg:BG[B.bg],dark:B.bg==='dark',slides}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=safe(B.name)+'.pptx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(`Saved ${slides.length} slide${slides.length>1?'s':''} as PowerPoint`)}
+  catch(e){toast('PowerPoint export failed: '+e.message)}}
+
 /* ---------- PNG export ---------- */
 function renderPNG(scale,transparent){const b=contentBox()||[-200,-150,200,150],pad=40;let w=b[2]-b[0]+pad*2,h=b[3]-b[1]+pad*2;
   let s=scale;const MAX=12000;if(w*s>MAX||h*s>MAX)s=Math.min(MAX/w,MAX/h);
@@ -489,7 +589,7 @@ const safe=s=>(s||'board').trim().replace(/[^\p{L}\p{N} _.-]+/gu,'').replace(/\s
 function pruneImg(){if(!B.imgData)B.imgData={};const used=new Set(B.images.map(i=>i.key));for(const k of Object.keys(B.imgData))if(!used.has(k)&&!undoS.some(u=>u.includes(k))&&!redoS.some(u=>u.includes(k)))delete B.imgData[k]}
 let quotaWarned=false;
 function saveLocal(){pruneImg();const idx=LS.get('index',{});idx[B.name]=B.updated;LS.set('index',idx);try{localStorage.setItem('pwb.b:'+B.name,JSON.stringify(B))}catch(e){if(!quotaWarned){quotaWarned=true;toast('This browser is full — big pictures/3D views on this board are only kept in GitHub sync or File → Download .json')}}LS.set('last',B.name)}
-function load(o){if(editing)finishEdit();B=Object.assign(blank(o.name||'Untitled'),o);B.nodes.forEach(measure);undoS=[];redoS=[];lastSnap=snap();sel=null;$('name').value=B.name;$('bg').value=B.bg;$('lstyle').value=B.lstyle;$('undo').disabled=$('redo').disabled=true;lastGhSnap=LS.get('ghLast:'+B.name,'');fit();saveLocal()}
+function load(o){if(editing)finishEdit();B=Object.assign(blank(o.name||'Untitled'),o);B.nodes.forEach(measure);undoS=[];redoS=[];lastSnap=snap();sel=null;$('name').value=B.name;$('bg').value=B.bg;$('lstyle').value=B.lstyle;$('undo').disabled=$('redo').disabled=true;lastGhSnap=LS.get('ghLast:'+B.name,'');curSl=0;if(slideMode&&!B.slides.length)setSlideMode(false);fit();slRefresh();saveLocal()}
 $('name').addEventListener('change',()=>{const nn=$('name').value.trim()||'Untitled';if(nn===B.name)return;const idx=LS.get('index',{});delete idx[B.name];LS.set('index',idx);LS.del('b:'+B.name);B.name=nn;changed()});
 $('new').onclick=()=>{let n='Mind map '+new Date().toISOString().slice(0,10),i=2;const idx=LS.get('index',{});while(idx[n])n=n.replace(/ \(\d+\)$/,'')+` (${i++})`;load(blank(n));seed()};
 function seed(){const n=addNode(0,0,'Central idea');n.bold=true;n.fs=28;measure(n);lastSnap=snap();saveLocal();fit()}
@@ -579,14 +679,19 @@ function runCmd(c){
   if(c==='ins3d'){openStudio(null);return}
   if(c==='insImg'){$('imgIn').click();return}
   if(c==='edit3d'){const im=msel&&msel.images.find(i=>i.scene);if(im)openStudio(im);else toast('Select a 3D view on the board first');return}
-  if(c==='selall'){msel={nodes:B.nodes.slice(),strokes:B.strokes.slice(),images:B.images.slice()};setTool('sel');draw();return}
+  if(c==='selall'){msel=allItems();setTool('sel');draw();return}
+  if(c==='slides'){setSlideMode(!slideMode);return}
+  if(c.startsWith('sl:')){setSlideMode(true,true);addSlide(c.slice(3));return}
+  if(c==='slWrap'){wrapSlide();return}
+  if(c==='slPresent'){present();return}
+  if(c==='pptx'){exportPptx();return}
   if(c==='pentest'){$('penLog').textContent='';$('penSheet').classList.add('show');return}
   if(c==='fs'){toggleFS();return}
   if(c==='keys'){$('keysSheet').classList.add('show');return}
   const el=$(c);if(el)el.click()}
 let clearArm=0;function confirmClear(){const t=Date.now();if(t-clearArm<4000){clearArm=0;return true}clearArm=t;toast('Choose Clear board again within 4 s to erase everything (Undo still works)');return false}
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;const k=e.key.toLowerCase(),C=e.ctrlKey||e.metaKey;
-  if(C&&k==='s'){e.preventDefault();runCmd('ghSaveNow')}else if(C&&k==='o'){e.preventDefault();runCmd('boards')}else if(C&&k==='e'){e.preventDefault();runCmd('png')}else if(C&&e.altKey&&k==='n'){e.preventDefault();runCmd('new')}
+  if(C&&k==='s'){e.preventDefault();runCmd('ghSaveNow')}else if(C&&k==='o'){e.preventDefault();runCmd('boards')}else if(C&&k==='e'){e.preventDefault();runCmd(e.shiftKey?'pptx':'png')}else if(C&&e.altKey&&k==='n'){e.preventDefault();runCmd('new')}
   else if(!C&&!e.altKey&&(k==='+'||k==='='))runCmd('zi');else if(!C&&!e.altKey&&k==='-')runCmd('zo');else if(!C&&k==='1')runCmd('z100');else if(!C&&k==='5')runCmd('fit');else if(k==='escape')closeMenus()});
 
 const plog=m=>{const L=$('penLog');L.textContent=(m+'\n'+L.textContent).slice(0,4000)};
