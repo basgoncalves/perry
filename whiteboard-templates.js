@@ -1,7 +1,21 @@
 /* Ready-made presentations for Perry Whiteboard.
    {n: name, d: what it is for, th: theme number, arr: '' | 'orbit' | 'journey' | 'spiral', s: slides}
-   slide = [layout, [texts, in the layout's order], {tr, build, add: [[shape,x,y,w,h,accent,text]]}] on a 1280 x 720 slide. */
+   picture = [file in templates/, width, height]; pic takes the place of the layout's coloured
+   picture box, or the area x,y,w,h added after its height.
+   g = heading in the picker, when it isn't the show style.
+   slide = [layout, [texts, in the layout's order], {tr, build, order, img: [[picture,x,y,w,h]], pic: picture}] on a 1280 x 720 slide. */
 window.PerryTemplates=[
+{g:'Your projects',n:'BioScout Web',d:'Ready to present: what it does, how it works, how far to trust it',th:10,arr:'orbit',s:[
+ ['title',['BioScout Web','Movement tracking and musculoskeletal modelling in a web page'],{img:[[['bioscout/logo.png',256,256],560,50,160,160]]}],
+ ['two',['Why it exists','What usually needs a lab PC\n- Turning a filmed movement into joint angles and loads\n- Taking motion capture through OpenSim to muscle and joint forces','What BioScout Web does\n- Both, in the browser\n- Nothing to install, no server\n- Works offline after the first load'],{build:1}],
+ ['picture',['Start here','Pick what you need:\n\n- Record\n- Process\n- Simulate\n- Visualise\n- Analysis\n- Physics playground',''],{pic:['bioscout/home.png',1200,538,560,130,680,460]}],
+ ['timeline',['From a phone video to joint loads','Film','Track','Angles','Loads','Side on, about 3 m away, phone propped up','33 body landmarks per frame','Joint angles, reps and range of motion','Joint moments, and estimated muscle and contact forces'],{order:[0,1,5,2,6,3,7,4,8],build:1}],
+ ['picture',['Record','- Film live, or use a video you have\n- Set height and body mass first\n- Live feedback while you move\n- Export files for OpenSim',''],{pic:['bioscout/record.jpg',1200,643,560,130,680,460]}],
+ ['cards',['For the lab','Process: open force plate, EMG and motion capture files, then filter and plot','Simulate: from a .c3d to muscle and joint forces, no OpenSim install','Analyse: reliability, t-tests, ANOVA, regression and SPM']],
+ ['content',['Checked against OpenSim on the same data','- Inverse kinematics: joint angles within 0.015°\n- Muscle lengths: about 0.5 mm; moment arms: about 1 mm (median)\n- Static optimisation: soleus 1607 N against 1603 N\n- Joint reactions: ankle about 2 %, vertical hip and knee within about 10 %\nThese are for the lab pipeline (Simulate), not for phone video.']],
+ ['two',['How far to trust phone video','Reliable\n- Rep count\n- Joint angles and range of motion\n- Squat depth and pull-up travel','Estimates only\n- Muscle and joint contact forces: trust the ranking more than the newtons\n- It cannot see added weight\n- One camera: no out-of-plane motion\n- Not a medical device'],{build:1}],
+ ['big',['0','videos uploaded for analysis. It all runs on your own device, and only body landmarks are kept']],
+ ['picture',['Try it','basgoncalves.github.io/bioscout-web\n\nOpen it in the browser, or add it to your home screen.\n\nDr. Basílio Gonçalves',''],{pic:['bioscout/qr.png',500,500]}]]},
 {n:'Research talk',d:'Conference talk: question, methods, results, take-home',th:1,arr:'',s:[
  ['title',['Your study in one clear sentence','Your name  ·  Institution  ·  Conference']],
  ['content',['Why it matters','- The problem, and who it affects\n- What we already know\n- What is still missing\nOur question: write it here as one sentence'],{build:1}],

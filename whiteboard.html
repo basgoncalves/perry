@@ -212,7 +212,7 @@ body.slides #dz.show{display:block}@media(min-width:761px){body.slides.dz #cv{wi
 
 <script src="whiteboard-pptx.js?v=1.1.0"></script>
 <script src="whiteboard-import.js?v=1.0.0"></script>
-<script src="whiteboard-templates.js?v=1.0.0"></script>
+<script src="whiteboard-templates.js?v=1.1.0"></script>
 <script>
 (()=>{
 'use strict';
@@ -609,19 +609,23 @@ function arrange(kind){const N=B.slides.length;if(!N)return;const seen=new Set()
   let left=Math.min(...pos.map(p=>p[0]-p[2]/2)),free=null;for(const n of B.nodes)if(!seen.has(n.id))free=Math.max(free??-1e9,n.x+n.w/2);for(const q of B.strokes)if(!seen.has(q.id))free=Math.max(free??-1e9,bbox(q.pts,q.w)[2]);for(const q of B.images)if(!seen.has(q.id))free=Math.max(free??-1e9,q.x+Math.hypot(q.w,q.h)/2);
   const dx=free==null?0:free+500-left;B.slides.forEach((f,i)=>{const [x,y,w]=pos[i];scaleMove(f,packs[i],x+dx-w/2,y-w*9/32,w)});B.arr=kind}
 /* templates: ready-made presentations, opened as a new board */
-function buildTemplate(t){B.bg=lumOf(TH[t.th].bg.c1)<.55?'dark':'light';for(const [kind,texts,o={}] of t.s){const [f,ns]=makeSlide(kind,t.th),empty=ns.filter(n=>!n.text);
+function buildTemplate(t,pics){const put=([file,pw,ph],x,y,w,h)=>{if(!pics||!pics[file])return;const k=Math.min(w/pw,h/ph),key='k'+uid();B.imgData[key]=pics[file];B.images.push({id:uid(),key,x:x+w/2,y:y+h/2,w:pw*k,h:ph*k,rot:0})};
+  B.bg=lumOf(TH[t.th].bg.c1)<.55?'dark':'light';for(const [kind,texts,o={}] of t.s){const [f,ns]=makeSlide(kind,t.th),empty=ns.filter(n=>!n.text);
     // o.order: for each box, in layout order, which text it takes
     texts.forEach((s,i)=>{const n=o.order?empty[o.order.indexOf(i)]:empty[i];if(!n)return;n.text=s;const top=n.y-n.h/2,fs=n.fs;measure(n);while(n.bh&&n.h>n.bh+1&&n.fs>fs*.5){n.fs*=.95;measure(n)}n.y=top+n.h/2});
+    for(const [p,x,y,w,h] of o.img||[])put(p,f.x+x,f.y+y,w,h);
+    if(o.pic&&pics){const b=ns[ns.length-1];const [,,,X,Y,PW,PH]=o.pic;PW?put(o.pic,f.x+X,f.y+Y,PW,PH):put(o.pic,b.x-b.w/2,b.y-b.h/2,b.w,b.h);B.nodes=B.nodes.filter(n=>n!==b)}
     f.tr=o.tr||'fade';if(o.build)f.build=true;B.slides.push(f)}
   if(t.arr)arrange(t.arr)}
 function openTemplates(){const L=$('tplList');if(!L.children.length){const keep=B,ks=curSl;const names={'':'Normal slides',orbit:'Zoom: orbit',journey:'Zoom: journey',spiral:'Zoom: spiral'};let last=null;
-    PerryTemplates.forEach((t,i)=>{if(t.arr!==last){last=t.arr;const h=document.createElement('h4');h.textContent=names[t.arr];L.appendChild(h)}
+    PerryTemplates.forEach((t,i)=>{const G=t.g||names[t.arr];if(G!==last){last=G;const h=document.createElement('h4');h.textContent=G;L.appendChild(h)}
       const b=document.createElement('button'),c=document.createElement('canvas');c.width=480;c.height=270;b.dataset.i=i;b.append(c);const n=document.createElement('b'),d=document.createElement('span');n.textContent=t.n;d.textContent=t.d;b.append(n,d);L.appendChild(b);
       B=blank('');curSl=0;plainBg=true;try{buildTemplate(t);const g=c.getContext('2d');g.fillStyle=BG[B.bg];g.fillRect(0,0,480,270);let z;if(t.arr){const X=B.slides.map(f=>f.x),Y=B.slides.map(f=>f.y),x1=Math.max(...B.slides.map(f=>f.x+f.w)),y1=Math.max(...B.slides.map(f=>f.y+f.h)),x0=Math.min(...X),y0=Math.min(...Y),s=Math.min(456/(x1-x0),246/(y1-y0));z=[s,(x0+x1)/2-240/s,(y0+y1)/2-135/s]}else{const f=B.slides[0];z=[480/f.w,f.x,f.y]}
         g.setTransform(z[0],0,0,z[0],-z[1]*z[0],-z[2]*z[0]);scene(g,z[0],z[1],z[2],480/z[0],270/z[0],true,false)}finally{plainBg=false;B=keep;curSl=ks}})}
   $('tplSheet').classList.add('show')}
-$('tplList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=PerryTemplates[+b.dataset.i];$('tplSheet').classList.remove('show');const idx=LS.get('index',{});let n=t.n,i=2;while(idx[n])n=`${t.n} (${i++})`;
-  setSlideMode(false);load(blank(n));buildTemplate(t);$('bg').value=B.bg;lastSnap=snap();changed();setSlideMode(true);goSlide(0);setTool('node');toast('New board from "'+t.n+'". Click any text to change it; themes are under 🎨 Design',6000)};
+async function tplPics(t){const o={};for(const s of t.s)for(const p of [...(s[2]?.img||[]).map(q=>q[0]),...(s[2]?.pic?[s[2].pic]:[])])if(!o[p[0]])try{const r=await fetch('templates/'+p[0]);if(!r.ok)continue;const b=await r.blob();o[p[0]]=await new Promise(k=>{const d=new FileReader();d.onload=()=>k(d.result);d.readAsDataURL(b)})}catch(e){}return o}
+$('tplList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const t=PerryTemplates[+b.dataset.i],pics=await tplPics(t);$('tplSheet').classList.remove('show');const idx=LS.get('index',{});let n=t.n,i=2;while(idx[n])n=`${t.n} (${i++})`;
+  setSlideMode(false);load(blank(n));buildTemplate(t,pics);$('bg').value=B.bg;lastSnap=snap();changed();setSlideMode(true);goSlide(0);setTool('node');toast('New board from "'+t.n+'". Click any text to change it; themes are under 🎨 Design',6000)};
 /* design panel */
 TH.forEach((t,k)=>{const b=document.createElement('button');b.textContent='Aa';b.title=t.n;b.dataset.k=k;b.style.background=t.bg.c2?`linear-gradient(135deg,${t.bg.c1},${t.bg.c2})`:t.bg.c1;b.style.color=t.title;$('dzT').appendChild(b)});
 function syncDz(){const f=B.slides[curSl];if(!f)return;$('dzT').querySelectorAll('button').forEach(b=>b.classList.toggle('on',f.th===+b.dataset.k));$('dzA').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(B.arr||'')===b.dataset.r));$('dzTr').value=f.tr||'fade';$('dzTr').disabled=!!B.arr;$('dzB').checked=!!f.build}
