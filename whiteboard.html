@@ -314,11 +314,12 @@ cv.addEventListener('pointerdown',e=>{
     const nn=addNode(x,y,'');sel={kind:'node',id:nn.id};startEdit(nn,true);return}
   if(t==='link'){const n=nodeAt(x,y);if(n){linkDrag={from:n,x,y};act='link';draw()}return}
   if(t==='sel'){const hd=handleAt(x,y);if(hd){act='xform';act0={hd,x,y,orig:snapM(msel),moved:false};return}
-    if(msel&&inMsel(x,y)){startMoveM(x,y);return}
-    const tol=8/view.s,n=nodeAt(x,y),s=n?null:strokeAt(x,y,tol),im=n||s?null:imageAt(x,y);
-    if(n||s||im){const kind=n?'node':s?'stroke':'image',o=n||s||im;sel=kind==='image'?null:{kind,id:o.id};msel=single(kind,o);startMoveM(x,y);draw();return}
-    const ed2=edgeAt(x,y,tol);if(ed2){msel=null;sel={kind:'edge',id:ed2.id};draw();return}
-    msel=null;sel=null;act='marquee';act0={x,y};marq=[x,y,x,y];draw()}
+    if(mCount(msel)&&inMsel(x,y)){startMoveM(x,y);return}
+    // Anywhere inside the selection box drags it, gaps between the lines included. With one item
+    // selected, something else under the pointer still wins. A tap without a drag picks as usual.
+    if(mCount(msel)&&inSelBox(x,y)&&(mCount(msel)>1||!itemAt(x,y))){startMoveM(x,y);act0.tap=true;return}
+    if(pickAt(x,y)){if(msel)startMoveM(x,y);draw();return}
+    act='marquee';act0={x,y};marq=[x,y,x,y];draw()}
 });
 let act0=null,erasedAny=false,msel=null,marq=null,lpT=0,lp0=null;
 const M0=()=>({nodes:[],strokes:[],images:[]});
@@ -354,6 +355,11 @@ function objOp(op){const m=curSel();if(!m){toast('Select something first (⬚ to
       if(k==='s')o.pts=o.pts.map(q=>[q[0]+dx,q[1]+dy,q[2]]);else{o.x+=dx;o.y+=dy}}}
   commit()}
 function inMsel(x,y){return msel.nodes.some(n=>Math.abs(x-n.x)<=n.w/2+4&&Math.abs(y-n.y)<=n.h/2+4)||msel.strokes.some(st=>hitPoly(x,y,st.pts,10/view.s+st.w/2))||msel.images.some(im=>imageAt(x,y)===im)}
+function inSelBox(x,y){const [a,b,c,d]=handles().box;return x>=a&&x<=c&&y>=b&&y<=d}
+function itemAt(x,y){const n=nodeAt(x,y);if(n)return['node',n];const s=strokeAt(x,y,8/view.s);if(s)return['stroke',s];const im=imageAt(x,y);return im?['image',im]:null}
+// select what is under the pointer (item, then connector); nothing there clears the selection
+function pickAt(x,y){const it=itemAt(x,y);if(it){sel=it[0]==='image'?null:{kind:it[0],id:it[1].id};msel=single(...it);return true}
+  const ed=edgeAt(x,y,8/view.s);msel=null;sel=ed?{kind:'edge',id:ed.id}:null;return!!ed}
 function startMoveM(x,y){act='moveM';act0={x,y,moved:false,orig:snapM(msel)}}
 cv.addEventListener('pointermove',e=>{
   if(trackBarrel(e)&&!act)return;
@@ -385,7 +391,7 @@ function endPtr(e){
   else if(act==='erase'){if(erasedAny)commit()}
   else if(act==='move'){if(act0.moved)commit();else if(act0.tapEdit)startEdit(act0.n)}
   else if(act==='moveS'){if(act0.moved)commit()}
-  else if(act==='moveM'){if(act0.moved)commit();else if(msel&&msel.nodes.length===1&&mCount(msel)===1&&tool==='node')startEdit(msel.nodes[0])}
+  else if(act==='moveM'){if(act0.moved)commit();else if(act0.tap){if(e.type!=='pointercancel'){pickAt(x,y);draw()}}else if(msel&&msel.nodes.length===1&&mCount(msel)===1&&tool==='node')startEdit(msel.nodes[0])}
   else if(act==='xform'){if(act0.moved)commit()}
   else if(act==='marquee'){const [a,b,c,d]=marq,x0=Math.min(a,c),x1=Math.max(a,c),y0=Math.min(b,d),y1=Math.max(b,d);marq=null;
     if((x1-x0)*view.s>6||(y1-y0)*view.s>6){const ns=B.nodes.filter(n=>n.x>=x0&&n.x<=x1&&n.y>=y0&&n.y<=y1),ss=B.strokes.filter(st=>{const bb=bbox(st.pts,0);return bb[0]>=x0-4&&bb[2]<=x1+4&&bb[1]>=y0-4&&bb[3]<=y1+4});
