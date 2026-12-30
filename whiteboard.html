@@ -78,6 +78,7 @@ body.slides #cv{left:220px;width:calc(100% - 220px)}
 .sl.on canvas{outline:2px solid var(--acc)}.sl i{position:absolute;left:4px;top:4px;font:600 11px system-ui;background:#000a;color:#fff;border-radius:3px;padding:1px 5px}
 .sl .tl{display:none;gap:2px;margin-top:4px}.sl.on .tl{display:flex}.sl .tl button{flex:1;height:26px;border-radius:4px;font-size:12px;padding:0}
 #slMenu{display:none;grid-template-columns:1fr 1fr;gap:4px;padding:0 6px 6px;flex:none}#slMenu.show{display:grid}#slMenu button{height:28px;font-size:12px;border-radius:4px;padding:0 2px}
+#tplList{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}#tplList h4{grid-column:1/-1;margin:8px 0 0;color:var(--mut)}#tplList button{padding:0 0 8px;text-align:left;overflow:hidden}#tplList button:hover{border-color:var(--acc)}#tplList canvas{display:block;width:100%;aspect-ratio:16/9;margin-bottom:6px}#tplList b,#tplList span{display:block;padding:0 10px}#tplList span{font-size:12px;color:var(--mut);line-height:1.35}
 #show{position:fixed;inset:0;background:#000;z-index:40;display:none;cursor:none;touch-action:none}#show.on{display:block}#show canvas{position:absolute;inset:0;margin:auto}
 #slides .bar{flex-wrap:wrap}#slides .bar button{min-width:46%}
 #dz{position:fixed;right:0;top:70px;bottom:52px;width:236px;background:#191c2a;border-left:1px solid #11131c;z-index:6;display:none;overflow:auto;padding:10px}
@@ -92,7 +93,7 @@ body.slides #dz.show{display:block}@media(min-width:761px){body.slides.dz #cv{wi
 <div id="menu">
   <div class="mi" id="home" title="Back to Perry">⌂</div>
   <div class="mi" data-m="file">File<div class="dd">
-    <a data-c="new">New board<kbd>Ctrl+Alt+N</kbd></a><a data-c="boards">Open board…<kbd>Ctrl+O</kbd></a><a data-c="openFile">Open .json file…</a><hr>
+    <a data-c="new">New board<kbd>Ctrl+Alt+N</kbd></a><a data-c="tpl">New presentation from template…</a><a data-c="boards">Open board…<kbd>Ctrl+O</kbd></a><a data-c="openFile">Open .json file…</a><hr>
     <a data-c="ghSaveNow">Save to GitHub<kbd>Ctrl+S</kbd></a><a data-c="saveFile">Download .json</a><a data-c="png">Export PNG…<kbd>Ctrl+E</kbd></a><a data-c="pptx">Export PowerPoint (.pptx)<kbd>Ctrl+Shift+E</kbd></a><hr>
     <a data-c="gh">GitHub sync settings…</a></div></div>
   <div class="mi" data-m="edit">Edit<div class="dd">
@@ -104,7 +105,7 @@ body.slides #dz.show{display:block}@media(min-width:761px){body.slides.dz #cv{wi
     <a data-c="finger">Fingers draw too (toggle)</a><hr><a data-c="fs">Full screen<kbd>F11</kbd></a></div></div>
   <div class="mi" data-m="slides">Slides<div class="dd">
     <a data-c="slides">Slide mode (on / off)<kbd>S</kbd></a><a data-c="slPresent">Present<kbd>F5</kbd></a><a data-c="pptx">Export PowerPoint (.pptx)<kbd>Ctrl+Shift+E</kbd></a><hr>
-    <a data-c="sl:title">New title slide</a><a data-c="sl:content">New slide: title + text</a><a data-c="sl:two">New slide: two columns</a><a data-c="sl:blank">New blank slide</a><a data-c="slWrap">Make a slide from the selection</a><hr><a data-c="slImport">Import PowerPoint (.pptx)…</a><a data-c="slDesign">Design panel (themes, shapes, zoom show)</a></div></div>
+    <a data-c="sl:title">New title slide</a><a data-c="sl:content">New slide: title + text</a><a data-c="sl:two">New slide: two columns</a><a data-c="sl:blank">New blank slide</a><a data-c="slWrap">Make a slide from the selection</a><hr><a data-c="tpl">New from template…</a><a data-c="slImport">Import PowerPoint (.pptx)…</a><a data-c="slDesign">Design panel (themes, shapes, zoom show)</a></div></div>
   <div class="mi" data-m="ins">＋ Insert<div class="dd">
     <a data-c="ins3d">3D model / STL…<kbd>Ctrl+Shift+3</kbd></a><a data-c="insImg">Picture…</a><hr><a data-c="tool:node">Mind-map node<kbd>N</kbd></a><a data-c="tool:link">Connector<kbd>L</kbd></a></div></div>
   <div class="mi" data-m="obj">Object<div class="dd">
@@ -147,7 +148,7 @@ body.slides #dz.show{display:block}@media(min-width:761px){body.slides.dz #cv{wi
   <button id="slBtn" title="Slide mode (S)">▤</button>
 </div>
 <div id="slides"><div class="bar"><button id="slAdd" title="Add a slide">＋ Slide</button><button id="slPlay" title="Present (F5)">▶ Show</button><button id="slDz" title="Themes, shapes, transitions, zoom show">🎨 Design</button><button id="slOut" class="go" title="Export PowerPoint">⤓ PPTX</button></div>
-  <div id="slMenu"><button data-k="title">Title</button><button data-k="content">Text</button><button data-k="two">2 columns</button><button data-k="section">Section</button><button data-k="big">Big number</button><button data-k="quote">Quote</button><button data-k="picture">Picture</button><button data-k="cards">3 cards</button><button data-k="timeline">Timeline</button><button data-k="blank">Blank</button><button data-k="import">Import…</button></div><div id="slList"></div></div>
+  <div id="slMenu"><button data-k="title">Title</button><button data-k="content">Text</button><button data-k="two">2 columns</button><button data-k="section">Section</button><button data-k="big">Big number</button><button data-k="quote">Quote</button><button data-k="picture">Picture</button><button data-k="cards">3 cards</button><button data-k="timeline">Timeline</button><button data-k="blank">Blank</button><button data-k="import">Import…</button><button data-k="tpl" style="grid-column:1/-1">Templates…</button></div><div id="slList"></div></div>
 <div id="dz"><button class="x" title="Close">✕</button>
   <h4>Theme</h4><div class="g t" id="dzT"></div><label><input type="checkbox" id="dzAll" checked> Use on all slides</label>
   <h4>Add a shape</h4><div class="g" id="dzS"><button data-s="rect" title="Box">■</button><button data-s="round" title="Rounded box">▢</button><button data-s="ellipse" title="Circle">●</button><button data-s="tri" title="Triangle">▲</button><button data-s="diamond" title="Diamond">◆</button><button data-s="hex" title="Hexagon">⬢</button><button data-s="star" title="Star">★</button><button data-s="arrow" title="Arrow">➜</button><button data-s="chev" title="Step">⏵</button><button data-s="text" title="Text box">T</button><button data-s="pic" title="Picture">🖼</button><button data-s="3d" title="3D model">⬙</button></div>
@@ -177,6 +178,7 @@ body.slides #dz.show{display:block}@media(min-width:761px){body.slides.dz #cv{wi
 <div id="penPad" style="height:140px;border:1px dashed var(--acc);border-radius:10px;touch-action:none;display:flex;align-items:center;justify-content:center;color:var(--mut)">press the button here</div>
 <pre id="penLog" style="font-size:12px;max-height:180px;overflow:auto;white-space:pre-wrap"></pre>
 <div class="row"><button id="penCopy">Copy log</button><button class="close">Close</button></div></div></div>
+<div class="sheet" id="tplSheet"><div class="card" style="width:min(640px,94vw)"><h3>Presentation templates</h3><p>Opens as a new board; the board you have open is kept. Any template works with any theme or show style.</p><div id="tplList"></div><div class="row"><button class="close">Close</button></div></div></div>
 <div class="sheet" id="pngSheet"><div class="card">
   <h3>Export PNG</h3>
   <p>Crops to everything on the board.</p>
@@ -210,6 +212,7 @@ body.slides #dz.show{display:block}@media(min-width:761px){body.slides.dz #cv{wi
 
 <script src="whiteboard-pptx.js?v=1.1.0"></script>
 <script src="whiteboard-import.js?v=1.0.0"></script>
+<script src="whiteboard-templates.js?v=1.0.0"></script>
 <script>
 (()=>{
 'use strict';
@@ -556,7 +559,7 @@ const thOf=f=>f&&f.th!=null?TH[f.th]:null;
 function paintNode(n,t){if(n.role==='title')n.tc=t.title;else if(n.ac!=null){const c=t.ac[n.ac%3];if(n.shape==='none')n.tc=c;else{n.fc=c;n.tc=onto(c)}n.color=c}else if(n.shape==='none'||n.fc===null)n.tc=t.text}
 function applyTheme(k,every){const t=TH[k];(every?B.slides:[B.slides[curSl]]).forEach(f=>{if(!f)return;f.th=k;f.bg={...t.bg};itemsOf(f).nodes.forEach(n=>paintNode(n,t))});commit();syncDz()}
 function shapeBox(x,y,w,h,shape,o){const n=Object.assign({id:uid(),x:x+w/2,y:y+h/2,text:'',color:'#38d39f',shape,fs:24,bw:w,bh:h,align:'center',va:'m',ac:0,fc:'#38d39f',tc:'#16182a'},o);measure(n);B.nodes.push(n);return n}
-function addSlide(kind){if(kind==='import'){$('pptIn').click();return}if(editing)finishEdit();const [x,y]=freeSpot(),f={id:uid(),kind,x,y,w:SW,h:SH,tr:B.slides[curSl]?.tr||'fade'},t0=B.nodes.length,th=thOf(B.slides[curSl]);
+function makeSlide(kind,k){const [x,y]=freeSpot(),f={id:uid(),kind,x,y,w:SW,h:SH,tr:B.slides[curSl]?.tr||'fade'},t0=B.nodes.length,th=k==null?null:TH[k];
   const T=(X,Y,w,fs,ph,o)=>textBox(x+X,y+Y,w,fs,{ph,...o}),head=()=>T(80,56,1120,44,'Title',{role:'title',bold:true}),S=(X,Y,w,h,sh,ph,ac,o)=>shapeBox(x+X,y+Y,w,h,sh,{ph,ac,...o});
   if(kind==='title'){T(140,230,1000,56,'Title',{role:'title',bold:true,align:'center'});T(240,380,800,28,'Subtitle',{role:'body',align:'center'})}
   if(kind==='content'){head();T(80,180,1120,28,'Text (start a line with "- " for a bullet)',{role:'body'})}
@@ -567,7 +570,9 @@ function addSlide(kind){if(kind==='import'){$('pptIn').click();return}if(editing
   if(kind==='picture'){T(80,90,520,40,'Title',{role:'title',bold:true});T(80,220,520,26,'Text',{role:'body'});S(660,80,540,560,'round','Picture: Insert > Picture, then drag it here',0,{fs:20})}
   if(kind==='cards'){head();for(let i=0;i<3;i++)S(80+i*386,200,348,400,'round','Card '+(i+1),i,{fs:26})}
   if(kind==='timeline'){head();for(let i=0;i<4;i++){S(80+i*282,270,274,110,'chev','Step '+(i+1),i,{fs:24,bold:true});T(80+i*282,410,250,20,'What happens',{})}}
-  if(th){f.th=B.slides[curSl].th;f.bg={...th.bg};B.nodes.slice(t0).forEach(n=>paintNode(n,th))}else B.nodes.slice(t0).forEach(n=>{if(n.ac!=null)paintNode(n,TH[B.bg==='dark'?0:1])});
+  if(th){f.th=k;f.bg={...th.bg};B.nodes.slice(t0).forEach(n=>paintNode(n,th))}else B.nodes.slice(t0).forEach(n=>{if(n.ac!=null)paintNode(n,TH[B.bg==='dark'?0:1])});
+  return[f,B.nodes.slice(t0)]}
+function addSlide(kind){if(kind==='import'){$('pptIn').click();return}if(kind==='tpl'){openTemplates();return}if(editing)finishEdit();const [f]=makeSlide(kind,B.slides[curSl]?.th);
   const at=B.slides.length?curSl+1:0;B.slides.splice(at,0,f);if(B.arr)arrange(B.arr);commit();goSlide(at);if(kind!=='blank')setTool('node')}
 function frameAround(b){const m=48,w=Math.max(SW,b[2]-b[0]+m*2,(b[3]-b[1]+m*2)*16/9),h=w*9/16,[x,y]=mid(b);return{id:uid(),kind:'blank',x:x-w/2,y:y-h/2,w,h}}
 function wrapSlide(){const m=curSel();if(!m){toast('Select what should be on the slide first');return}B.slides.push(frameAround(selBox(m)));commit();msel=null;setSlideMode(true);goSlide(B.slides.length-1)}
@@ -603,6 +608,20 @@ function arrange(kind){const N=B.slides.length;if(!N)return;const seen=new Set()
   // keep clear of drawings that are on no slide
   let left=Math.min(...pos.map(p=>p[0]-p[2]/2)),free=null;for(const n of B.nodes)if(!seen.has(n.id))free=Math.max(free??-1e9,n.x+n.w/2);for(const q of B.strokes)if(!seen.has(q.id))free=Math.max(free??-1e9,bbox(q.pts,q.w)[2]);for(const q of B.images)if(!seen.has(q.id))free=Math.max(free??-1e9,q.x+Math.hypot(q.w,q.h)/2);
   const dx=free==null?0:free+500-left;B.slides.forEach((f,i)=>{const [x,y,w]=pos[i];scaleMove(f,packs[i],x+dx-w/2,y-w*9/32,w)});B.arr=kind}
+/* templates: ready-made presentations, opened as a new board */
+function buildTemplate(t){B.bg=lumOf(TH[t.th].bg.c1)<.55?'dark':'light';for(const [kind,texts,o={}] of t.s){const [f,ns]=makeSlide(kind,t.th),empty=ns.filter(n=>!n.text);
+    // o.order: for each box, in layout order, which text it takes
+    texts.forEach((s,i)=>{const n=o.order?empty[o.order.indexOf(i)]:empty[i];if(!n)return;n.text=s;const top=n.y-n.h/2,fs=n.fs;measure(n);while(n.bh&&n.h>n.bh+1&&n.fs>fs*.5){n.fs*=.95;measure(n)}n.y=top+n.h/2});
+    f.tr=o.tr||'fade';if(o.build)f.build=true;B.slides.push(f)}
+  if(t.arr)arrange(t.arr)}
+function openTemplates(){const L=$('tplList');if(!L.children.length){const keep=B,ks=curSl;const names={'':'Normal slides',orbit:'Zoom: orbit',journey:'Zoom: journey',spiral:'Zoom: spiral'};let last=null;
+    PerryTemplates.forEach((t,i)=>{if(t.arr!==last){last=t.arr;const h=document.createElement('h4');h.textContent=names[t.arr];L.appendChild(h)}
+      const b=document.createElement('button'),c=document.createElement('canvas');c.width=480;c.height=270;b.dataset.i=i;b.append(c);const n=document.createElement('b'),d=document.createElement('span');n.textContent=t.n;d.textContent=t.d;b.append(n,d);L.appendChild(b);
+      B=blank('');curSl=0;plainBg=true;try{buildTemplate(t);const g=c.getContext('2d');g.fillStyle=BG[B.bg];g.fillRect(0,0,480,270);let z;if(t.arr){const X=B.slides.map(f=>f.x),Y=B.slides.map(f=>f.y),x1=Math.max(...B.slides.map(f=>f.x+f.w)),y1=Math.max(...B.slides.map(f=>f.y+f.h)),x0=Math.min(...X),y0=Math.min(...Y),s=Math.min(456/(x1-x0),246/(y1-y0));z=[s,(x0+x1)/2-240/s,(y0+y1)/2-135/s]}else{const f=B.slides[0];z=[480/f.w,f.x,f.y]}
+        g.setTransform(z[0],0,0,z[0],-z[1]*z[0],-z[2]*z[0]);scene(g,z[0],z[1],z[2],480/z[0],270/z[0],true,false)}finally{plainBg=false;B=keep;curSl=ks}})}
+  $('tplSheet').classList.add('show')}
+$('tplList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=PerryTemplates[+b.dataset.i];$('tplSheet').classList.remove('show');const idx=LS.get('index',{});let n=t.n,i=2;while(idx[n])n=`${t.n} (${i++})`;
+  setSlideMode(false);load(blank(n));buildTemplate(t);$('bg').value=B.bg;lastSnap=snap();changed();setSlideMode(true);goSlide(0);setTool('node');toast('New board from "'+t.n+'". Click any text to change it; themes are under 🎨 Design',6000)};
 /* design panel */
 TH.forEach((t,k)=>{const b=document.createElement('button');b.textContent='Aa';b.title=t.n;b.dataset.k=k;b.style.background=t.bg.c2?`linear-gradient(135deg,${t.bg.c1},${t.bg.c2})`:t.bg.c1;b.style.color=t.title;$('dzT').appendChild(b)});
 function syncDz(){const f=B.slides[curSl];if(!f)return;$('dzT').querySelectorAll('button').forEach(b=>b.classList.toggle('on',f.th===+b.dataset.k));$('dzA').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(B.arr||'')===b.dataset.r));$('dzTr').value=f.tr||'fade';$('dzTr').disabled=!!B.arr;$('dzB').checked=!!f.build}
@@ -794,6 +813,7 @@ function runCmd(c){
   if(c==='slWrap'){wrapSlide();return}
   if(c==='slPresent'){present();return}
   if(c==='pptx'){exportPptx();return}
+  if(c==='tpl'){openTemplates();return}
   if(c==='slImport'){$('pptIn').click();return}
   if(c==='slDesign'){setSlideMode(true);showDz(true);return}
   if(c==='pentest'){$('penLog').textContent='';$('penSheet').classList.add('show');return}
