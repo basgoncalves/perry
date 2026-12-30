@@ -8,6 +8,10 @@ Needs: Windows 10/11 and Python 3.10+ (python.org, tick "Add to PATH").
 3. Optional: "Setup Perry Shortcut.bat" for a desktop icon, and
    "Enable Perry Autostart.bat" so Perry starts hidden at login.
 
+Perry installed with PerrySetup.exe updates himself: he downloads new versions
+in the background and installs them the next time he starts. To turn that off,
+set "auto_update": false in config.json.
+
 Using Perry
 - Ctrl + Alt + P summons him (bottom-right corner).
 - Click Perry for the same ring as the website: Chat, Finance, Market, Biz,

@@ -27,12 +27,17 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller==6.11.1
 
+      - name: Write the version Perry compares updates with
+        shell: pwsh
+        run: Set-Content -NoNewline -Encoding ascii version.txt "1.0.${{ github.run_number }}"
+
       - name: Build Perry.exe (PyInstaller, one folder = fast start)
         run: >
           pyinstaller __main__.py --name Perry --noconfirm --windowed
           --icon perry.ico
           --add-data "perry.ico;."
           --add-data "perry_icon.png;."
+          --add-data "version.txt;."
           --collect-submodules perry
           --collect-submodules tests
           --collect-all speech_recognition
@@ -93,6 +98,33 @@ jobs:
           if (!$iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
           & $iscc installer\perry.iss
           if (!(Test-Path dist\PerrySetup.exe)) { throw "installer not built" }
+
+      - name: Update test (an older installed Perry replaces himself and reopens)
+        shell: pwsh
+        run: |
+          $v = "1.0.${{ github.run_number }}"
+          $app = "$env:LOCALAPPDATA\Programs\Perry"; $upd = "$env:LOCALAPPDATA\Perry\update"
+          Start-Process dist\PerrySetup.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
+          # pretend it is an old version, with a setting of the user's own
+          Set-Content -NoNewline -Encoding ascii "$app\_internal\version.txt" "0.0.1"
+          $cfg = Get-Content "$app\_internal\config.json" -Raw | ConvertFrom-Json
+          $cfg.tts_rate = 123
+          [IO.File]::WriteAllText("$app\_internal\config.json", ($cfg | ConvertTo-Json -Depth 9))
+          New-Item -ItemType Directory -Force $upd | Out-Null
+          Copy-Item dist\PerrySetup.exe "$upd\PerrySetup-$v.exe"
+          $sha = (Get-FileHash dist\PerrySetup.exe -Algorithm SHA256).Hash.ToLower()
+          [IO.File]::WriteAllText("$upd\pending.json", (@{version=$v; sha256=$sha; tries=0} | ConvertTo-Json))
+          Start-Process "$app\Perry.exe" -ArgumentList "--hidden"
+          $ok = $false
+          foreach ($i in 1..60) {
+            Start-Sleep 3
+            $now = Get-Content "$app\_internal\version.txt" -Raw -ErrorAction SilentlyContinue
+            if ($now -eq $v -and !(Test-Path "$upd\pending.json") -and (Get-Process Perry -ErrorAction SilentlyContinue)) { $ok = $true; break }
+          }
+          if (!$ok) { throw "did not update: version '$now', pending left: $(Test-Path "$upd\pending.json")" }
+          if ((Get-Content "$app\_internal\config.json" -Raw | ConvertFrom-Json).tts_rate -ne 123) { throw "settings were lost" }
+          Write-Host "updated to $now after about $($i * 3) s, settings kept, Perry running"
+          Get-Process Perry -ErrorAction SilentlyContinue | Stop-Process -Force
 
       - name: Publish release (the website links to releases/latest)
         shell: pwsh

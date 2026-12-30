@@ -335,9 +335,18 @@ class Perry:
             self.hud.show()
 
         self.start_phone_link()
+        self.start_updater()
 
         # Capture an initial snapshot so a restore has something to work with.
         self.safe_capture()
+
+    def start_updater(self) -> None:
+        """Fetch new versions quietly; they install the next time Perry starts."""
+        from perry import updater
+        threading.Thread(
+            target=updater.watch, daemon=True, name="perry-updater",
+            args=(self.config, lambda v: self.hud.set_heard(
+                f"update {v} ready: installs at next start"))).start()
 
     def start_phone_link(self) -> None:
         """Let Perry on the phone wake this PC and send it commands."""

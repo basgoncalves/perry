@@ -40,3 +40,12 @@ Name: "{userstartup}\Perry"; Filename: "{app}\Perry.exe"; Parameters: "--hidden"
 
 [Run]
 Filename: "{app}\Perry.exe"; Description: "Launch Perry now"; Flags: nowait postinstall skipifsilent
+; an automatic update (perry/updater.py) opens Perry again the way he was started
+Filename: "{app}\Perry.exe"; Parameters: "--hidden"; Flags: nowait; Check: Reopen('hidden')
+Filename: "{app}\Perry.exe"; Flags: nowait; Check: Reopen('show')
+
+[Code]
+function Reopen(How: String): Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:REOPEN|}') = How);
+end;

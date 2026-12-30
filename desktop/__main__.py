@@ -168,6 +168,11 @@ def main() -> int:
         from perry.tools.clap_meter import main as meter_main
         return meter_main()
 
+    # A newer version was downloaded earlier: install it now, then come back.
+    from perry import config as config_module, updater
+    if updater.apply_pending(config_module.load(), hidden="--show" not in args):
+        return 0
+
     return fast_start(args)
 
 

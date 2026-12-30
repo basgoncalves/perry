@@ -63,6 +63,9 @@ DEFAULTS: dict = {
     "phone_link_port": 47812,
     "phone_link_token": "",   # generated on first run; see `python . --phone`
 
+    # The installed app fetches new versions itself (see perry/updater.py).
+    "auto_update": True,
+
     # --- abilities ----------------------------------------------------------
     # Separate programs in sibling folders that Perry can start. See
     # perry/abilities/. Note there is no scrooge_port here on purpose:
