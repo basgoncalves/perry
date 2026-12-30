@@ -1,6 +1,6 @@
 """Gesture logic driven with synthetic hands (no camera, no MediaPipe)."""
 import unittest
-from perry.handmouse import Gestures
+from perry.handmouse import Gestures, View, ring_look
 
 
 def hand(cx=0.5, cy=0.5, index_ext=1.0, pinch=1.0, fist=False):
@@ -92,6 +92,16 @@ class GestureTests(unittest.TestCase):
         self.assertEqual(g.feed(hand(), 0.9), [], "paused: no cursor moves")
         g.feed(hand(fist=True), 1.0)
         self.assertEqual(g.feed(hand(fist=True), 1.7), [("pause", False)])
+
+    def test_ring_shows_what_the_hand_is_doing(self):
+        far = ring_look(View(state="tracking", pinch=1.0), 5.0)
+        near = ring_look(View(state="tracking", pinch=0.35), 5.0)
+        self.assertGreater(far[1], near[1], "the ring closes as the fingers do")
+        self.assertNotEqual(ring_look(View(state="holding"), 5.0)[0], far[0])
+        self.assertIn("hand", ring_look(View(state="lost"), 5.0)[2])
+        v = View(state="tracking", note="click", note_until=6.0)
+        self.assertEqual(ring_look(v, 5.0)[2], "click")
+        self.assertEqual(ring_look(v, 7.0)[2], "")
 
 
 if __name__ == "__main__":

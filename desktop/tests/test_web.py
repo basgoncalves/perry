@@ -1,4 +1,5 @@
 """Perry Online integration: URLs, voice routing, HUD balloon."""
+import os
 import unittest
 from unittest import mock
 
@@ -27,9 +28,35 @@ class WebTests(unittest.TestCase):
         names = [h.__name__ for _, h in commands.COMMANDS]
         self.assertLess(names.index("open_office"), names.index("<lambda>"))
 
-    def test_hud_has_web_balloon(self):
+    def test_menu_is_read_from_the_website(self):
+        page = ('<button data-tab="home" class="on">◉<span>Home</span></button>'
+                '<button data-tab="spend" data-group="spend port">€<span>Finance</span></button>'
+                '<button data-tab="new">★<span>New page</span></button>')
+        self.assertEqual(web.parse_sections(page),
+                         [("spend", "Finance", "€"), ("new", "New page", "★")])
+
+    def test_builtin_menu_matches_the_website_source(self):
+        """Only in the repository, where index.html sits next to desktop/."""
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        path = os.path.join(root, "index.html")
+        if not os.path.exists(path):
+            self.skipTest("website source not here")
+        with open(path, encoding="utf-8") as f:
+            self.assertEqual(web.parse_sections(f.read()), web.SECTIONS)
+
+    def test_offline_keeps_the_menu(self):
+        with mock.patch.object(web.urllib.request, "urlopen", side_effect=OSError):
+            self.assertFalse(web.refresh_sections())
+        self.assertGreaterEqual(len(web.sections()), 3)
+
+    def test_ring_is_the_website_plus_this_pc(self):
         try:
             from perry.hud import PerryHUD
         except Exception:
             self.skipTest("no tkinter")
-        self.assertIn("web", [a for a, _, _ in PerryHUD.BUILTIN])
+        hud = PerryHUD.__new__(PerryHUD)
+        hud.custom, hud._ring = [], "web"
+        self.assertEqual([a for a, _, _ in hud.items()],
+                         [f"web:{k}" for k, _, _ in web.sections()] + ["pc"])
+        hud._ring = "pc"
+        self.assertIn("vscode", [a for a, _, _ in hud.items()])

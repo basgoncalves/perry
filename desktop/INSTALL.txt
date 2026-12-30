@@ -10,12 +10,13 @@ Needs: Windows 10/11 and Python 3.10+ (python.org, tick "Add to PATH").
 
 Using Perry
 - Ctrl + Alt + P summons him (bottom-right corner).
-- Click Perry for the ring of options: restore session, VS Code, scripts,
-  hand mouse, Task Manager, tests... and  ◎ Perry Online  — the web app's
-  chat, Spending, Portfolio, Market, Goals, Invest and Biz pages in their
-  own app windows.
+- Click Perry for the same ring as the website: Chat, Finance, Market, Biz,
+  Office, Games... each opens in its own app window. The ring follows the
+  website's menu, so new pages appear by themselves.
+- "This PC" in that ring holds what only the desktop can do: restore session,
+  VS Code, scripts, hand mouse, screenshots, Task Manager, your own balloons.
 - ♪ SFX Lab (test tool): pick a video, "Auto from cuts" puts a whoosh on
   every cut (or type cues like "1.2 whoosh"), Render -> <name>_sfx.mp4.
   Needs ffmpeg:  winget install ffmpeg
-- Voice: "Perry, Daddy's home" restores your last session;
+- Voice: "Perry, wake up" restores your last session;
   "Perry, open portfolio / spending / market / goals / invest".

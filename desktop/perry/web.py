@@ -9,35 +9,86 @@ the website. Falls back to the default browser if neither is found.
 
 from __future__ import annotations
 
+import html
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import urllib.request
 import webbrowser
 
 BASE_URL = "https://basgoncalves.github.io/perry/"
 
-# (hash, label, glyph) — same tabs, same order as the web app's bottom bar
+# (hash, label, glyph) - used until the website has been read once. After that
+# the ring follows the site's own menu, so a page added online appears here too.
 SECTIONS = [
-    ("home",    "Home",       "◉"),
-    ("perry",   "Perry chat", "◎"),
-    ("spend",   "Finance",    "€"),
-    ("market",  "Market",     "▦"),
-    ("biz",     "Biz",        "✚"),
-    ("office",  "Office",     "⌂"),
-    ("games",   "Games",      "♣"),
-    ("quantum", "Quantum",    "⚛"),
-    ("board",   "Whiteboard", "✎"),
-    ("set",     "Settings",   "⚙"),
+    ("perry",   "Chat",     "◎"),
+    ("spend",   "Finance",  "€"),
+    ("market",  "Market",   "▦"),
+    ("biz",     "Biz",      "✚"),
+    ("office",  "Office",   "⌂"),
+    ("games",   "Games",    "♣"),
+    ("quantum", "Quantum",  "⚛"),
+    ("opensci", "Science",  "⚗"),
+    ("board",   "Board",    "✎"),
+    ("set",     "Settings", "⚙"),
 ]
-# finance sub-pages: reachable by voice, grouped under Finance in the panel
-_EXTRA = {"port": "Portfolio", "goals": "Goals", "invest": "Invest"}
-_LABEL = {**{k: l for k, l, _ in SECTIONS}, **_EXTRA}
+# reachable by voice, but not balloons of their own (Home is the ring itself)
+_EXTRA = {"home": "Home", "port": "Portfolio", "goals": "Goals", "invest": "Invest"}
+CACHE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                          "web_sections.json")
+_TAB = re.compile(r'<button data-tab="([a-z0-9_-]{1,20})"[^>]*>([^<]{1,4})<span>([^<]{1,16})</span>')
+_live: list[tuple[str, str, str]] | None = None
+
+
+def parse_sections(page: str) -> list[tuple[str, str, str]]:
+    """The website's menu, in its order, without Home (as in its own ring)."""
+    return [(k, html.unescape(l).strip(), html.unescape(g).strip())
+            for k, g, l in _TAB.findall(page) if k != "home"]
+
+
+def sections() -> list[tuple[str, str, str]]:
+    """The live menu if we have it, else the last one seen, else the built-in."""
+    global _live
+    if _live is None:
+        try:
+            with open(CACHE_PATH, encoding="utf-8") as f:
+                _live = [(str(k), str(l), str(g)) for k, l, g in json.load(f)]
+        except (OSError, ValueError, TypeError):
+            _live = []
+    return _live or SECTIONS
+
+
+def refresh_sections() -> bool:
+    """Read the menu from the website. Offline or unreadable: keep what we have."""
+    global _live
+    try:
+        with urllib.request.urlopen(BASE_URL, timeout=8) as r:
+            found = parse_sections(r.read(2_000_000).decode("utf-8", "replace"))
+    except (OSError, ValueError):
+        return False
+    if len(found) < 3:          # the page changed shape: don't empty the ring
+        return False
+    _live = found
+    try:
+        with open(CACHE_PATH, "w", encoding="utf-8") as f:
+            json.dump(found, f, ensure_ascii=False)
+    except OSError:
+        pass
+    return True
+
+
+def label_for(section: str) -> str | None:
+    return {**{k: l for k, l, _ in sections()}, **_EXTRA}.get(section)
+
+
 _NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
 
 def url_for(section: str = "perry") -> str:
-    return BASE_URL + ("#" + section if section in _LABEL else "")
+    return BASE_URL + ("#" + section if label_for(section) else "")
 
 
 def _app_browser() -> str | None:
@@ -66,7 +117,7 @@ def open_section(section: str = "perry") -> str:
             webbrowser.open(url)
     except Exception:
         webbrowser.open(url)
-    return f"Opening Perry Online — {_LABEL.get(section, 'home')}."
+    return f"Opening Perry Online — {label_for(section) or 'Home'}."
 
 
 def _opener(section):

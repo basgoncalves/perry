@@ -166,7 +166,7 @@ def start_hands(_text: str = "") -> str:
                          creationflags=0x00000010)  # visible console for the one-time install
         return "Setting up hand tracking. This takes a few minutes the first time."
     _hands_proc = subprocess.Popen(_hands_cmd(), creationflags=_NO_WINDOW)
-    return "Hand control on. Point to move, tap your index to click, pinch to hold."
+    return "Starting hand control. Show me your palm."
 
 
 def stop_hands(_text: str = "") -> str:
@@ -209,7 +209,7 @@ def thanks(_text: str) -> str:
 
 def help_(_text: str) -> str:
     return ("I can open VS Code, the virtual office, OpenScience or Task Manager, your Perry Online finance pages, tell the time, and restore your session "
-            "when you say Perry, Daddy's home.")
+            "when you say Perry, wake up.")
 
 
 def open_sfx(_text: str = "") -> str:

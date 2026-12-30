@@ -37,8 +37,10 @@ MODES = {
 
 
 class PerryHUD:
-    # Built-in options in the ring shown when you click Perry: (action, glyph, label)
+    # Clicking Perry opens the same ring as Perry Online's home page, plus
+    # "This PC", which swaps to this second ring: (action, glyph, label)
     BUILTIN = [
+        ("back",     "‹", "Back"),
         ("home",     "⌂", "Restore session"),
         ("vscode",   "</>",    "VS Code"),
         ("script",   "\u25b6", "Run script"),
@@ -46,7 +48,6 @@ class PerryHUD:
         ("office",   "▦", "Virtual office"),
         ("openscience", "⚛", "OpenScience"),
         ("dogs",     "✿", "Dog breeds"),
-        ("web",      "◎", "Perry Online"),
         ("shot",     "▣", "Screenshot"),
         ("record",   "●", "Record screen"),
         ("sfx",      "♪", "SFX Lab"),
@@ -59,6 +60,8 @@ class PerryHUD:
     KEY = "#000001"        # painted pixels in this colour are see-through
     PLATE = "#05090f"      # dark backing behind text and icons: readable on any wallpaper
     RING_R = 160
+    WEB_R = 34             # website-style balloons: glyph and name inside
+    PC_R = 23
 
     def __init__(self, assistant_name: str = "Perry",
                  on_close: Callable[[], None] | None = None,
@@ -122,7 +125,9 @@ class PerryHUD:
         self._pulsing = False
         self._accent, self._accent_dim = MODES["idle"]
         self._menu_t, self._menu_target, self._hover = 0.0, 0.0, -1
+        self._ring = "web"            # "web" (same as the website) or "pc"
         self.custom = self._load_custom()
+        self._refresh_web()
 
         cx = self._cx
         self._plates = {}
@@ -220,12 +225,24 @@ class PerryHUD:
             self.set_heard(f"couldn't save: {e}")
 
     def items(self) -> list[tuple[str, str, str]]:
+        from perry import web
+        if self._ring == "web":
+            return ([(f"web:{k}", g, l) for k, l, g in web.sections()]
+                    + [("pc", "▣", "This PC")])
         out = list(self.BUILTIN)
         for i, c in enumerate(self.custom):
             name = c.get("name") or "?"
             out.append((f"custom:{i}", name[:2].upper(), name))
         out.append(("add", "+", "Add balloon"))
         return out
+
+    @staticmethod
+    def _refresh_web() -> None:
+        """Pick up the website's current menu without holding up the window."""
+        import threading
+        from perry import web
+        threading.Thread(target=web.refresh_sections, daemon=True,
+                         name="perry-web-menu").start()
 
     def run_custom(self, i: int) -> None:
         c = self.custom[i]
@@ -379,33 +396,6 @@ class PerryHUD:
             self.set_status("SFX Lab didn't open")
             self.set_heard(str(e))
 
-    # ------------------------------------------------------ Perry Online (web)
-    def _web_picker(self) -> None:
-        """Small panel listing the Perry Online sections; each opens an app window."""
-        from perry import web
-        win = tk.Toplevel(self.root)
-        win.title("Perry Online")
-        win.configure(bg=BG)
-        win.attributes("-topmost", True)
-        tk.Label(win, text="PERRY ONLINE", bg=BG, fg=CYAN,
-                 font=("Segoe UI Semibold", 12, "bold")).pack(padx=18, pady=(14, 2))
-        tk.Label(win, text="everything from the web app, in its own window", bg=BG, fg=MUTED,
-                 font=("Segoe UI", 9)).pack(pady=(0, 10))
-        grid = tk.Frame(win, bg=BG)
-        grid.pack(padx=14, pady=(0, 14))
-        for i, (key, label, glyph) in enumerate(web.SECTIONS):
-            def go(k=key):
-                self.set_status(web.open_section(k)[:39])
-                win.destroy()
-            tk.Button(grid, text=f"{glyph}  {label}", command=go, width=14, anchor="w",
-                      bg="#0a1520", fg=TEXT, activebackground=CYAN_DIM, activeforeground="#ffffff",
-                      relief="flat", font=("Segoe UI", 10), padx=8, pady=6
-                      ).grid(row=i // 2, column=i % 2, padx=4, pady=4)
-        win.update_idletasks()
-        x = self.root.winfo_x() - win.winfo_width() - 10
-        y = self.root.winfo_y() + 40
-        win.geometry(f"+{max(0, x)}+{max(0, y)}")
-
     # ------------------------------------------------------------- menu & mouse
     def _menu_pos(self, i: int, t: float, n: int | None = None) -> tuple[float, float]:
         n = n or len(self.items())
@@ -417,9 +407,10 @@ class PerryHUD:
         if self._menu_t < 0.9:
             return -1
         n = len(self.items())
+        size = (self.WEB_R if self._ring == "web" else self.PC_R) + 2
         for i in range(n):
             bx, by = self._menu_pos(i, 1.0, n)
-            if (x - bx) ** 2 + (y - by) ** 2 <= 25 ** 2:
+            if (x - bx) ** 2 + (y - by) ** 2 <= size ** 2:
                 return i
         return -1
 
@@ -439,8 +430,13 @@ class PerryHUD:
             return
         i = self._bubble_at(e.x, e.y)
         if i >= 0:
+            action = self.items()[i][0]
+            if action in ("pc", "back"):      # swap rings, stay open
+                self._ring = "pc" if action == "pc" else "web"
+                self._menu_t, self._menu_target, self._hover = 0.0, 1.0, -1
+                return
             self._menu_target = 0.0
-            return self._fire(self.items()[i][0])
+            return self._fire(action)
         item = self.canvas.find_withtag("current")
         tags = self.canvas.gettags(item[0]) if item else ()
         if "quit" in tags and self._menu_t == 0:
@@ -448,6 +444,8 @@ class PerryHUD:
         if "cmds" in tags and self._menu_t == 0:
             return self._fire("commands")
         if (e.x - self._cx) ** 2 + (e.y - self._cy) ** 2 <= 90 ** 2:
+            if not self._menu_target and self._menu_t == 0:
+                self._ring = "web"            # always open on the website's ring
             self._menu_target = 0.0 if self._menu_target else 1.0
         else:
             self._menu_target = 0.0
@@ -469,8 +467,9 @@ class PerryHUD:
             return self._add_dialog()
         if action == "script":
             return self._prompt_script()
-        if action == "web":
-            return self._web_picker()
+        if action.startswith("web:"):
+            from perry import web
+            return self.set_status(web.open_section(action[4:])[:39])
         if action == "sfx":
             return self.open_sfx()
         if action.startswith("custom:"):
@@ -496,9 +495,11 @@ class PerryHUD:
             return
         items = self.items()
         n = len(items)
+        inside = self._ring == "web"
+        size = self.WEB_R if inside else self.PC_R
         for i, (key, glyph, label) in enumerate(items):
             x, y = self._menu_pos(i, t, n)
-            r = 23 * (0.4 + 0.6 * t)
+            r = size * (0.4 + 0.6 * t)
             hot = i == self._hover
             ring = AMBER if key == "power" else (CYAN if key == "add" else self._accent)
             # dark halo, then the bubble: crisp edge on any background
@@ -507,6 +508,13 @@ class PerryHUD:
             c.create_oval(x - r, y - r, x + r, y + r,
                           fill=ring if hot else "#0d1b28", outline=ring,
                           width=2.5, tags="menu")
+            if inside:                        # like the website: name under the glyph
+                c.create_text(x, y - 8 * t, text=glyph, fill=self.PLATE if hot else CYAN,
+                              font=("Segoe UI Symbol", int(8 + 8 * t)), tags="menu")
+                if t >= 1:
+                    c.create_text(x, y + 14, text=label, fill=self.PLATE if hot else TEXT,
+                                  font=("Segoe UI Semibold", 8), tags="menu")
+                continue
             c.create_text(x, y, text=glyph, fill=self.PLATE if hot else "#ffffff",
                           font=("Segoe UI Semibold", int(8 + 6 * t), "bold"), tags="menu")
             if t >= 1:

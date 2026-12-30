@@ -12,8 +12,14 @@
   "clap_max_gap_ms": 900,
   "require_claps": false,
   "arm_window_seconds": 8,
-  "wake_phrase": "",
-  "wake_phrase_aliases": [],
+  "wake_phrase": "perry wake up",
+  "wake_phrase_aliases": [
+    "perry wakeup",
+    "perry wake",
+    "berry wake up",
+    "hey perry wake up",
+    "perry awake"
+  ],
   "always_on_phrases": [],
   "voice_enabled": true,
   "recognize_only_when_armed": false,
