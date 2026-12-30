@@ -143,12 +143,7 @@ class VoiceListener:
         self.available = sr is not None and hub.available
         self._thread: threading.Thread | None = None
         self._worker: threading.Thread | None = None
-        self._jobs: queue.Queue = queue.Queue(maxsize=4)
-        self._running = False
-
-        if sr is not None:
-            self._recognizer = sr.Recognizer()
-            self._recognizer.dynamic_energy_threshold = True
+        self._stop: threading.Event | None = None      # set = this run is over
 
     def start(self) -> None:
         if not self.available:
@@ -157,21 +152,29 @@ class VoiceListener:
             else:
                 self.on_status("voice off: no microphone — use Ctrl+Alt+P")
             return
-        if self._running:
+        if self._stop is not None:
             return
-        self._running = True
-        self._worker = threading.Thread(target=self._recognize_loop, daemon=True,
-                                        name="perry-recognize")
+        # Each run has its own recogniser, queue and stop signal: after a mute the
+        # old threads need a few seconds to end, and must not touch the new run
+        # (or send on anything said before the mute).
+        stop = self._stop = threading.Event()
+        rec = sr.Recognizer()
+        rec.dynamic_energy_threshold = True
+        jobs: queue.Queue = queue.Queue(maxsize=4)
+        self._worker = threading.Thread(target=self._recognize_loop, args=(stop, rec, jobs),
+                                        daemon=True, name="perry-recognize")
         self._worker.start()
-        self._thread = threading.Thread(target=self._listen_loop, daemon=True,
-                                        name="perry-listen")
+        self._thread = threading.Thread(target=self._listen_loop, args=(stop, rec, jobs),
+                                        daemon=True, name="perry-listen")
         self._thread.start()
 
     def stop(self) -> None:
-        self._running = False
+        if self._stop is not None:
+            self._stop.set()
+            self._stop = None
 
     # ------------------------------------------------------------------ loops
-    def _listen_loop(self) -> None:
+    def _listen_loop(self, stop, rec, jobs) -> None:
         try:
             source = self.hub.source()
         except Exception as e:
@@ -180,13 +183,13 @@ class VoiceListener:
 
         with source as s:
             try:
-                self._recognizer.adjust_for_ambient_noise(s, duration=0.8)
+                rec.adjust_for_ambient_noise(s, duration=0.8)
             except Exception:
                 pass
 
-            while self._running:
+            while not stop.is_set():
                 try:
-                    audio = self._recognizer.listen(
+                    audio = rec.listen(
                         s,
                         timeout=self.listen_timeout,
                         phrase_time_limit=self.phrase_time_limit,
@@ -196,24 +199,24 @@ class VoiceListener:
                 except Exception:
                     continue
 
-                if not self.gate():
+                if stop.is_set() or not self.gate():
                     continue
                 try:
-                    self._jobs.put_nowait(audio)
+                    jobs.put_nowait(audio)
                 except queue.Full:
                     pass  # already backed up; this phrase can go
 
-    def _recognize_loop(self) -> None:
-        while self._running:
+    def _recognize_loop(self, stop, rec, jobs) -> None:
+        while not stop.is_set():
             try:
-                audio = self._jobs.get(timeout=0.5)
+                audio = jobs.get(timeout=0.5)
             except queue.Empty:
                 continue
             try:
-                text = self._recognizer.recognize_google(audio)
+                text = rec.recognize_google(audio)
             except Exception:
                 continue  # unintelligible, or a network hiccup — keep listening
-            if text:
+            if text and not stop.is_set():
                 try:
                     self.on_phrase(text)
                 except Exception:

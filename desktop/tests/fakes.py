@@ -33,7 +33,9 @@ class FakeHUD:
         self.status = ""
         self.heard = ""
         self.listening = False
+        self.muted = False
 
+    def set_muted(self, on): self.muted = on
     def set_status(self, text): self.status = text
     def set_heard(self, text): self.heard = text
     def set_listening(self, on): self.listening = on

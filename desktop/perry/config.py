@@ -50,6 +50,7 @@ DEFAULTS: dict = {
 
     # --- voice --------------------------------------------------------------
     "voice_enabled": True,
+    "muted": False,               # the wheel's Mute button; remembered between starts
     "recognize_only_when_armed": False,
     "tts_enabled": True,
     "tts_rate": 175,

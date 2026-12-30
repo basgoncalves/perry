@@ -55,8 +55,8 @@ class WebTests(unittest.TestCase):
         except Exception:
             self.skipTest("no tkinter")
         hud = PerryHUD.__new__(PerryHUD)
-        hud.custom, hud._ring = [], "web"
+        hud.custom, hud._ring, hud.muted = [], "web", False
         self.assertEqual([a for a, _, _ in hud.items()],
-                         [f"web:{k}" for k, _, _ in web.sections()] + ["pc"])
+                         [f"web:{k}" for k, _, _ in web.sections()] + ["mute", "pc"])
         hud._ring = "pc"
         self.assertIn("vscode", [a for a, _, _ in hud.items()])

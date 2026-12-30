@@ -18,6 +18,9 @@ Using Perry
   Office, Games... each opens in Perry's
   own window (right-click a balloon for the browser instead). The ring follows the
   website's menu, so new pages appear by themselves.
+- "Mute" in that ring, or the small microphone at Perry's top left, switches the
+  microphone off. He turns grey and stays muted, also after a restart, until you
+  press it again. Ctrl + Alt + P and the ring still work.
 - "This PC" in that ring holds what only the desktop can do: restore session,
   VS Code, scripts, hand mouse, screenshots, Task Manager, your own balloons.
 - ♪ SFX Lab (test tool): pick a video, "Auto from cuts" puts a whoosh on

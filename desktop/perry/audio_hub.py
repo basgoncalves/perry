@@ -209,7 +209,13 @@ class AudioHub:
                 s.feed(data)
 
     def stop(self) -> None:
+        """Let go of the microphone (Windows' mic light goes off). start() reopens it."""
         self._running = False
+        # never close the device under a read that is still going on
+        t = self._thread
+        if t is not None and t is not threading.current_thread():
+            t.join(timeout=2)
+        self._thread = None
         try:
             if self._stream is not None:
                 self._stream.stop_stream()

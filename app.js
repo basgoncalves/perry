@@ -402,7 +402,7 @@ function listen(){const SR=speechRec();if(!SR){setLive(false);say('Voice input i
   const r=new SR();rec=r;r.lang='en-GB';r.interimResults=true;let heard='';
   $('#mic').classList.add('on');$('#core').classList.add('listen');
   r.onresult=e=>{const res=e.results[e.results.length-1];$('#q').value=res[0].transcript;if(res.isFinal)heard=res[0].transcript};
-  r.onerror=e=>{if(e.error==='perry-off'){setLive(false);say('Start Perry on this PC first (his icon on the desktop), my lord. I listen through his microphone.',true)}else if(e.error==='not-allowed'||e.error==='service-not-allowed'){setLive(false);say('I need microphone permission for live mode, my lord.',true)}};
+  r.onerror=e=>{if(e.error==='muted'){setLive(false);say('I am muted on this PC, my lord. Press Unmute on my wheel first.',true)}else if(e.error==='perry-off'){setLive(false);say('Start Perry on this PC first (his icon on the desktop), my lord. I listen through his microphone.',true)}else if(e.error==='not-allowed'||e.error==='service-not-allowed'){setLive(false);say('I need microphone permission for live mode, my lord.',true)}};
   r.onend=()=>{rec=null;$('#mic').classList.remove('on');$('#core').classList.remove('listen');$('#q').value='';
     if(heard.trim()){silent=0;
       if(live&&/^(stop|bye|goodbye|that'?s all|end (live|conversation)|thanks?,? perry|thank you,? perry)\b/i.test(heard.trim())){add(heard,'u');setLive(false);say('Standing by, my lord.');return}

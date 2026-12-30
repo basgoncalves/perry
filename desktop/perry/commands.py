@@ -271,6 +271,7 @@ HELP = [
     ("Perry, who's working",    "agents working / needing you, by room"),
     ("Perry, hand control",     "webcam: point to move, index tap = click, two taps = double-click, pinch thumb+index = hold/drag, fist = pause"),
     ("Perry, stop hand control", "turn it off (or Esc in its camera window)"),
+    ("Perry, stop listening",   "mute: microphone off until you press Unmute on the wheel"),
     ("Perry, open Task Manager", "Task Manager on the Performance page"),
     ("Perry, open whiteboard / games / market / spending / quantum", "Perry Online sections in an app window"),
     ("Perry, Perry Online",     "open the web app (chat, finance, biz)"),

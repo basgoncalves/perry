@@ -86,6 +86,10 @@ class Perry:
         self.arm_window = float(cfg.get("arm_window_seconds", 8))
         self.require_claps = bool(cfg.get("require_claps", True))
         self._armed_until = 0.0
+        self.muted = bool(cfg.get("muted", False))
+        self.hud.set_muted(self.muted)
+        self._ears_lock = threading.Lock()
+        self._claps_wired = False
         self._page_ear = None         # a Perry window waiting for one phrase
 
         # --- ears -----------------------------------------------------------
@@ -167,15 +171,65 @@ class Perry:
         self._armed_until = time.monotonic() + self.arm_window
         self.hud.show()
         self.hud.set_mode("armed")
-        self.hud.set_status("At your service.")
+        self.hud.set_status("Muted. Unmute me on my wheel." if self.muted else "At your service.")
         self.speaker.say_async(f"{self.name} online.")
 
     # ------------------------------------------------------------------- voice
+    # -------------------------------------------------------------------- mute
+    def toggle_mute(self) -> None:
+        """The wheel's Mute button. Muted means the microphone is closed, not ignored."""
+        self.set_muted(not self.muted)
+
+    def set_muted(self, on: bool) -> None:
+        self.muted = on
+        self.hud.set_muted(on)            # show it at once; the device follows
+        if on:
+            self._armed_until = 0.0
+            ear, self._page_ear = self._page_ear, None
+            if ear is not None:
+                ear.put("")
+        self.hud.set_status("Muted" if on else "Listening again")
+        self.hud.set_heard("microphone off" if on else "")
+        self.config["muted"] = on
+        try:                              # a fresh copy: the HUD also saves into this file
+            config_module.save({**config_module.load(), "muted": on})
+        except OSError:
+            pass
+        threading.Thread(target=self._sync_ears, daemon=True, name="perry-mute").start()
+
+    def _sync_ears(self) -> None:
+        """Open or close the microphone to match the button, however fast it's clicked."""
+        with self._ears_lock:
+            if self.muted:
+                self.listener.stop()
+                self.hub.stop()
+                self.claps.reset()
+                self.hud.set_listening(False)
+            else:
+                self._open_ears()
+
+    def _open_ears(self) -> bool:
+        if not self.hub.start():
+            self.hud.set_status("No microphone — use Ctrl+Alt+P")
+            self.hud.set_heard(self.hub.error or "audio unavailable")
+            return False
+        # Keep the detector's clock in step with the rate the device
+        # actually gave us (it isn't always the 16 kHz we asked for).
+        self.claps.rate = self.hub.rate
+        if not self._claps_wired and self.config.get("clap_enabled", True) and self.claps.available:
+            self.hub.add_raw_listener(self.claps.feed)
+            self._claps_wired = True
+        self.listener.start()
+        self.hud.set_listening(True)
+        return True
+
     def hear_for_page(self, timeout: float = 12) -> dict:
         """The next phrase, for a page in Perry's window (chat, live conversation)."""
         import queue
         if not self.config.get("voice_enabled", True):
             return {"error": "perry-off"}
+        if self.muted:
+            return {"error": "muted"}
         ear = self._page_ear = queue.Queue(1)
         try:
             return {"text": ear.get(timeout=timeout)}
@@ -218,6 +272,8 @@ class Perry:
             self.hud.prompt_script()
             self.speaker.say_async("Which script? Paste the path.")
             return
+        if " perry " in n and any(k in n for k in (" stop listening ", " mute ", " mute yourself ")):
+            return self.toggle_mute()
         reply = commands.respond(text)
         if reply == commands.open_sfx():
             self.hud.root.after(0, self.hud.open_sfx)
@@ -277,6 +333,8 @@ class Perry:
             return self.wake()
         if action == "office":
             return self.open_office()
+        if action == "mute":
+            return self.toggle_mute()
         fn = {"vscode": commands.open_vscode,
               "taskmgr": commands.open_task_manager,
               "hands": commands.toggle_hands,
@@ -337,18 +395,14 @@ class Perry:
 
         if self.config.get("voice_enabled", True):
             self.hud.set_status("Warming up...")
-            if self.hub.start():
-                # Keep the detector's clock in step with the rate the device
-                # actually gave us (it isn't always the 16 kHz we asked for).
-                self.claps.rate = self.hub.rate
-                if self.config.get("clap_enabled", True) and self.claps.available:
-                    self.hub.add_raw_listener(self.claps.feed)
-                self.listener.start()
-                self.hud.set_listening(True)
+            with self._ears_lock:
+                ok = self.muted or self._open_ears()
+            if self.muted:
+                self.hud.set_status("Muted")
+                self.hud.set_heard("microphone off")
+            elif ok:
                 self.hud.set_status("Standing by")
             else:
-                self.hud.set_status("No microphone — use Ctrl+Alt+P")
-                self.hud.set_heard(self.hub.error or "audio unavailable")
                 self.hud.show()
         else:
             self.hud.set_status("Voice disabled. Use the hotkey.")

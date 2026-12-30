@@ -123,6 +123,8 @@ class PerryHUD:
         self._cx, self._cy = w // 2, 220
         self._phase = 0.0
         self._pulsing = False
+        self.muted = False            # microphone off: Perry turns grey
+        self._mode = "idle"
         self._accent, self._accent_dim = MODES["idle"]
         self._menu_t, self._menu_target, self._hover = 0.0, 0.0, -1
         self._ring = "web"            # "web" (same as the website) or "pc"
@@ -152,6 +154,10 @@ class PerryHUD:
                                 font=("Segoe UI Symbol", 12), tags=("quiticon", "quit"))
         self.canvas.tag_bind("quit", "<Enter>", lambda _e: self.canvas.itemconfig("quiticon", fill=AMBER))
         self.canvas.tag_bind("quit", "<Leave>", lambda _e: self.canvas.itemconfig("quiticon", fill="#b9d7e3"))
+        # Mute button, mirrored on the other side: one click without opening the ring.
+        self.canvas.create_oval(cx - 98, self._cy - 96, cx - 72, self._cy - 70,
+                                fill=self.PLATE, outline=MUTED, width=1, tags=("mutebg", "mutebtn"))
+        self._draw_mute_button()
         self.root.bind("<Escape>", lambda _e: self.hide())
 
         self.visible = not start_hidden
@@ -228,7 +234,7 @@ class PerryHUD:
         from perry import web
         if self._ring == "web":
             return ([(f"web:{k}", g, l) for k, l, g in web.sections()]
-                    + [("pc", "▣", "This PC")])
+                    + [("mute", "", "Unmute" if self.muted else "Mute"), ("pc", "▣", "This PC")])
         out = list(self.BUILTIN)
         for i, c in enumerate(self.custom):
             name = c.get("name") or "?"
@@ -441,6 +447,8 @@ class PerryHUD:
         tags = self.canvas.gettags(item[0]) if item else ()
         if "quit" in tags and self._menu_t == 0:
             return self._quit()
+        if "mutebtn" in tags and self._menu_t == 0:
+            return self._fire("mute")
         if "cmds" in tags and self._menu_t == 0:
             return self._fire("commands")
         if (e.x - self._cx) ** 2 + (e.y - self._cy) ** 2 <= 90 ** 2:
@@ -495,6 +503,7 @@ class PerryHUD:
         t = self._menu_t
         state = "hidden" if t > 0 else "normal"
         c.itemconfigure("quit", state=state)
+        c.itemconfigure("mutebtn", state=state)
         c.itemconfigure("info", state=state)
         if t <= 0:
             return
@@ -514,6 +523,8 @@ class PerryHUD:
                           fill=ring if hot else "#0d1b28", outline=ring,
                           width=2.5, tags="menu")
             if inside:                        # like the website: name under the glyph
+                if key == "mute":
+                    self._draw_mic(x, y - 8 * t, 0.4 + 0.6 * t, self.PLATE if hot else CYAN, self.muted, "menu")
                 c.create_text(x, y - 8 * t, text=glyph, fill=self.PLATE if hot else CYAN,
                               font=("Segoe UI Symbol", int(8 + 8 * t)), tags="menu")
                 if t >= 1:
@@ -536,6 +547,36 @@ class PerryHUD:
                 pid = c.create_rectangle(bx0 - 7, by0 - 3, bx1 + 7, by1 + 3, fill=self.PLATE,
                                          outline=ring if hot else "#1f3442", tags="menu")
                 c.tag_lower(pid, tid)
+
+    # ------------------------------------------------------------------- mute
+    def _draw_mic(self, x, y, k, colour, off, tags) -> None:
+        """A microphone, crossed out when it's off. Drawn, so it needs no emoji font."""
+        c = self.canvas
+        c.create_line(x, y - 6 * k, x, y - 1 * k, fill=colour, width=7 * k, capstyle="round", tags=tags)
+        c.create_arc(x - 7 * k, y - 8 * k, x + 7 * k, y + 5 * k, start=180, extent=180,
+                     style="arc", outline=colour, width=1.6, tags=tags)
+        c.create_line(x, y + 5 * k, x, y + 9 * k, fill=colour, width=1.6, tags=tags)
+        if off:
+            c.create_line(x - 9 * k, y - 10 * k, x + 9 * k, y + 9 * k, fill=AMBER, width=2.4, tags=tags)
+
+    def _draw_mute_button(self) -> None:
+        c = self.canvas
+        c.delete("muteicon")
+        self._draw_mic(self._cx - 85, self._cy - 83, 0.8, "#b9d7e3", self.muted, ("muteicon", "mutebtn"))
+        c.itemconfig("mutebg", outline=AMBER if self.muted else MUTED)
+        c.itemconfigure("mutebtn", state="hidden" if self._menu_t > 0 else "normal")
+
+    def set_muted(self, on: bool) -> None:
+        def _apply():
+            self.muted = on
+            self._draw_mute_button()
+            self._recolour()
+        self.root.after(0, _apply)
+
+    def _recolour(self) -> None:
+        grey = self.muted and self._mode == "idle"
+        self._accent, self._accent_dim = ("#7b8f99", "#3a4952") if grey else MODES.get(self._mode, MODES["idle"])
+        self.canvas.itemconfig("brand", fill=self._accent)
 
     # ----------------------------------------------------------- commands popup
     def show_commands(self, lines: list[tuple[str, str]]) -> None:
@@ -677,11 +718,9 @@ class PerryHUD:
         self._pulsing = listening
 
     def set_mode(self, mode: str) -> None:
-        accent, dim = MODES.get(mode, MODES["idle"])
-
         def _apply():
-            self._accent, self._accent_dim = accent, dim
-            self.canvas.itemconfig("brand", fill=accent)
+            self._mode = mode
+            self._recolour()
 
         self.root.after(0, _apply)
 
