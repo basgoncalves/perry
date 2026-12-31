@@ -343,6 +343,9 @@ function answer(raw){
   const q=raw.toLowerCase().replace(/^(hey |ok )?perry[, ]*/,'').trim();const m=monthFrom(q);
   if(/daddy'?s home/.test(q))return "Welcome home, my lord. Session restore runs on the desktop Perry — open it on your PC with Ctrl+Alt+P. Here, all financial systems are online.";
   if(!q||/^(hi|hello|hey|yo)\W*$/.test(q))return "At your service, my lord. Ask me anything — the weather, a question, an idea — or about your money.";
+  const tz=q.match(/\b(?:what time|time is it|the time|current time|time)\b.*?\bin (?!the (?:morning|afternoon|evening)\b)([a-zà-ÿ .'-]+?)(?: right now| now| today)?\W*$/);
+  if(tz&&!FIN.test(q)&&window.PerryClock)return window.PerryClock.say(tz[1]);
+  if(/\b(world (clock|map)|time ?zones?)\b/.test(q)){show('clock');return 'Opening the world clock, my lord.'}
   if(/\b(time is it|the time|what'?s the date|today'?s date|what day is)\b/.test(q))return new Date().toLocaleString('en-GB',{weekday:'long',hour:'2-digit',minute:'2-digit',day:'numeric',month:'long'});
   // Follow-ups: "in Toronto", "and tomorrow?", "what about Paris" right after a weather answer stay on weather.
   const follow=LAST==='weather'&&/^(and |what about |how about |ok |now )?(in [a-zà-ÿ .'-]+|tomorrow|today|there|[a-zà-ÿ'-]+( [a-zà-ÿ'-]+)?)\??$/.test(q)&&!FIN.test(q);

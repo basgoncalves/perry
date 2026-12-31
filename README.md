@@ -8,6 +8,7 @@ Jarvis-style personal finance assistant that runs in your phone's browser.
 - **Spend** — import bank CSVs, auto-categorise, monthly budgets
 - **Portfolio** — holdings, gains, optional live prices (free Finnhub key)
 - **Market** — heatmap of the ~60 biggest US companies (size = value, colour = today's move) and the total market value over time. Data refreshed hourly by a GitHub Action (`market/build.py`).
+- **Clock** — world map with the time in every country, live day and night, pinned places; or ask the chat "what time is it in Japan"
 - **Goals** — savings targets with projected finish dates
 - **Invest** — growth calculator and comparison of investment options (education, not advice)
 - **Investment plan** — what-if planner for a lump sum: deposit vs market split across bad/flat/average/strong scenarios, after tax

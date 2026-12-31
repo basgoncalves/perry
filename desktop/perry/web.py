@@ -28,6 +28,7 @@ SECTIONS = [
     ("biz",     "Biz",      "✚"),
     ("office",  "Office",   "⌂"),
     ("games",   "Games",    "♣"),
+    ("clock",   "Clock",    "◷"),
     ("quantum", "Quantum",  "⚛"),
     ("opensci", "Science",  "⚗"),
     ("board",   "Board",    "✎"),
@@ -149,6 +150,7 @@ VOICE = [
     (("open biz", "open business", "open bookings"), _opener("biz")),
     (("open whiteboard", "whiteboard", "open board", "mind map", "new mind map"), _opener("board")),
     (("open games", "play a game", "games"), _opener("games")),
+    (("world clock", "world map", "open clock", "time zones", "world times"), _opener("clock")),
     (("open quantum", "quantum computer"), _opener("quantum")),
     (("open office online", "online office"), _opener("office")),
 ]

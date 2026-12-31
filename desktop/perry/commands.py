@@ -273,7 +273,7 @@ HELP = [
     ("Perry, stop hand control", "turn it off (or Esc in its camera window)"),
     ("Perry, stop listening",   "mute: microphone off until you press Unmute on the wheel"),
     ("Perry, open Task Manager", "Task Manager on the Performance page"),
-    ("Perry, open whiteboard / games / market / spending / quantum", "Perry Online sections in an app window"),
+    ("Perry, open whiteboard / games / market / spending / quantum / world clock", "Perry Online sections in an app window"),
     ("Perry, Perry Online",     "open the web app (chat, finance, biz)"),
     ("Perry, sound effects",    "SFX Lab: whooshes/clicks on a video's cuts"),
     ("Perry, take a screenshot", "all screens → Pictures\\Perry (also the ▣ balloon)"),

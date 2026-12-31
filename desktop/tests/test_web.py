@@ -18,7 +18,8 @@ class WebTests(unittest.TestCase):
                                 ("Perry, open spending", "spend"),
                                 ("Perry, open market", "market"),
                                 ("Perry online", "home"),
-                                ("Perry, open whiteboard", "board")]:
+                                ("Perry, open whiteboard", "board"),
+                                ("Perry, show the world map", "clock")]:
                 commands.respond(phrase)
                 self.assertEqual(op.call_args[0][0], sec, phrase)
 
